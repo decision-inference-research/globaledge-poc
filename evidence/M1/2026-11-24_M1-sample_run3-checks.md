@@ -4,6 +4,7 @@
 **Status:** author-reported by Adam from his own lab session. Not independently verified. Adam cannot accept this work himself (hit-list 19).
 **Config record:** [`docs/models-retrieval/M1/config-v0.3.md`](../../docs/models-retrieval/M1/config-v0.3.md). No setting value changed in this session, so v0.3 still describes the configuration (section 9).
 **Earlier evidence:** [`2026-11-17_M1-sample_runs-2-and-3.md`](2026-11-17_M1-sample_runs-2-and-3.md) (runs 2 and 3) and [`2026-11-17_M1-sample_lab-checks.md`](2026-11-17_M1-sample_lab-checks.md) (practice run). Screenshots 01 to 08 are from Nov 17. Screenshots 09 to 20 are from this session.
+**Corrected on 2026-11-24, after the first push (commit 5a24b43):** (1) Screenshots 14 and 15 had each other's file names. The names were swapped when the files were saved. The two files are renamed, so every reference to 14 and 15 in this file (sections 1, 3, 4, 8 and 11) now points to the right image, and the images themselves are unchanged. (2) Section 2 now says 695 and 704 are the numbers Adam reported. It had said how he read them, which he had not stated. (3) Section 3 no longer says that no one else edits Adam's copy, which had no source. (4) The risk-factors row in section 4 is now conditional on the fixed text already being in place. No result, score or setting changed.
 
 ## 1. Summary
 
@@ -18,10 +19,10 @@
 
 | Run | Execution | Memory key | Clear Store | Items reported by Vector Store | Source |
 | --- | --- | --- | --- | --- | --- |
-| 2 | #695 | `globaledge_adam_v1` | On | 1,253 | Adam's reading of the Executions tab. No screenshot in this session |
+| 2 | #695 | `globaledge_adam_v1` | On | 1,253 | Execution number as reported by Adam. Item count from the Nov 17 runs file. No screenshot in this session |
 | 3 | #704 | `globaledge_adam_v2` | Off | **Not recoverable.** The execution shows "No output data" for Vector Store | Screenshot 20 |
 
-Both runs used the Form Trigger upload route (config v0.3 row 21). The execution number is as Adam read it in the Executions list. It is not visible in the cropped screenshot 20, which shows the Vector Store node inside that execution with key `globaledge_adam_v2`, batch size 200 and Clear Store off as run, input from On form submission (the news file, `global_news.csv`, 339 kB, is the item shown), and an empty output panel.
+Both runs used the Form Trigger upload route (config v0.3 row 21). 695 and 704 are the execution numbers Adam reported. 704 is not visible in the cropped screenshot 20, which shows the Vector Store node, which Adam reports is from execution 704, with key `globaledge_adam_v2`, batch size 200 and Clear Store off as run, input from On form submission (the news file, `global_news.csv`, 339 kB, is the item shown), and an empty output panel.
 
 The Nov 24 probes returned results from `globaledge_adam_v2`, so the Nov 17 store was still in memory on Nov 24. Without the item count, this session cannot show that the key holds exactly one ingest and nothing else.
 
@@ -37,7 +38,7 @@ The Nov 24 probes returned results from `globaledge_adam_v2`, so the Nov 17 stor
 | Retreive Chunks | Prompt | **Fixed text "What did Apple announce about its CEO?"** (section 4) | 17 | 13 |
 | Chunk Limit | Limit | 10 | 15 | 14 |
 
-These are editor screenshots taken on Nov 24. They show the workflow as it stood that day, not necessarily as it stood when execution #704 ran on Nov 17. For #704 itself, only the Vector Store key, batch size and Clear Store setting are shown as run (screenshot 20). The splitter and embedding values at ingest time rest on Adam's Nov 17 report and on the fact that no one else edits his copy.
+These are editor screenshots taken on Nov 24. They show the workflow as it stood that day, not necessarily as it stood when execution #704 ran on Nov 17. For #704 itself, only the Vector Store key, batch size and Clear Store setting are shown as run (screenshot 20). The splitter and embedding values at ingest time rest on Adam's Nov 17 report.
 
 The embeddings credential is named "OpenAI account 3" in screenshot 10. That is the name of a stored credential, not a key, and no key value appears in any screenshot.
 
@@ -60,7 +61,7 @@ With fixed text, the judge-side search returns the Apple CEO chunks whatever the
 | Practice run, Q&A answer (screenshot 08) | Answer side | No |
 | Run 3 ranked top 10 for "What did Apple announce about its CEO?" (0.6884 to 0.5202) | Retreive Chunks (scores and `loc.lines` are recorded) | **No in content**, for the same reason: the question recorded is the fixed sentence |
 | Run 3 answers to "Tim Cook steps down", the Apple CEO question and the Netflix question | Answer side (the Nov 17 file says so) | No |
-| Run 3 "Apple risk factors" result (described as real Apple 10-Q content, scores not captured) | **Not recorded.** The Nov 17 file says the result "describes the retrieved chunks" without naming the node | **Cannot tell.** If it came from Retreive Chunks, it was the Apple CEO result set, whose two Apple 10-Q chunks may or may not be the risk-factor text described. Re-run before citing it |
+| Run 3 "Apple risk factors" result (described as real Apple 10-Q content, scores not captured) | **Not recorded.** The Nov 17 file says the result "describes the retrieved chunks" without naming the node | **Cannot tell.** If it came from Retreive Chunks **and the fixed text was already in place**, it was the Apple CEO result set, whose two Apple 10-Q chunks may or may not be the risk-factor text described. Re-run before citing it |
 | Run 2, 40 results across four queries, all price rows with `line` 453 to 499 | **Not recorded**, though `line` values are only visible in chunk output, which points to Retreive Chunks | **Cannot tell.** If the fixed text was already in place, the "four different queries" were one query seen four times. The run 2 conclusion (only the last batch survived) would then rest on one query, the Apple CEO sentence, returning only price rows where the practice run and run 3 returned news at 0.688. That still supports the inference, but with less independent evidence than the Nov 17 file and config v0.3 section 1 describe |
 
 Nothing in the files shows when the fixed text went in, so this list does not assume it was there on Nov 17. It records which results would change if it was.
