@@ -46,7 +46,7 @@
         "parameters": {
           "mode": "insert",
           "memoryKey": "t_pdf",
-          "clearStore": true
+          "clearStore": false
         }
       },
       {
@@ -262,7 +262,7 @@
         "parameters": {
           "mode": "insert",
           "memoryKey": "t_csv",
-          "clearStore": true
+          "clearStore": false
         }
       },
       {
@@ -334,7 +334,7 @@
         "parameters": {
           "width": 560,
           "height": 360,
-          "content": "## Before you run this\nLocal test workflow for HQ#73 (author-reported results are in docs/lab-feasibility.md).\n\n1. **File paths:** the Read nodes point at the placeholder `/path/to/globaledge-poc/data/`. Change it to the full path of your own copy of the repo's `data/` folder, with forward slashes, e.g. `C:/Users/you/globaledge-poc/data/global_news.csv`.\n2. **Models:** the Ollama nodes reference a credential from Leo's machine. Select your own Ollama credential (or swap in the lab's provider).\n\nFor the lab, use `n8n/lab-check-retrieval-open-points.json` instead: it takes the files through a form upload."
+          "content": "## Before you run this\nLocal test workflow for HQ#73 (author-reported results are in docs/lab-feasibility.md).\n\n1. **File paths:** the Read nodes point at the placeholder `/path/to/globaledge-poc/data/`. Change it to the full path of your own copy of the repo's `data/` folder, with forward slashes, e.g. `C:/Users/you/globaledge-poc/data/global_news.csv`.\n2. **Models:** the Ollama nodes reference a credential from Leo's machine. Select your own Ollama credential (or swap in the lab's provider).\n\nFor the lab, use `n8n/lab-check-retrieval-open-points.json` instead: it takes the files through a form upload.\n\n**Clear Store is off** (changed 2026-11-23). With it on, n8n empties the store before every 200-chunk batch. The 17 Nov results in docs/lab-feasibility.md were run with it on; see the note there. A command-line run starts with an empty store. In the editor, change the memory keys before running again, or the chunks double."
         }
       }
     ],

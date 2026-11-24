@@ -9,3 +9,10 @@ Import any of these with **Import from File** in the n8n workflow menu.
 | `lab-feasibility-retrieval-paths.json` | Local test behind the retrieval-path results in `docs/lab-feasibility.md`. | Same as above. |
 
 Each workflow also carries these steps in a sticky note on its canvas. The two local tests expect Ollama with `qwen2.5:7b` and `nomic-embed-text`.
+
+## Memory keys and Clear Store (changed 2026-11-23)
+
+Every vector store insert node has **Clear Store off**. With it on, n8n empties the store before every embedding batch of 200 chunks, so only the last batch survives. Adam found this in the lab (sample run 2), and n8n's source confirms it (`n8n@1.123.0`, vector store insert operation). With it off, running the workflow again into the same memory key doubles every chunk, so:
+
+- **Lab:** before each new run of `lab-check-retrieval-open-points.json`, raise the version suffix on its keys (`globaledge_leo_check_filings_v1`, `globaledge_leo_check_news_v1`) on every vector store node. The lab's in-memory store is shared by every lab user, so keep the keys unique to us.
+- **Local:** a command-line run starts with an empty store. In the editor, change the keys before running again, or restart n8n.

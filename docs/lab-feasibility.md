@@ -1,6 +1,6 @@
 # n8n feasibility check (HQ#73)
 
-Dates: 2026-11-15, updated 2026-11-17 with the retrieval-path checks prompted by Adam's proposal. Status: **author-reported, not independently reviewed.**
+Dates: 2026-11-15, updated 2026-11-17 with the retrieval-path checks prompted by Adam's proposal, and 2026-11-23 with a Clear Store caveat on those checks (end of "Retrieval paths"). Status: **author-reported, not independently reviewed.**
 
 ## Scope: local instance, not the provided lab
 
@@ -92,6 +92,11 @@ Run in the workflow `lab-feasibility-retrieval-paths (HQ#73/#74, temporary)` (id
 
 Batched loading is much faster than per-row loading on this machine: 3.0 s for the news file against 39.9 s on 15 Nov, and 3.6 s for the PDF against 14.5 s.
 
+**Caveat, added 2026-11-23: these stores were probably truncated.** The retrieval-path runs inserted with Clear Store on. From node version 1.1, the Vector Store insert embeds documents in batches of 200 (`embeddingBatchSize`), and the in-memory store deletes the key's contents at the start of every batch when Clear Store is on (n8n source at `n8n@1.123.0`: `insertOperation.ts` and `MemoryVectorStoreManager.addDocuments`). Adam saw the same thing in the lab: his sample run 2 kept 53 of 1,253 items. So the filings store above probably held only chunks 401 to 468, the last pages of Tesla's 10-Q, and the CSV store only its last 107 chunks. Every retrieved page in the table (111 to 125) falls inside that range.
+
+- **Still valid:** what the nodes do. The Question and Answer chain returns only `response` and its model sees no metadata; the agent's tool returns `pageContent` plus metadata and no score; Return Intermediate Steps exposes every chunk; Retrieve Chunks returns `document` and `score`; Split Pages keeps `loc.pageNumber` (counted on the insert node's output, which lists every chunk processed, whether or not it stayed in the store).
+- **Needs a re-run with Clear Store off:** the retrieval observations ("4 of 4 chunks matched", "2 of 4 after the agent rewrote", "the agent cited PDF pages correctly"). Both workflows now have Clear Store off.
+
 ### Credentials
 
 | Check | Result |
@@ -134,3 +139,8 @@ Batched loading is much faster than per-row loading on this machine: 3.0 s for t
 - Insert into a vector store, restart, and confirm what survives.
 - Run the template's Question and Answer chain once in the lab (constraint 8) and paste one Retrieve Chunks item there, to close Adam's open points 1 and 2 on the real environment. `n8n/lab-check-retrieval-open-points.json` does both in one run: import it, set the two model credentials, upload the PDF and the news CSV in its form, and copy the Report node's output. It ran on the local instance on 17 Nov: through the form before the fix (executions 12 and 13, chain crash recorded in the Report), and from the command line after the fix with every node succeeding.
 - Check the course template JSON (`Project-2 RAG [Template]_v_2.json`, not available to this check) for its node versions and settings.
+- Added 2026-11-23, for the Agentic RAG design (`component-interfaces-draft.md`):
+  - Load the PDF in the lab with **Split Pages in PDF** added to the Default Data Loader options, and check that filing chunks carry `loc.pageNumber`. Adam's template run had none, which fits the option being absent: n8n then loads the PDF as one document.
+  - Run one **Call n8n Sub-Workflow Tool** from an AI Agent in the lab and check that it returns `score` and metadata. Also record the AI Agent node version the lab offers: from version 3 the agent hands tool calls to the workflow engine, while Leo's local tests used version 1.7, so the `intermediateSteps` output may look different.
+  - Create a data table in the lab, load the parsed prices, and read it from a tool.
+  - Re-run the retrieval-path comparison with Clear Store off (caveat above).

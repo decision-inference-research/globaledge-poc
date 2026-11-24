@@ -12,8 +12,8 @@
       ],
       "parameters": {
         "width": 580,
-        "height": 420,
-        "content": "## GlobalEdge lab check (HQ#73 / HQ#74)\nCloses Adam's retrieval open points 1 and 2 in the lab.\n\n1. **Models:** open **Embeddings** and **Chat model** and pick the lab's credential. If the lab has no Ollama, replace both nodes with the lab's provider and reconnect them: Embeddings feeds 5 nodes, Chat model feeds 2. Keep one embeddings node for everything.\n2. Click **Execute workflow** and upload `sec_filings_10q.pdf` and `global_news.csv` in the form that opens.\n3. Open **Report** and copy its output into HQ#73.\n4. Also record: the n8n version (Help > About n8n), and whether **Retrieve Chunks** shows any metadata filter option.\n\nEvery run re-ingests both files, because the Simple Vector Store is emptied on restart."
+        "height": 560,
+        "content": "## GlobalEdge lab check (HQ#73 / HQ#74)\nCloses Adam's retrieval open points 1 and 2 in the lab.\n\n1. **Models:** open **Embeddings** and **Chat model** and pick the lab's credential. If the lab has no Ollama, replace both nodes with the lab's provider and reconnect them: Embeddings feeds 5 nodes, Chat model feeds 2. Keep one embeddings node for everything.\n2. Click **Execute workflow** and upload `sec_filings_10q.pdf` and `global_news.csv` in the form that opens.\n3. Open **Report** and copy its output into HQ#73.\n4. Also record: the n8n version (Help > About n8n), and whether **Retrieve Chunks** shows any metadata filter option.\n\nEvery run re-ingests both files, because the Simple Vector Store is emptied on restart.\n\n**Clear Store is off on purpose.** With it on, n8n empties the store before every 200-chunk batch and keeps only the last batch. So before each new run, raise the `_v1` suffix to the next number on all five vector store nodes (`globaledge_leo_check_filings_v1` on four, `globaledge_leo_check_news_v1` on one), or the second ingest doubles every chunk. The lab's in-memory store is shared by every lab user, so never use a generic key."
       }
     },
     {
@@ -90,8 +90,8 @@
       ],
       "parameters": {
         "mode": "insert",
-        "memoryKey": "lab_check_filings",
-        "clearStore": true
+        "memoryKey": "globaledge_leo_check_filings_v1",
+        "clearStore": false
       }
     },
     {
@@ -189,8 +189,8 @@
       ],
       "parameters": {
         "mode": "insert",
-        "memoryKey": "lab_check_news",
-        "clearStore": true
+        "memoryKey": "globaledge_leo_check_news_v1",
+        "clearStore": false
       }
     },
     {
@@ -275,7 +275,7 @@
       ],
       "parameters": {
         "mode": "load",
-        "memoryKey": "lab_check_filings",
+        "memoryKey": "globaledge_leo_check_filings_v1",
         "prompt": "What risk factors does Tesla describe? Cite the company and PDF page number for each point.",
         "topK": 4,
         "includeDocumentMetadata": true
@@ -323,7 +323,7 @@
       ],
       "parameters": {
         "mode": "retrieve",
-        "memoryKey": "lab_check_filings"
+        "memoryKey": "globaledge_leo_check_filings_v1"
       }
     },
     {
@@ -356,7 +356,7 @@
       ],
       "parameters": {
         "mode": "retrieve-as-tool",
-        "memoryKey": "lab_check_filings",
+        "memoryKey": "globaledge_leo_check_filings_v1",
         "toolName": "search_filings",
         "toolDescription": "Searches the 10-Q filings of Alphabet, Amazon, Apple and Tesla. Returns passages with their PDF page.",
         "topK": 4,

@@ -1,6 +1,8 @@
 # Improvements and good-to-knows
 
-Date: 2026-11-17. Status: **discussion material from Leo, not decisions.** Collected from the local n8n checks in `lab-feasibility.md` and the I2 draft in `component-interfaces-draft.md`. Each item says whether it was **verified** (a local run or n8n's source code) or is an **idea** (untested). Nothing here has been checked in the provided lab.
+Date: 2026-11-17, updated 2026-11-23. Status: **discussion material from Leo, not decisions.** Collected from the local n8n checks in `lab-feasibility.md` and the I2 draft in `component-interfaces-draft.md`. Each item says whether it was **verified** (a local run or n8n's source code) or is an **idea** (untested). Leo's items have not been checked in the provided lab. G21 to G25 come from Adam's sample runs in the lab (author-reported) or n8n's source code.
+
+**Update, 2026-11-23:** the team chose Agentic RAG, so the interface draft now uses the agent design (I4) with one store per source (I5). The local retrieval observations behind G3, G4, G5 and G9 ran on stores that Clear Store probably truncated to their last batch (G21; caveat in `lab-feasibility.md`). Treat them as node behaviour, not retrieval results, until they are re-run.
 
 Use it to pick what to try, who owns it, and what evidence would show it helped.
 
@@ -31,6 +33,11 @@ Use it to pick what to try, who owns it, and what evidence would show it helped.
 | G14 | Loading the news CSV as a whole file puts citation fields in text only, and the default splitter cut 7 long rows, losing title and URL on 7 chunks. Per-row loading keeps them in metadata. | Verified |
 | G15 | Batched loading is much faster: 3 s for the news file against 40 s row by row; 3.6 s for the PDF against 14.5 s. | Verified (local GPU) |
 | G16 | n8n installed with npm can crash the template chain ("reading 'asRetriever'") because of mismatched LangChain packages. Fixed locally by pinning one `@langchain/core`; the lab may have the same problem. | Verified locally; lab unknown |
+| G21 | **Clear Store empties the store before every embedding batch** (200 chunks by default), not once per run, so only the last batch survives. Keep it off and use a fresh memory key for every ingest. | Lab (Adam, sample run 2: 53 of 1,253 kept); n8n source |
+| G22 | The insert node's item count is items processed, not items in the store. Confirm a load with a probe that returns each expected source. | Lab (Adam, sample run 2) |
+| G23 | The lab's in-memory store is shared by every user of the instance. A generic key such as the guide's `financial_rag_store` can hold other students' chunks. | Lab (node warning, Adam) |
+| G24 | PDF page numbers appear only if **Split Pages in PDF** is added to the Default Data Loader options. Without it n8n loads the PDF as one document. Adam's template run had no `loc.pageNumber`; Leo's local run with the option on had it on every chunk. | n8n source; lab check pending |
+| G25 | The agent's built-in vector-store tool returns no score: it computes similarity scores and then serialises only the document. A Call n8n Sub-Workflow Tool wrapping Retrieve Chunks (load mode) would return scores and allow metadata filters in a Code node. Analysis in `design-c-agentic-rag.md`. | Verified locally and in n8n source (no score); sub-workflow untested |
 
 ### The data
 
@@ -50,8 +57,8 @@ Ordered roughly by expected value for effort. Owners are suggestions.
 | I1 | **Build a labelled evidence list for the five questions**: for each, the pages or articles that should be retrieved. Then measure recall at top-K. | Without it nothing below can be shown to help (G5) | Small once the questions are known | Adam (HQ#76), with Tristan | Idea; blocked on the five questions |
 | I2 | **Clean the Tesla text** before embedding: tabs to spaces, fix garbled characters. | Tabs between every word distort embeddings (G18) | Small | Chris (D3) or Adam (ingestion) | Idea |
 | I3 | **Put a citation header with the company name in every chunk**, e.g. `[filing \| Tesla, Inc. \| 10-Q 2026-03-31 \| PDF page 112]`. | Filing pages mostly say "we" or "the Company"; the header helps company-specific queries match and keeps citations alive in any design (G8, G17) | Small | Leo / Adam | Header for news built and run; filings not yet |
-| I4 | **Choose retrieve-once or the agent design** instead of the template chain. | Template chain cannot cite and drifts when queries are rewritten (G8, G9, G10) | Medium (rewire Part B) | Tristan, Adam, Leo | Recommended in I2 draft; needs agreement |
-| I5 | **Narrow by company**: one store per company, or filter on metadata after retrieval. | Stops another company's chunks taking top-K slots (G11, G17) | Small to medium | Adam / Tristan | Idea |
+| I4 | **Choose retrieve-once or the agent design** instead of the template chain. | Template chain cannot cite and drifts when queries are rewritten (G8, G9, G10) | Medium (rewire Part B) | Tristan, Adam, Leo | Agent design chosen (Agentic RAG); I2 draft updated 23 Nov. Tool build (built-in or sub-workflow, G25) still open |
+| I5 | **Narrow by company**: one store per company, or filter on metadata after retrieval. | Stops another company's chunks taking top-K slots (G11, G17) | Small to medium | Adam / Tristan | One store per source (news, filings) in the 23 Nov I2 draft; per-company filtering would need tags plus the sub-workflow tool (G25) |
 | I6 | **Compare embedding models**: `nomic-embed-text` (768 dimensions, local) against a stronger one such as `bge-m3` or a hosted model the lab offers. | Embeddings decide retrieval in A and B (G1, G2) | Medium; needs I1 to judge | Adam | Idea; depends on lab models |
 | I7 | **Tune chunk size and top-K** per source. News: chunk size above the longest row so rows never split. Filings: try 500 to 1500 characters. | Chunking changes what is retrieved (G2, G14) | Small per run; needs I1 | Adam | News "no split" built and run; filings untested |
 | I8 | **Set `evidence_status` rules from real scores**, after looking at score spread for answerable and unanswerable questions (e.g. Netflix). | Search always fills top-K (G6) | Small; needs I1 | Tristan (HQ#68), Adam | Idea |
@@ -64,8 +71,8 @@ Ordered roughly by expected value for effort. Owners are suggestions.
 
 ## Questions for discussion
 
-1. Can we get the five required questions so I1 can start? Everything marked "needs I1" waits on it.
-2. Which models does the lab offer for embeddings and chat? I6 and I11 depend on it.
-3. Agent or fixed routing? It decides I4, and whether I11 matters.
+1. Can we get the five required questions so I1 can start? Everything marked "needs I1" waits on it. Adam's files refer to Q02 to Q05 from the course sample solution guide, so he may have the full list.
+2. Which models does the lab offer for embeddings and chat? I6 and I11 depend on it. Partly answered by Adam: the lab offers `text-embedding-3-small`, `-3-large` and `ada-002`, plus gpt-6.x chat models; tool calling is untested there.
+3. ~~Agent or fixed routing?~~ Answered: agent (Agentic RAG). I11 matters.
 4. Is Tesla text cleaning (I2) and the company header (I3) done once in Chris's D3 handoff, or at ingestion in n8n?
 5. Does the No Code Track brief allow an external service (I10, I13)?

@@ -1,115 +1,164 @@
 # Component interfaces, draft (HQ#74)
 
-Date: 2026-11-17. Status: **proposal by Leo, not yet agreed** with Tristan, Adam or Chris. Section 2 now merges Adam's retrieval output proposal (`adam-retrieval-output-proposal.md`, v0.3) with checks run on the local n8n; see `lab-feasibility.md` for the evidence. All JSON examples are mock values, not real data.
+Dates: 2026-11-17, rewritten 2026-11-23 for the Agentic RAG design and Adam's lab findings. Status: **proposal by Leo, not yet agreed** with Tristan, Adam or Chris. The architecture choice (Agentic RAG) is the team's. The field-level shapes below are still Leo's proposal. All JSON examples are mock values, not real data.
 
-Each component is an n8n sub-workflow or tool called with one JSON object and returning one JSON object. Field names use `snake_case` and defer to Chris's D4 schema wherever D4 already names a field. Dates are ISO 8601.
+How design C behaves, its difficulties, build phases, experiments and fallbacks: `design-c-agentic-rag.md`. This file holds only the interfaces.
+
+Sources: the Sprint 1 Architecture Research Guide (Nov 8, "Agentic RAG in detail"); Leo's local checks in `lab-feasibility.md`; Adam's retrieval output proposal v0.4 and M1 config v0.3 ([PR #2](https://github.com/decision-inference-research/globaledge-poc/pull/2), [PR #1](https://github.com/decision-inference-research/globaledge-poc/pull/1)). Adam's lab results are **sample** runs on the raw supplied files, author-reported. Leo's results are from his local n8n, not the lab. Where this draft cites n8n behaviour from source code, the source is the `n8n@1.123.0` tag (the local instance runs 1.123.92).
+
+## Architecture: Agentic RAG
+
+An AI Agent node runs the loop. It reads the broker's question, its system prompt and three tool descriptions, then decides which tools to call and with what arguments. It stops calling tools when it has enough evidence and writes a cited answer. The exchange is logged.
+
+| Tool | Owner | Store | Section |
+|---|---|---|---|
+| `search_news` | Adam (HQ#63) | Simple Vector Store, news key | 2 |
+| `search_filings` | Adam (HQ#63) | Simple Vector Store, filings key | 2 |
+| `get_prices` | Leo (HQ#70) | Data table, never the vector store | 3 |
+
+What this changes from the 17 Nov draft:
+
+- **No separate router component.** Tool selection, query rewriting and company-to-ticker mapping happen inside the agent, through its system prompt and tool descriptions (Tristan, HQ#66 and HQ#67). The router fields from the old draft (`route`, `retrieval_query`, `ticker`, dates) are now the agent's tool-call arguments.
+- **Design C, not A or B** (section 2.1). The judge reads the agent's intermediate steps.
+- **One store per source.** The tools are separate and the Simple Vector Store has no metadata filters, so news and filings live under separate memory keys.
+- **Price rows leave the vector store.** `get_prices` serves them.
 
 ## Shared rules
 
 - Every response carries `status`: `ok`, `insufficient_evidence`, `unsupported`, `ambiguous` or `error`.
-- A failed call returns `status: "error"` plus `message`; it never returns a bare empty list.
+- A failed call returns `status: "error"` plus `message`. It never returns a bare empty list.
 - Anything built from sample inputs carries `is_sample: true`.
+- Field names use `snake_case`, defer to Chris's D4 schema wherever D4 names a field, and dates are ISO 8601.
 
-## 1. Router (Tristan, HQ#66)
+## 1. Agent (Tristan, HQ#66, HQ#67, HQ#69)
 
-Input:
+Input: the broker's question (`chatInput` from the chat trigger).
 
-```json
-{ "question": "What did Apple report for the quarter ended March 2026, and how did the stock move?" }
-```
+Settings to agree:
 
-Output:
+| Setting | Proposal | Why |
+|---|---|---|
+| Chat model | TBD, Tristan. Must support tool calling. The lab lists gpt-6.x models; none has been tested for tool calling in the lab (Adam, R2 partial) | Small models pick tools less reliably (guide) |
+| System prompt | As-of date (the data ends about 22 April 2026); answer only from tool results; cite every claim by `chunk_id`; say "not in today's data" when the tools return nothing relevant; no buy, sell or timing advice | Guide, compliance constraints |
+| Tool descriptions | Say what each tool holds and its limits, for example "prices are sparse weekly samples; always quote the date" and "filings cover Alphabet, Amazon, Apple and Tesla only, quarter ended March 2026" | The agent chooses from these |
+| Max iterations | 5 | Guide. Each tool call is another model round trip, which counts against the 10-second target |
+| Return Intermediate Steps | **On** | The judge and the audit log need every tool input and every chunk the agent saw (verified locally, `lab-feasibility.md`) |
+| Memory | Off for the five-question runs | Keeps runs independent; follow-ups are optional |
+| On Error | Continue, with the error output writing an `error` answer record | From Agent version 3, reaching Max Iterations throws an error instead of returning a partial answer (n8n source) |
 
-```json
-{
-  "status": "ok",
-  "route": ["filings", "prices"],
-  "company": "Apple Inc.",
-  "ticker": "AAPL",
-  "retrieval_query": "Apple quarterly results March 2026",
-  "date_from": "2026-01-01",
-  "date_to": "2026-03-31",
-  "price_operation": "pct_change",
-  "clarification": null
-}
-```
+Output: the agent's answer text plus `intermediateSteps`. A Code node after the agent builds the answer record in section 4.
 
-- `route` is any subset of `news`, `filings`, `prices`.
-- `retrieval_query` is the exact text sent to retrieval. Whatever rewrites the question, the judge must receive this text, not the raw question (Adam, section 2).
-- `status: "ambiguous"` sets `clarification` to a question for the broker and leaves `route` empty.
-- `status: "unsupported"` sets `message` to the reason.
+## 2. Retrieval tools (Adam, HQ#63)
 
-## 2. Retrieval (Adam, HQ#63)
-
-### 2.1 How retrieval runs, and which design keeps answer and judge on the same evidence
-
-Checked on the local n8n (1.123.92); the provided lab and the course template JSON are still unchecked.
+### 2.1 Why design C
 
 | Design | What the answer model sees | What reaches the judge | Same chunks for both? |
 |---|---|---|---|
-| A. Template: Question and Answer chain plus a separate Retrieve Chunks for the judge | Chunk text only: the chain's prompt held the 4 chunks with no page number, company or other metadata (run locally) | Retrieve Chunks: `document.pageContent`, `document.metadata`, `score` (run locally) | Yes while the query text, memory key, embeddings and top-K are identical: 4 of 4 chunks matched locally. Breaks as soon as anything rewrites the query. The chain outputs only `response`, so the match cannot be checked inside the workflow |
-| B. Retrieve once (Adam's 2a): Retrieve Chunks, format each chunk with a metadata header, feed the same text to a plain LLM chain and to the judge | Chunk text with header | The same items | Yes, by construction |
-| C. Agent with the vector store as a tool, "Return Intermediate Steps" on | `pageContent` plus metadata as JSON, no score (run locally) | `intermediateSteps`: the tool input and every chunk the agent saw (run locally) | Yes, if the judge reads `intermediateSteps` |
+| A. Template: Question and Answer chain plus a separate Retrieve Chunks for the judge | Chunk text only, no metadata (local run). The node returns only `response` (Adam, lab, sample) | Retrieve Chunks output | Only while query text, memory key, embeddings and top-K stay identical. The agent always rewrites the query, so A cannot work with an agent |
+| B. Retrieve once, feed the same formatted chunks to a plain LLM chain and the judge | Chunk text with header | The same items | Yes, by construction, but no tool choice: it is fixed routing |
+| **C. Agent with search tools, Return Intermediate Steps on** | Chunk text plus metadata | `intermediateSteps`: each tool input and every chunk returned | **Yes, if the judge reads `intermediateSteps`** |
 
-Evidence from the local runs: with the same question text, the template chain's prompt held exactly the chunks Retrieve Chunks returned (PDF pages 113, 112, 115, 125). Rewriting breaks it: the agent rewrote the question to "risk factors Tesla" and received PDF pages 111, 112, 112 and 113. A Retrieve Chunks call with the raw question returned pages 113, 112, 115 and 125, so only two pages overlapped.
+C is the design the guide describes and the only one of the three that lets the model choose tools. It also closes two of Adam's open points: #4 (two searches or retrieve once: neither) and #9 (whether routing rewrites the question: it always does, and the judge no longer depends on it).
 
-**Recommendation (for Tristan and Adam to confirm):** do not use design A. Its chunk match holds only while nobody rewrites the query, and its model never sees page, company or date, so it cannot cite them: asked to cite PDF pages, it answered that it did not know. Use C if Tristan's routing is an agent, B if routing is fixed logic. Both give the judge exactly what the answer saw and let citations use metadata. Design A also crashes on n8n installed with npm unless the LangChain packages are aligned (see `lab-feasibility.md`, constraint 8), so it needs one run in the lab before anyone relies on it.
+Evidence caveat, added 2026-11-23: the local comparison in `lab-feasibility.md` ("4 of 4 chunks matched; 2 of 4 after the agent rewrote") ran on stores inserted with Clear Store on. n8n clears the store before each embedding batch of 200 (section 2.5), so those stores probably held only the last batch of the PDF (chunks 401 to 468, late Tesla pages). The node-behaviour findings stand. The retrieval observations need a re-run with Clear Store off before anyone cites them.
 
-### 2.2 Request
+### 2.2 How each tool is built
 
-| Field | Type | Notes |
-|---|---|---|
-| `query` | string | The router's `retrieval_query` |
-| `source` | `news` \| `filings` | Selects the store. The Simple Vector Store has **no metadata filter**, so news and filings go in separate memory keys (verified: two keys in one workflow work) |
-| `top_k` | integer | One value everywhere it is set |
+| Option | Score returned? | Filters (ticker, date, section) | Citation header | Effort |
+|---|---|---|---|---|
+| Vector Store node in "retrieve as tool" mode | **No**: the tool returns `pageContent` plus metadata (verified locally). n8n computes the scores and then drops them when it formats the tool output (`retrieveAsToolOperation.ts`) | None. The Simple Vector Store has no filter option | Only if it is in the chunk text at ingestion | Smallest |
+| **Call n8n Sub-Workflow Tool**: a sub-workflow runs Retrieve Chunks in load mode, then a Code node | **Yes**: load mode returns `score` per chunk (Adam, lab) | The Code node filters on metadata after retrieval, which can return fewer than `top_k` items | The Code node adds it | One sub-workflow per tool |
 
-Company and date limits cannot be applied inside the Simple Vector Store. If needed, a Code node filters on metadata after retrieval, which can return fewer than `top_k` items. Not assumed until the five questions show it is needed.
+**Proposal: the sub-workflow tool.** Without scores, the `weak` and `none` evidence rule (Tristan, HQ#68) and Adam's known-empty comparison (Netflix) have nothing to work from. The sub-workflow also gives the agent the guide's tool signatures, and its Code node is the derivation node Adam asks about in his open point #6. **Not yet tested:** Workflow-as-tool nodes exist locally but have not been run, locally or in the lab. One lab run is needed before this is adopted.
 
-### 2.3 Response: one item per chunk, in rank order
+### 2.3 Request (the agent's tool-call arguments)
 
-| Field | Type | News | Filings |
+```json
+{ "query": "Tesla shares fall", "ticker": "TSLA", "since": "2026-04-15" }
+```
+
+```json
+{ "query": "demand and pricing risks", "ticker": "TSLA", "section": "Risk Factors" }
+```
+
+| Field | Tool | Type | Notes |
 |---|---|---|---|
-| `chunk_id` | string | `news:<csv line>` | `filing:<pdf page>:<first line>` |
-| `chunk_text` | string | Chunk text, starting with a citation header (2.4) | Same |
-| `score` | number or null | Similarity, not a probability. Null on design C, where the tool output has no score | Same |
-| `source_type` | `news` \| `filing` | Set once per file in the Default Data Loader | Same |
-| `company` | string or null | Null unless tagged; never guessed | From the PDF page map (2.4) |
-| `ticker` | string or null | As Chris's D4 publishes it | As D4 publishes it |
-| `title` | string | `title` column | Company name plus "Form 10-Q" |
-| `published_at` | ISO 8601 or null | `published_at` column | Null |
-| `filing_period_end` | date or null | Null | 2026-03-31; Apple 2026-03-28. Period end, not filing date |
-| `filing_page_pdf` | integer or null | Null | `metadata.loc.pageNumber` (verified) |
-| `url` | string or null | `url` column | Null |
-| `is_sample` | boolean | | |
+| `query` | both | string | Written by the agent. Recorded in `intermediateSteps` |
+| `ticker` | both | string, optional | Filters only once chunks carry a `ticker` tag. News has no ticker column today (section 2.5) |
+| `since`, `until` | `search_news` | ISO date, optional | Filters on `published_at`. All news falls between 17 and 22 April 2026 |
+| `section` | `search_filings` | string, optional | Filters only once filing chunks carry a section tag. Nobody tags sections yet (open question 8) |
+
+`top_k` is fixed inside the tool, not chosen by the agent. Filters run after the similarity search, so the tool searches a larger pool (for example 3 × `top_k`) before filtering. Until a tag exists, the tool ignores that argument and says so in `filters_applied`, so the agent never assumes a filter it did not get.
+
+### 2.4 Response
 
 Envelope, once per call:
 
 | Field | Values | Meaning |
 |---|---|---|
 | `status` | `ok` \| `error` | `error` when the store is empty (restart wiped it, or ingest never ran). An empty store is a pipeline fault, not "no evidence" |
-| `evidence_status` | `found` \| `weak` \| `none` | Similarity search always returns `top_k` items, so relevance is judged here, not by an empty list. Rule for `weak` and `none` to be agreed with Tristan (HQ#68) after looking at scores on the real data; no cutoff proposed yet |
+| `evidence_status` | `found` \| `weak` \| `none` | Similarity search always returns `top_k` items, even for Netflix, so relevance is judged here, not by an empty list. Rule TBD with Tristan (HQ#68) after Adam's Netflix scores. No cutoff proposed. News and filing scores come from separate stores and are not assumed comparable |
+| `filters_applied` | list | The arguments that actually filtered, for example `["since"]` |
 
-### 2.4 Ingestion rules that make the fields above available
+Items, one per chunk in rank order:
 
-- **Load news per row.** Read the CSV, split it into one item per row (Extract from File), then use the Default Data Loader in JSON mode with metadata expressions. Tested both ways locally:
-  - Per row: `title`, `url` and `published_at` land in metadata.
-  - Whole file through the CSV loader: every column goes into the text as `column: value` lines, but metadata holds only `line`. The default splitter also cut 7 long rows in two, leaving 7 of 507 chunks with no title or URL.
-- **Do not name a metadata field `source`.** The Default Data Loader always writes its own `source: "blob"`, so the news outlet goes in `outlet`.
-- **Put a citation header in the chunk text as well as in metadata,** for example `[news | DW (English) | "Apple switches CEO…" | 2026-04-21 | url]` or `[filing | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]`. Then the citation survives whichever design in 2.1 is chosen.
-- **Load the PDF page by page** with the Default Data Loader in binary mode, PDF loader, "Split Pages" on. This keeps `loc.pageNumber`. Extract from File, used in the 15 November test, returns one text blob and loses pages.
-- **Company by page range,** confirmed from the cover pages:
+| Field | Type | News | Filings |
+|---|---|---|---|
+| `chunk_id` | string | `news:<row>`, row number added at ingestion | `filing:<pdf page>:<loc.lines.from>` |
+| `chunk_text` | string | Chunk text, starting with a citation header (2.5) | Same |
+| `score` | number or null | Similarity, not a probability. Null only if the built-in tool is chosen (2.2) | Same |
+| `source_type` | `news` \| `filing` | Set once per loader in metadata | Same |
+| `company` | string or null | Null unless tagged; never guessed | From the PDF page map (2.5) |
+| `ticker` | string or null | Null unless tagged (open question 3) | From the page map |
+| `title` | string | `title` column | Company name plus "Form 10-Q" |
+| `outlet` | string or null | The CSV `source` column. Not called `source`, because the Default Data Loader writes its own `source: "blob"` | Null |
+| `published_at` | ISO 8601 or null | `published_at` column | Null |
+| `filing_period_end` | date or null | Null | 2026-03-31; Apple 2026-03-28. Period end, not filing date |
+| `filing_page_pdf` | integer or null | Null | `metadata.loc.pageNumber`. Present only with "Split Pages in PDF" on (2.5). PDF page, not printed page |
+| `url` | string or null | `url` column | Null |
+| `is_sample` | boolean | | |
 
-  | PDF pages | Company |
-  |---|---|
-  | 1 to 29 | Alphabet |
-  | 30 to 61 | Amazon |
-  | 62 to 88 | Apple |
-  | 89 to 126 | Tesla |
+`loc.lines` is never cited. For CSV chunks it counts lines within one record. For PDF chunks it counts lines across the whole document, or within a page when pages are split (Adam, v0.4 correction).
 
-  This matches Adam's map.
-- **Normalise whitespace before embedding.** Every Tesla page (89 to 126, 144 chunks) extracts with tabs between words. Some characters are also garbled, for example a dash in "Note 14 – Subsequent Events" comes out as `�C`.
+### 2.5 Ingestion and store rules
 
-## 3. Price tool (Leo, HQ#70)
+**Store hygiene (Adam's lab findings, confirmed against n8n source):**
+
+- **Clear Store stays off.** From node version 1.1 the Vector Store insert embeds documents in batches (`embeddingBatchSize`, default 200), and the in-memory store deletes the key's contents at the start of every batch when Clear Store is on (`insertOperation.ts`, `MemoryVectorStoreManager.addDocuments`). Only the last batch survives. Adam's sample run 2 kept 53 of 1,253 items.
+- **A fresh memory key for every ingest**, for example `<team key>_news_v3` and `<team key>_filings_v3`. With Clear Store off, a second ingest into the same key duplicates every chunk. Change the key on the insert node and on every search node that reads it, log it per run, and never reuse a retired key.
+- **A team key nobody else uses.** The lab's in-memory store is shared by every user of the instance. Do not use the guide's `financial_rag_store`, and do not reuse any of Adam's sample keys (`globaledge_adam_v1`, `_v2`). Team key: **TBD, Leo**.
+- **Item count is not proof of a load.** The insert node counts items processed, not items in the store. After each ingest, run one probe per store and check that it returns the expected source.
+
+**News:**
+
+- Load per row: Extract from File, a Code node that adds `row`, then the Default Data Loader in JSON mode with metadata expressions for `source_type`, `row`, `title`, `outlet`, `url` and `published_at` (verified locally). The template's single binary loader puts these in the text only (Adam, lab).
+- Chunk size above the longest row so no row splits. Adam measured rendered rows at 499 to 1,084 characters and uses 2,000.
+- Citation header in the text as well as metadata, for example `[news | DW (English) | "Apple switches CEO…" | 2026-04-21 | url]`.
+- De-duplicate by article, not title, and drop non-article rows, before ingest. Adam found one DW article under two titles taking ranks 1 and 2, and a Yahoo cookie-consent page at row 396 (Chris, D2).
+
+**Filings:**
+
+- **Turn on "Split Pages in PDF"** in the Default Data Loader options. It works with the PDF loader or with automatic detection. If the option is not added, n8n loads the PDF as one document (`N8nBinaryLoader.ts` falls back to `splitPages: false`) and `loc.pageNumber` never appears. That fits Adam's lab result: no page number, and `loc.lines` offsets across the whole document. With the option on, every one of 468 local chunks carried `loc.pageNumber`. **Lab check needed.** If it holds there, filings can be attributed to a company and page at ingestion without waiting on Chris's labels.
+- Company by page range, applied in a Code node before the loader or inside the search tool:
+
+  | PDF pages | Company | Ticker |
+  |---|---|---|
+  | 1 to 29 | Alphabet | GOOGL |
+  | 30 to 61 | Amazon | AMZN |
+  | 62 to 88 | Apple | AAPL |
+  | 89 to 126 | Tesla | TSLA |
+
+- Citation header in the text, for example `[filing | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]`.
+- Normalise whitespace before embedding. Every Tesla page extracts with tabs between words, and some characters are garbled.
+
+**Both stores:**
+
+- One embeddings node wired to every store node. Adam's lab setting: `text-embedding-3-small` at 512 dimensions. Changing either means a full re-ingest.
+- Ingestion route: the Form Trigger upload (Adam's workaround). Manage Files was not found in the lab, and a Read File node cannot read a local path there. **Final: TBD, Leo (I1).**
+
+## 3. Price tool (Leo, HQ#70): `get_prices`
+
+Exposed to the agent as a tool. Reads a data table loaded once from the parsed price rows. Prices never enter the vector store.
 
 Input:
 
@@ -139,16 +188,15 @@ Output:
 }
 ```
 
-- Prices never go through retrieval or the vector store; calculations are deterministic code, never model output.
+- Calculations are deterministic code, never model output.
 - Too few rows in the range returns `status: "insufficient_evidence"` with `observations_used`.
-- The price file is sparse: 12 to 28 rows per ticker across six months, 23 tickers. A requested date will often have no row, so `start.date` and `end.date` report the rows actually used, and the tool needs an agreed rule for missing dates (nearest earlier row within N days, or fail).
-- Tickers are the file's own symbols, including non-equities such as `BTC-USD`, `EURUSD=X` and `GC=F`. `SPY` is the S&P 500 ETF, not the index; answers must say so.
+- The price file is sparse: 12 to 28 rows per ticker across six months, 23 tickers. `start.date` and `end.date` report the rows actually used, and the tool needs an agreed rule for missing dates (open question 6).
+- Tickers are the file's own symbols, including `BTC-USD`, `EURUSD=X` and `GC=F`. `SPY` is the S&P 500 ETF, not the index; answers must say so.
+- Data tables worked locally (create, insert, read, delete; 50 MB limit). **Lab check needed.**
 
-## 4. Answer composer (Tristan, HQ#69)
+## 4. Answer record (Tristan, HQ#69)
 
-Input: the question, the router output, the retrieval items and the price results.
-
-Output:
+Built by a Code node from the agent's answer and `intermediateSteps`:
 
 ```json
 {
@@ -156,37 +204,67 @@ Output:
   "answer": "(mock answer text)",
   "citations": ["filing:112:1"],
   "calculations": [{ "ticker": "AAPL", "operation": "pct_change", "value": 4.2, "unit": "percent" }],
-  "route": ["filings", "prices"],
+  "tools_called": ["search_filings", "get_prices"],
   "evidence_status": "found"
 }
 ```
 
-- `citations` are `chunk_id` values from the retrieval items the answer actually used.
-- If `evidence_status` is `none`, or the price tool returned `insufficient_evidence`, `status` is `insufficient_evidence` and `answer` says the data holds nothing on it.
+- `citations` are `chunk_id` values that appear in `intermediateSteps`. A cited id that no tool returned is a fault, not a citation.
+- If every search returned `evidence_status: "none"`, or `get_prices` returned `insufficient_evidence`, `status` is `insufficient_evidence` and `answer` says the data holds nothing on it.
+
+## 5. Evaluation and audit inputs (Adam, HQ#76; Leo, HQ#75)
+
+**Judge inputs under design C** (replaces the template's Combine Chunks path in Adam's V1 criteria, section 6):
+
+| Input | Source |
+|---|---|
+| Question | `chatInput`, the broker's question. The agent's rewritten queries are in the chunks' tool inputs |
+| Chunks | Every chunk returned across all tool calls in `intermediateSteps`, formatted with its citation header, separated by `---`. Price results go in as their JSON |
+| Answer | The agent's answer text |
+
+`context_precision` is then judged over all chunks from all calls, not one top-K list.
+
+**Audit log** (guide: every exchange kept, SEC 17a-4). Proposal: one data table row per question with timestamp, question, answer, each tool call (name and input), the `chunk_id` values returned, model id, memory keys and run configuration. Separate from the evaluation table.
 
 ## Runtime boundary
 
-Based on the local checks in `lab-feasibility.md`; to be confirmed on the provided lab.
+- **Inside n8n:** the agent, the two search sub-workflows, two Simple Vector Store keys, the price data table, Code nodes for headers, filters and calculations, the audit and evaluation tables.
+- **Outside n8n:** the chat model and the embedding model, through the lab's OpenAI credentials. Local Ollama cannot be reached from the lab (`lab-feasibility.md`, constraint 1).
+- The Simple Vector Store is lost on restart and shared by every lab user. Re-ingest under a fresh key after every restart and log it.
 
-- Inside n8n: all four components, two Simple Vector Store keys (news, filings), price rows in a data table, deterministic calculations in a Code node, header formatting in a Set or Code node.
-- Outside n8n: the chat model and the embedding model. The Simple Vector Store lives in n8n's memory and is lost on restart, so ingestion must be re-run after every restart and its chunk count logged.
+## Adam's open points (v0.4, section 10) under this draft
+
+| # | Adam's open point | Under this draft | Still to do |
+|---|---|---|---|
+| 1 | Ingestion route | Form Trigger upload proposed | Leo: look once more for Manage Files in the lab, then agree |
+| 2 | Team memory key | Rules in 2.5 | Leo: name the key |
+| 3 | One store or one per source | One per source | None, if the team accepts this draft |
+| 4 | Two searches or retrieve once | Neither: agent with intermediate steps | None, if accepted |
+| 5 | Price rows in the store | Out | None, if accepted |
+| 6 | Derivation node | The Code node in each search sub-workflow | Depends on 2.2 |
+| 7 | 10-Q labels from Chris | Company and page may come from Split Pages plus the page map | Lab check first; Chris still needed for sections and Tesla cleanup unless done at ingestion |
+| 8 | `weak` evidence rule | Needs scores, so needs the sub-workflow tool | Tristan, after Adam's Netflix scores |
+| 9 | Does routing rewrite the question | Yes, always; the judge reads `intermediateSteps` | None |
 
 ## Mapping needed from Chris
 
-Chris to confirm that the rules in 2.4 hold for the validated handoff, in particular:
+Chris to confirm for the validated handoff:
 
 - whether news rows will carry a ticker or company tag, and who adds it;
-- whether D3 pre-splits the 10-Q into company-and-page-headed pieces no longer than the chunk size (Adam's recommended fix), or whether ingestion applies the page map in 2.4;
-- whether whitespace normalisation of the Tesla pages happens in D3 or at ingestion;
+- whether the 10-Q arrives pre-split into company-and-page-headed pieces, or ingestion applies Split Pages and the page map (2.5);
+- whether Tesla whitespace normalisation and news de-duplication happen in D2/D3 or at ingestion;
 - whether prices arrive as parsed columns or as the original `price_summary` sentences (a regex parsed 500 of 500 sample rows).
 
 ## Open questions
 
-1. Retrieval design: B (retrieve once) or C (agent with intermediate steps)? Depends on whether routing is an agent. (Tristan, Adam, Leo)
-2. Ambiguous question: ask the broker to clarify, or route on a best guess? (Tristan)
-3. Who maps company names to tickers and relative dates to ranges: the router or each tool? (Tristan, Adam)
-4. Rule for `evidence_status` `weak` and `none`, set from real scores. Scores from news and filings come from separate stores and are not assumed comparable. (Tristan, HQ#68; Adam)
-5. Which price operations are required beyond lookup and percent change? Depends on the five required questions. (Tristan, Leo)
+1. Search tools: sub-workflow (scores, filters, header) or built-in retrieve-as-tool (simpler, no scores, no filters)? (Leo, Adam, Tristan)
+2. Ambiguous question: ask the broker to clarify, or answer on a best guess? (Tristan)
+3. Company names to tickers: in the agent's system prompt, or resolved inside each tool from an entity list? The guide points to `data/entity_master.csv`, which is not in this repo. (Tristan, Chris)
+4. Rule for `evidence_status` `weak` and `none`, from real scores. (Tristan, HQ#68; Adam)
+5. Which price operations are required beyond lookup and percent change? (Tristan, Leo)
 6. What is the rule when a requested price date has no row? (Leo, Tristan)
-7. News covers 17 to 22 April 2026 while some tickers' prices stop earlier (GOOGL 6 April, TSLA 10 April). How should a question that joins news to a price move on the same day be answered? (Tristan)
-8. Does evaluation (HQ#76) need extra fields, such as retrieval settings or model id, on every response? (Adam)
+7. News covers 17 to 22 April 2026 while some tickers' prices stop earlier (GOOGL 6 April, TSLA 10 April). How should a question joining news to a same-day price move be answered? (Tristan)
+8. Who tags filing sections (for example Item 1A Risk Factors), and how? Only Apple's and Tesla's 10-Qs include Risk Factors, and Tesla's points to its 10-K. (Chris, Adam)
+9. Which lab chat model calls tools reliably enough for the agent? (Tristan; Adam's R2 check)
+10. Is a feed-everything baseline in scope? The guide calls it the baseline to beat, at about $0.02 per question on GPT-6 Luna. (Team)
+11. The five required questions: Adam's files refer to Q02 to Q05 from the course sample solution guide. Getting the full list unblocks the labelled evidence list (`improvements-and-good-to-knows.md`, I1). (Adam, Leo)
