@@ -44,6 +44,3 @@ File 3: sec_filings_10q.pdf
 Description: A 126-page regulatory filing for the quarter ended March 31, 2026. Contains financial statements, management discussion, risk factors, and legal disclosures for Alphabet (parent of Google), Apple, Tesla etcNo Code Track
  
 
-# General Submission Guidelines
-
-You will build a workflow using n8n within the provided lab environment.
