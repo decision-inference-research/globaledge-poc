@@ -1,0 +1,17 @@
+# OS metadata
+.DS_Store
+
+# Environment files and API keys (never commit OpenAI or other secrets)
+.env
+.env.*
+!.env.example
+*openai*.key
+*openai*.txt
+*openai*.json
+*api_key*
+*api-key*
+*.key
+*.pem
+secrets/
+credentials.json
+credentials.local.json

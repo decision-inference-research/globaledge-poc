@@ -44,20 +44,22 @@ Agents never change an interface defined in `component-interfaces-draft.md` (fie
 
 Leo commits. Agents **don't commit, push, or switch branches**. Leave changes in the working tree, and list every file you changed in your handoff.
 
-## n8n instance
+## n8n instances
+
+Leo runs **two parallel local n8n instances** (loopback only, updated 2026-11-24):
 
 | Item | Value |
 |---|---|
-| URL | `http://127.0.0.1:5678` (loopback only) |
-| Version | 2.43.7 (agent-reported 24 Nov; to be confirmed against the running instance). Building through MCP needs 2.13 or later |
-| Access for agents | n8n instance-level MCP server (once upgraded) |
-| Models | `<fill in>`: local Ollama (`qwen2.5:7b` chat, `nomic-embed-text` embeddings) until Leo adds a hosted key |
+| Primary instance (v3.x) | **n8n `3.4`** at `http://127.0.0.1:5679` — **primary build, MCP, and `n8n/*.json` export target** for all Design C workflows |
+| Secondary instance (v2.x) | **n8n `2.49`** at `http://127.0.0.1:5678` (secondary local instance; updated from `2.43.7`; MCP supported since ≥ 2.13) |
+| Access for agents | n8n instance-level MCP server targeting primary **`3.4`** (`http://127.0.0.1:5679`; verify in Phase 0 before editing) |
+| Models | Local Ollama (`qwen2.5:7b` chat, `nomic-embed-text` 768d embeddings) for `$0` baseline; OpenAI credential **`OpenAI account`** configured on n8n `3.4` for paid runs & E6 Feed-Everything (refer by name only; check `Paid key in use` in `STATUS.md` and log paid API call counts in handoffs) |
 
 **Rules**
 
 - **Naming.** `GE · <component> (<issue>)`, e.g. `GE · price tool (HQ#70)`. Throwaway test workflows end in `(temporary)`, and you delete them, or list them for deletion, when the task is done.
 - **Export after every change.** Save the workflow to `n8n/<kebab-name>.json`. The repo copy must match the instance.
-- **Credentials.** Refer to credentials by name only. Never put keys in a workflow, a file, or a prompt. Agents don't create credentials that hold paid keys; Leo does.
+- **Credentials.** Refer to credentials by name only. Never put keys in a workflow, a file, or a prompt. Agents don't create credentials that hold paid keys; Leo does. Local `.env` / API key files are gitignored via `.gitignore` and must never be committed.
 - **Activation.** You may activate workflows on the local instance for testing. Before running anything that calls a **paid** API, check that `STATUS.md` says a paid key is in use, and log the run count in your handoff.
 - **Screenshot-ready canvas.** Name nodes by what they do, not "Code1". Lay nodes out left to right. Add one sticky note per workflow covering purpose, input, output and issue number. The canvas goes into the deck as it is.
 - **Follow the contract.** Use the input and output shapes in `component-interfaces-draft.md`: `snake_case`, the `status` values, `is_sample`, and the citation fields.
@@ -65,13 +67,14 @@ Leo commits. Agents **don't commit, push, or switch branches**. Leave changes in
 **Known pitfalls** (the evidence is in `docs/lab-feasibility.md`)
 
 - The Simple Vector Store loses its contents on restart. Re-run ingestion, and log the chunk count.
+- Keep `Clear Store` **OFF** on every Vector Store Insert node (when ON, n8n wipes earlier batches per 200-item batch). Increment the `_vN` memory key on every re-ingest and verify zero duplicate `chunk_id`s in E0 probes.
 - The Simple Vector Store has no metadata filter. News and filings go in separate memory keys.
 - Don't use the Question and Answer chain (design A). It drops metadata, so answers can't cite.
 - Don't name a metadata field `source`; the Default Data Loader overwrites it. Use `outlet`.
 - Load the PDF with the Default Data Loader, PDF loader, Split Pages on. Map pages to companies (1–29 Alphabet, 30–61 Amazon, 62–88 Apple, 89–126 Tesla). Normalise whitespace on the Tesla pages.
 - Load news one row per item, so `title`, `url` and `published_at` survive as metadata.
 - Prices never go through retrieval. Calculations are deterministic and report the dates they actually used.
-- The `@langchain/core` override (constraint 8) was made for 1.123.92. On 2.x, check whether it's still in `n8n-local/package.json` and whether the AI nodes still load.
+- The `@langchain/core` override (constraint 8) was made for 1.123.92. On `2.49` and `3.4`, check whether it's still in `n8n-local/package.json` and whether the AI nodes load cleanly. Always record which instance (`2.49` vs `3.4`) and AI Agent node version produced each `n8n/*.json` export and benchmark row so node schemas don't drift.
 
 ## Evidence and claims
 

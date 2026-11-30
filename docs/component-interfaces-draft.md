@@ -1,6 +1,6 @@
 # Component interfaces, draft (HQ#74)
 
-Dates: 2026-11-17, rewritten 2026-11-23 for the Agentic RAG design and Adam's lab findings. Status: **proposal by Leo, not yet agreed** with Tristan, Adam or Chris. The architecture choice (Agentic RAG) is the team's. The field-level shapes below are still Leo's proposal. All JSON examples are mock values, not real data.
+Dates: 2026-11-17, rewritten 2026-11-23 for the Agentic RAG design and Adam's lab findings, updated 2026-11-24 to align runtime/ingestion notes with Leo's local-only n8n setup (`docs/ARCHITECTURE.md` v1.4; all JSON contracts unchanged). Status: **proposal by Leo, not yet agreed** with Tristan, Adam or Chris. The architecture choice (Agentic RAG) is the team's. The field-level shapes below are still Leo's proposal. All JSON examples are mock values, not real data.
 
 How design C behaves, its difficulties, build phases, experiments and fallbacks: `design-c-agentic-rag.md`. This file holds only the interfaces.
 
@@ -38,7 +38,7 @@ Settings to agree:
 
 | Setting | Proposal | Why |
 |---|---|---|
-| Chat model | TBD, Tristan. Must support tool calling. The lab lists gpt-6.x models; none has been tested for tool calling in the lab (Adam, R2 partial) | Small models pick tools less reliably (guide) |
+| Chat model | Local Ollama (`qwen2.5:7b`) for `$0` baseline; upgrade to OpenAI API key once configured in local n8n. Must support tool calling | Small models pick tools less reliably (guide) |
 | System prompt | As-of date (the data ends about 22 April 2026); answer only from tool results; cite every claim by `chunk_id`; say "not in today's data" when the tools return nothing relevant; no buy, sell or timing advice | Guide, compliance constraints |
 | Tool descriptions | Say what each tool holds and its limits, for example "prices are sparse weekly samples; always quote the date" and "filings cover Alphabet, Amazon, Apple and Tesla only, quarter ended March 2026" | The agent chooses from these |
 | Max iterations | 5 | Guide. Each tool call is another model round trip, which counts against the 10-second target |
@@ -69,7 +69,7 @@ Evidence caveat, added 2026-11-23: the local comparison in `lab-feasibility.md` 
 | Vector Store node in "retrieve as tool" mode | **No**: the tool returns `pageContent` plus metadata (verified locally). n8n computes the scores and then drops them when it formats the tool output (`retrieveAsToolOperation.ts`) | None. The Simple Vector Store has no filter option | Only if it is in the chunk text at ingestion | Smallest |
 | **Call n8n Sub-Workflow Tool**: a sub-workflow runs Retrieve Chunks in load mode, then a Code node | **Yes**: load mode returns `score` per chunk (Adam, lab) | The Code node filters on metadata after retrieval, which can return fewer than `top_k` items | The Code node adds it | One sub-workflow per tool |
 
-**Proposal: the sub-workflow tool.** Without scores, the `weak` and `none` evidence rule (Tristan, HQ#68) and Adam's known-empty comparison (Netflix) have nothing to work from. The sub-workflow also gives the agent the guide's tool signatures, and its Code node is the derivation node Adam asks about in his open point #6. **Not yet tested:** Workflow-as-tool nodes exist locally but have not been run, locally or in the lab. One lab run is needed before this is adopted.
+**Proposal: the sub-workflow tool.** Without scores, the `weak` and `none` evidence rule (Tristan, HQ#68) and Adam's known-empty comparison (Netflix) have nothing to work from. The sub-workflow also gives the agent the guide's tool signatures, and its Code node is the derivation node Adam asks about in his open point #6. **Not yet tested:** Workflow-as-tool nodes exist locally but have not been run yet. One Phase 0 run on Leo's local n8n instance (`2.49` / `3.4`, AI Agent v3.x) is needed before this is adopted.
 
 ### 2.3 Request (the agent's tool-call arguments)
 
@@ -125,9 +125,9 @@ Items, one per chunk in rank order:
 **Store hygiene (Adam's lab findings, confirmed against n8n source):**
 
 - **Clear Store stays off.** From node version 1.1 the Vector Store insert embeds documents in batches (`embeddingBatchSize`, default 200), and the in-memory store deletes the key's contents at the start of every batch when Clear Store is on (`insertOperation.ts`, `MemoryVectorStoreManager.addDocuments`). Only the last batch survives. Adam's sample run 2 kept 53 of 1,253 items.
-- **A fresh memory key for every ingest**, for example `<team key>_news_v3` and `<team key>_filings_v3`. With Clear Store off, a second ingest into the same key duplicates every chunk. Change the key on the insert node and on every search node that reads it, log it per run, and never reuse a retired key.
-- **A team key nobody else uses.** The lab's in-memory store is shared by every user of the instance. Do not use the guide's `financial_rag_store`, and do not reuse any of Adam's sample keys (`globaledge_adam_v1`, `_v2`). Team key: **TBD, Leo**.
-- **Item count is not proof of a load.** The insert node counts items processed, not items in the store. After each ingest, run one probe per store and check that it returns the expected source.
+- **A fresh memory key for every ingest**, starting at `ge_poc_news_v1` and `ge_poc_filings_v1` (`ge_poc_news_v<N>` / `ge_poc_filings_v<N>`). With Clear Store off, a second ingest into the same key duplicates every chunk. Change the key on the insert node and on every search node that reads it, log it per run, and never reuse a retired key.
+- **Locked team key prefix (`ge_poc_`):** Do not use the guide's `financial_rag_store` or Adam's sample keys (`globaledge_adam_v1`–`_v3`). Confirmed by Leo (2026-11-24).
+- **Item count is not proof of a load.** The insert node counts items processed, not items in the store. After each ingest, run one probe per store and check that it returns the expected source **with zero duplicate `chunk_id`s** (hardened per Adam's Nov 24 Run 4 finding on `_v2`).
 
 **News:**
 
@@ -138,7 +138,7 @@ Items, one per chunk in rank order:
 
 **Filings:**
 
-- **Turn on "Split Pages in PDF"** in the Default Data Loader options. It works with the PDF loader or with automatic detection. If the option is not added, n8n loads the PDF as one document (`N8nBinaryLoader.ts` falls back to `splitPages: false`) and `loc.pageNumber` never appears. That fits Adam's lab result: no page number, and `loc.lines` offsets across the whole document. With the option on, every one of 468 local chunks carried `loc.pageNumber`. **Lab check needed.** If it holds there, filings can be attributed to a company and page at ingestion without waiting on Chris's labels.
+- **Split PDF pages before embedding:** Primary path uses `Extract from File` (`pdf`, `joinPages: false`) + Code node for page mapping, Tesla whitespace normalization, and citation headers; fallback uses `Default Data Loader` with **"Split Pages in PDF"** on (`splitPages: true`, verified locally to emit `loc.pageNumber` on all 468 chunks). Without splitting, n8n loads the PDF as one document (`N8nBinaryLoader.ts` falls back to `splitPages: false`) and `loc.pageNumber` never appears (matching Adam's lab run). **Phase 0 check on local n8n (`2.49` / `3.4`) selects Primary vs. Fallback.**
 - Company by page range, applied in a Code node before the loader or inside the search tool:
 
   | PDF pages | Company | Ticker |
@@ -153,8 +153,8 @@ Items, one per chunk in rank order:
 
 **Both stores:**
 
-- One embeddings node wired to every store node. Adam's lab setting: `text-embedding-3-small` at 512 dimensions. Changing either means a full re-ingest.
-- Ingestion route: the Form Trigger upload (Adam's workaround). Manage Files was not found in the lab, and a Read File node cannot read a local path there. **Final: TBD, Leo (I1).**
+- Consistent embeddings pinned across ingestion and both search sub-workflows: local Ollama `nomic-embed-text` (768d) for `$0` baseline, with OpenAI `text-embedding-3-small` available once Leo's OpenAI API key is configured. Changing the embedding model or dimensions requires a full re-ingest under fresh `_vN` keys and re-running E8 score calibration.
+- Ingestion route: **`Manual Trigger` + `Read/Write Files from Disk`** reading local `data/` files directly (confirmed local-only runtime, 2026-11-24; teammates reproduce by importing exported JSON workflows under `n8n/`). Form Trigger upload is not required locally.
 
 ## 3. Price tool (Leo, HQ#70): `get_prices`
 
@@ -192,7 +192,7 @@ Output:
 - Too few rows in the range returns `status: "insufficient_evidence"` with `observations_used`.
 - The price file is sparse: 12 to 28 rows per ticker across six months, 23 tickers. `start.date` and `end.date` report the rows actually used, and the tool needs an agreed rule for missing dates (open question 6).
 - Tickers are the file's own symbols, including `BTC-USD`, `EURUSD=X` and `GC=F`. `SPY` is the S&P 500 ETF, not the index; answers must say so.
-- Data tables worked locally (create, insert, read, delete; 50 MB limit). **Lab check needed.**
+- Data tables worked locally (create, insert, read, delete; 50 MB limit). Confirm on target local n8n instance (`2.49` / `3.4`) in Phase 0.
 
 ## 4. Answer record (Tristan, HQ#69)
 
@@ -228,22 +228,22 @@ Built by a Code node from the agent's answer and `intermediateSteps`:
 
 ## Runtime boundary
 
-- **Inside n8n:** the agent, the two search sub-workflows, two Simple Vector Store keys, the price data table, Code nodes for headers, filters and calculations, the audit and evaluation tables.
-- **Outside n8n:** the chat model and the embedding model, through the lab's OpenAI credentials. Local Ollama cannot be reached from the lab (`lab-feasibility.md`, constraint 1).
-- The Simple Vector Store is lost on restart and shared by every lab user. Re-ingest under a fresh key after every restart and log it.
+- **Inside local n8n (`2.49` / parallel `3.4`, loopback only):** the agent, the two search sub-workflows, `get_prices`, two Simple Vector Store keys (`ge_poc_news_vN` / `ge_poc_filings_vN`), the `ge_prices` data table, Code nodes for headers, filters and calculations, plus `ge_audit_log`, `ge_evaluations`, and `ge_ingestion_log`. Course-lab portability is out of scope; teammates reproduce via committed `n8n/*.json` exports.
+- **Outside n8n:** chat and embedding models — local Ollama (`qwen2.5:7b` / `nomic-embed-text`) for `$0` baseline, plus Leo's OpenAI API key (stored in local n8n credentials by name only; local `.env`/key files gitignored via `.gitignore`).
+- The Simple Vector Store is lost on every n8n restart. Re-ingest under fresh `_vN` keys after every restart, run E0 probes, and log it.
 
 ## Adam's open points (v0.4, section 10) under this draft
 
 | # | Adam's open point | Under this draft | Still to do |
 |---|---|---|---|
-| 1 | Ingestion route | Form Trigger upload proposed | Leo: look once more for Manage Files in the lab, then agree |
-| 2 | Team memory key | Rules in 2.5 | Leo: name the key |
-| 3 | One store or one per source | One per source | None, if the team accepts this draft |
-| 4 | Two searches or retrieve once | Neither: agent with intermediate steps | None, if accepted |
-| 5 | Price rows in the store | Out | None, if accepted |
-| 6 | Derivation node | The Code node in each search sub-workflow | Depends on 2.2 |
-| 7 | 10-Q labels from Chris | Company and page may come from Split Pages plus the page map | Lab check first; Chris still needed for sections and Tesla cleanup unless done at ingestion |
-| 8 | `weak` evidence rule | Needs scores, so needs the sub-workflow tool | Tristan, after Adam's Netflix scores |
+| 1 | Ingestion route | `Manual Trigger` + `Read/Write Files from Disk` (`data/`) for local-only runtime | None (confirmed 2026-11-24) |
+| 2 | Team memory key | `ge_poc_news_v1` / `ge_poc_filings_v1` (`Clear Store: OFF`, bump `_vN` per ingest) | None (confirmed 2026-11-24) |
+| 3 | One store or one per source | One per source (`ge_poc_news_vN`, `ge_poc_filings_vN`) | None, if the team accepts this draft |
+| 4 | Two searches or retrieve once | Neither: agent with `Return Intermediate Steps: ON` | None, if accepted |
+| 5 | Price rows in the store | Out (served by `get_prices` over `ge_prices`) | None, if accepted |
+| 6 | Derivation node | Code nodes in ingestion and each search sub-workflow | Verify sub-workflow tool in Phase 0 |
+| 7 | 10-Q labels from Chris | Unblocked locally via PDF page splitting + page map + Tesla cleanup (`is_sample: true`) | Phase 0 check; inspect Chris's D4 when ready to swap to `is_sample: false` |
+| 8 | `weak` evidence rule | Needs scores, so needs the sub-workflow tool | Tristan, after E8 score calibration (including Netflix) |
 | 9 | Does routing rewrite the question | Yes, always; the judge reads `intermediateSteps` | None |
 
 ## Mapping needed from Chris
@@ -255,16 +255,16 @@ Chris to confirm for the validated handoff:
 - whether Tesla whitespace normalisation and news de-duplication happen in D2/D3 or at ingestion;
 - whether prices arrive as parsed columns or as the original `price_summary` sentences (a regex parsed 500 of 500 sample rows).
 
-## Open questions
+## Open questions (status as of 2026-11-24)
 
-1. Search tools: sub-workflow (scores, filters, header) or built-in retrieve-as-tool (simpler, no scores, no filters)? (Leo, Adam, Tristan)
-2. Ambiguous question: ask the broker to clarify, or answer on a best guess? (Tristan)
-3. Company names to tickers: in the agent's system prompt, or resolved inside each tool from an entity list? The guide points to `data/entity_master.csv`, which is not in this repo. (Tristan, Chris)
-4. Rule for `evidence_status` `weak` and `none`, from real scores. (Tristan, HQ#68; Adam)
-5. Which price operations are required beyond lookup and percent change? (Tristan, Leo)
-6. What is the rule when a requested price date has no row? (Leo, Tristan)
-7. News covers 17 to 22 April 2026 while some tickers' prices stop earlier (GOOGL 6 April, TSLA 10 April). How should a question joining news to a same-day price move be answered? (Tristan)
-8. Who tags filing sections (for example Item 1A Risk Factors), and how? Only Apple's and Tesla's 10-Qs include Risk Factors, and Tesla's points to its 10-K. (Chris, Adam)
-9. Which lab chat model calls tools reliably enough for the agent? (Tristan; Adam's R2 check)
-10. Is a feed-everything baseline in scope? The guide calls it the baseline to beat, at about $0.02 per question on GPT-6 Luna. (Team)
-11. The five required questions: Adam's files refer to Q02 to Q05 from the course sample solution guide. Getting the full list unblocks the labelled evidence list (`improvements-and-good-to-knows.md`, I1). (Adam, Leo)
+1. ~~Search tools: sub-workflow or built-in retrieve-as-tool?~~ **Resolved in `ARCHITECTURE.md` v1.2:** `Call n8n Sub-Workflow Tool` primary (Phase 0 gated), built-in as fallback.
+2. ~~Ambiguous question: clarify or best guess?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Option 1 — answer broad queries with stated assumptions; reserve `ambiguous` for unresolvable prompts.
+3. ~~Company names to tickers mapping?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Deterministic regex/keyword lookup table in code (Section 3.4) + tool descriptions.
+4. **Open:** Rule for `evidence_status` `weak` and `none`, from real scores via Experiment E8. (Tristan, HQ#68; Adam)
+5. ~~Which price operations beyond lookup and percent change?~~ **Resolved in `ARCHITECTURE.md` v1.2:** 4 ops (`lookup`, `pct_change`, `latest_n`, `range_summary`).
+6. ~~Rule when a requested price date has no row?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Strict no-fabrication (`insufficient_evidence` with `observations_used: 0` and available bounds).
+7. ~~News vs. earlier price end-date gap?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Always surface `available_to` and explicitly disclose the date gap.
+8. **Open (D4 swap):** Who tags filing sections (e.g., Item 1A Risk Factors) for live data? Deterministic SEC Item regex runs locally (`is_sample: true`) until Chris's D4 is inspected.
+9. ~~Which chat model calls tools reliably?~~ **Resolved for local build:** Start on Ollama `qwen2.5:7b` (`$0`), upgrade to OpenAI via Leo's API key; verify tool-choice accuracy in E3.
+10. ~~Is a feed-everything baseline in scope?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Yes — E6 benchmarks Basic RAG, Agentic RAG, and Feed Everything (using OpenAI API key).
+11. ~~The five required questions (`Q01–Q05`)?~~ **Resolved (2026-11-24):** Exact wording confirmed by Adam on PR #4 (along with `snake_case` `ge_evaluations` columns) and recorded in `docs/ARCHITECTURE.md` §7.4.
