@@ -53,7 +53,7 @@ Leo runs **two parallel local n8n instances** (loopback only, updated 2026-11-24
 | Primary instance (v3.x) | **n8n `3.4`** at `http://127.0.0.1:5679` — **primary build, MCP, and `n8n/*.json` export target** for all Design C workflows |
 | Secondary instance (v2.x) | **n8n `2.49`** at `http://127.0.0.1:5678` (secondary local instance; updated from `2.43.7`; MCP supported since ≥ 2.13) |
 | Access for agents | n8n instance-level MCP server targeting primary **`3.4`** (`http://127.0.0.1:5679`; verify in Phase 0 before editing) |
-| Models | Local Ollama (`qwen2.5:7b` chat, `nomic-embed-text` 768d embeddings) for `$0` baseline; OpenAI credential **`OpenAI account`** configured on n8n `3.4` for paid runs & E6 Feed-Everything (refer by name only; check `Paid key in use` in `STATUS.md` and log paid API call counts in handoffs) |
+| Models | **OpenAI production stack** via n8n `3.4` credential **`OpenAI account`** (locked 2026-12-01; local Ollama `qwen2.5:7b` / `nomic-embed-text` retired): **`gpt-6-luna`** (agent/chat & E6 Feed-Everything), **`text-embedding-3-small`** at **`512` dimensions** (embeddings), and **`gpt-6.2-astra`** (Phase 4 judge). Refer to credentials by name only; check `Paid key in use` in `STATUS.md` and log paid API call counts in handoffs |
 
 **Rules**
 
@@ -68,13 +68,14 @@ Leo runs **two parallel local n8n instances** (loopback only, updated 2026-11-24
 
 - The Simple Vector Store loses its contents on restart. Re-run ingestion, and log the chunk count.
 - Keep `Clear Store` **OFF** on every Vector Store Insert node (when ON, n8n wipes earlier batches per 200-item batch). Increment the `_vN` memory key on every re-ingest and verify zero duplicate `chunk_id`s in E0 probes.
+- Always use **`vectorStoreInMemory` ≥ `1.2`** (`1.4` verified in Phase 0 on n8n `3.4.0`). At `≤ 1.1`, n8n prefixes the memory key with the workflow ID, so ingestion and search sub-workflows silently read different stores.
 - The Simple Vector Store has no metadata filter. News and filings go in separate memory keys.
 - Don't use the Question and Answer chain (design A). It drops metadata, so answers can't cite.
 - Don't name a metadata field `source`; the Default Data Loader overwrites it. Use `outlet`.
-- Load the PDF with the Default Data Loader, PDF loader, Split Pages on. Map pages to companies (1–29 Alphabet, 30–61 Amazon, 62–88 Apple, 89–126 Tesla). Normalise whitespace on the Tesla pages.
+- For raw PDF ingestion, **`Extract from File` (`pdf`, `joinPages: false`)** is the primary path (verified in Phase 0 T01 exec 7 on n8n `3.4.0`: 126 non-empty pages, `0` tabs, `0` garbled chars on Tesla), with `Default Data Loader` (`Split Pages: ON`) as the §9 fallback (tabs still appeared on 50 of 149 Tesla chunks). Map pages to companies (1–29 Alphabet, 30–61 Amazon, 62–88 Apple, 89–126 Tesla) and keep whitespace normalization as a safeguard. *(Raw PDF loading may be replaced by Chris's pre-chunked D4 files once PR #5 is approved.)*
 - Load news one row per item, so `title`, `url` and `published_at` survive as metadata.
 - Prices never go through retrieval. Calculations are deterministic and report the dates they actually used.
-- The `@langchain/core` override (constraint 8) was made for 1.123.92. On `2.49` and `3.4`, check whether it's still in `n8n-local/package.json` and whether the AI nodes load cleanly. Always record which instance (`2.49` vs `3.4`) and AI Agent node version produced each `n8n/*.json` export and benchmark row so node schemas don't drift.
+- The old `@langchain/core` override (constraint 8 in `n8n-local/package.json`) was for npm `1.123.92` and does **not** apply to the Docker `3.4.0` (`@langchain/core` `1.2.8`, verified clean in Phase 0 T01) or `2.49.5` instances. Always record which instance (`3.4.0` primary vs `2.49.5` secondary) and AI Agent node version produced each `n8n/*.json` export and benchmark row so node schemas don't drift.
 
 ## Evidence and claims
 

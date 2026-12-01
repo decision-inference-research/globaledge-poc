@@ -1,6 +1,6 @@
 # Component interfaces, draft (HQ#74)
 
-Dates: 2026-11-17, rewritten 2026-11-23 for the Agentic RAG design and Adam's lab findings, updated 2026-11-24 to align runtime/ingestion notes with Leo's local-only n8n setup (`docs/ARCHITECTURE.md` v1.4; all JSON contracts unchanged). Status: **proposal by Leo, not yet agreed** with Tristan, Adam or Chris. The architecture choice (Agentic RAG) is the team's. The field-level shapes below are still Leo's proposal. All JSON examples are mock values, not real data.
+Dates: 2026-11-17, rewritten 2026-11-23 for the Agentic RAG design and Adam's lab findings, updated 2026-11-24 to align runtime/ingestion notes with Leo's local-only n8n setup (`docs/ARCHITECTURE.md` v1.4), and synced 2026-12-01 (authorized by Leo following Tristan's and Richard's PR #4 reviews) to match `docs/ARCHITECTURE.md` v1.6 on retrieval `status` (`ok | unsupported | error`), `get_prices` nearest-earlier-row & staleness fields, and mixed-source answer-status precedence. Status: **proposal by Leo, not yet agreed** with Tristan, Adam or Chris. The architecture choice (Agentic RAG) is the team's. The field-level shapes below are still Leo's proposal. All JSON examples are mock values, not real data.
 
 How design C behaves, its difficulties, build phases, experiments and fallbacks: `design-c-agentic-rag.md`. This file holds only the interfaces.
 
@@ -38,7 +38,7 @@ Settings to agree:
 
 | Setting | Proposal | Why |
 |---|---|---|
-| Chat model | Local Ollama (`qwen2.5:7b`) for `$0` baseline; upgrade to OpenAI API key once configured in local n8n. Must support tool calling | Small models pick tools less reliably (guide) |
+| Chat model | OpenAI **`gpt-6-luna`** (agent/generation) and **`gpt-6.2-astra`** (judge) via n8n `3.4` credential **`OpenAI account`** (locked 2026-12-01; local Ollama `qwen2.5:7b` retired). Must support tool calling | Matches Adam's Run 4 / Research Guide production stack; small local models pick tools less reliably |
 | System prompt | As-of date (the data ends about 22 April 2026); answer only from tool results; cite every claim by `chunk_id`; say "not in today's data" when the tools return nothing relevant; no buy, sell or timing advice | Guide, compliance constraints |
 | Tool descriptions | Say what each tool holds and its limits, for example "prices are sparse weekly samples; always quote the date" and "filings cover Alphabet, Amazon, Apple and Tesla only, quarter ended March 2026" | The agent chooses from these |
 | Max iterations | 5 | Guide. Each tool call is another model round trip, which counts against the 10-second target |
@@ -96,7 +96,7 @@ Envelope, once per call:
 
 | Field | Values | Meaning |
 |---|---|---|
-| `status` | `ok` \| `error` | `error` when the store is empty (restart wiped it, or ingest never ran). An empty store is a pipeline fault, not "no evidence" |
+| `status` | `ok` \| `unsupported` \| `error` | `ok` for normal search responses; `unsupported` when `search_filings` receives an out-of-scope ticker outside the four covered 10-Q companies (`GOOGL`, `AMZN`, `AAPL`, `TSLA`) (matches Shared rules and `get_prices`); `error` when the store is empty (restart wiped it, or ingest never ran). An empty store is a pipeline fault, not "no evidence" |
 | `evidence_status` | `found` \| `weak` \| `none` | Similarity search always returns `top_k` items, even for Netflix, so relevance is judged here, not by an empty list. Rule TBD with Tristan (HQ#68) after Adam's Netflix scores. No cutoff proposed. News and filing scores come from separate stores and are not assumed comparable |
 | `filters_applied` | list | The arguments that actually filtered, for example `["since"]` |
 
@@ -133,7 +133,7 @@ Items, one per chunk in rank order:
 
 - Load per row: Extract from File, a Code node that adds `row`, then the Default Data Loader in JSON mode with metadata expressions for `source_type`, `row`, `title`, `outlet`, `url` and `published_at` (verified locally). The template's single binary loader puts these in the text only (Adam, lab).
 - Chunk size above the longest row so no row splits. Adam measured rendered rows at 499 to 1,084 characters and uses 2,000.
-- Citation header in the text as well as metadata, for example `[news | DW (English) | "Apple switches CEO…" | 2026-04-21 | url]`.
+- Citation header (including `chunk_id`) in the text as well as metadata, for example `[news:1 | DW (English) | "Apple switches CEO…" | 2026-04-21 | url]`. Multi-entity regex tagging stores all matched canonical tickers in `matched_tickers` metadata so `search_news` ticker filtering does not drop multi-entity articles, while keeping scalar `ticker` / `company` single-entity-or-`null`.
 - De-duplicate by article, not title, and drop non-article rows, before ingest. Adam found one DW article under two titles taking ranks 1 and 2, and a Yahoo cookie-consent page at row 396 (Chris, D2).
 
 **Filings:**
@@ -148,12 +148,12 @@ Items, one per chunk in rank order:
   | 62 to 88 | Apple | AAPL |
   | 89 to 126 | Tesla | TSLA |
 
-- Citation header in the text, for example `[filing | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]`.
+- Citation header (including `chunk_id`) in the text, for example `[filing:112:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]`.
 - Normalise whitespace before embedding. Every Tesla page extracts with tabs between words, and some characters are garbled.
 
 **Both stores:**
 
-- Consistent embeddings pinned across ingestion and both search sub-workflows: local Ollama `nomic-embed-text` (768d) for `$0` baseline, with OpenAI `text-embedding-3-small` available once Leo's OpenAI API key is configured. Changing the embedding model or dimensions requires a full re-ingest under fresh `_vN` keys and re-running E8 score calibration.
+- Consistent embeddings pinned across ingestion and both search sub-workflows: OpenAI **`text-embedding-3-small`** at **`512` dimensions** via n8n `3.4` credential **`OpenAI account`** (locked 2026-12-01; matches Adam's `M1/config-v0.5` rows 5–6; local Ollama `nomic-embed-text` retired). Changing the embedding model or dimensions (e.g., E9 ablation with `text-embedding-3-large`) requires a full re-ingest under fresh `_vN` keys and re-running E8 score calibration.
 - Ingestion route: **`Manual Trigger` + `Read/Write Files from Disk`** reading local `data/` files directly (confirmed local-only runtime, 2026-11-24; teammates reproduce by importing exported JSON workflows under `n8n/`). Form Trigger upload is not required locally.
 
 ## 3. Price tool (Leo, HQ#70): `get_prices`
@@ -166,7 +166,7 @@ Input:
 { "operation": "pct_change", "tickers": ["AAPL"], "date_from": "2026-01-02", "date_to": "2026-03-31" }
 ```
 
-Output:
+Output (example `pct_change` and exact-date `lookup`):
 
 ```json
 {
@@ -182,15 +182,46 @@ Output:
       "start": { "date": "2026-01-05", "close": 100.0 },
       "end": { "date": "2026-03-27", "close": 104.2 },
       "observations_used": 2,
+      "days_stale": 4,
+      "available_from": "2025-10-24",
+      "available_to": "2026-04-20",
       "is_sample": true
     }
   ]
 }
 ```
 
-- Calculations are deterministic code, never model output.
-- Too few rows in the range returns `status: "insufficient_evidence"` with `observations_used`.
-- The price file is sparse: 12 to 28 rows per ticker across six months, 23 tickers. `start.date` and `end.date` report the rows actually used, and the tool needs an agreed rule for missing dates (open question 6).
+```json
+{
+  "status": "ok",
+  "tool": "get_prices",
+  "results": [
+    {
+      "ticker": "TSLA",
+      "operation": "lookup",
+      "requested_date": "2026-04-22",
+      "date": "2026-04-10",
+      "actual_date": "2026-04-10",
+      "days_stale": 12,
+      "exact_match": false,
+      "open": 250.0,
+      "high": 255.0,
+      "low": 248.0,
+      "close": 252.4,
+      "volume": 82000000,
+      "available_from": "2025-11-13",
+      "available_to": "2026-04-10",
+      "is_sample": true
+    }
+  ]
+}
+```
+
+- Calculations are deterministic code, never model output. Zero synthetic or interpolated prices.
+- **Missing requested date (`lookup`):** If `requested_date` falls within the covered price dataset (`2025-10-23` to `2026-04-23`) and a real observation exists on or before that date, return the **nearest earlier real observation** with `requested_date`, `actual_date` (also echoed as `date`), `days_stale` (`max(0, calendar_days(ref_date - actual_date))`), and `exact_match` (`true` on exact hit, `false` when snapped earlier). If **no prior row exists** (before `available_from`) or the requested window is completely outside `2025-10-23` to `2026-04-23`, return `status: "insufficient_evidence"` with `observations_used: 0` and `[available_from, available_to]`.
+- **Range queries (`pct_change`, `range_summary`):** Computed strictly over real observations inside `[date_from, date_to]` (or `date >= date_from` when `date_to` is omitted). Too few rows (`< 2` for `pct_change`, `0` for `range_summary`) returns `status: "insufficient_evidence"` with `observations_used`, `available_from`, `available_to`, and `nearest_prior_date`.
+- **Exchange-local trading dates & undated queries:** The price file uses exchange-local trading dates (`2026-04-22` US/EU, `2026-04-23` for `0700.HK` HKEX). Undated `lookup` / `latest_n` and open-ended relative windows (`"right now"`, `"this week"`, `"this year"`) omit `date_to` to return through each ticker's latest real row with `days_stale` clamped `≥ 0` (so `0700.HK` `2026-04-23` reports `days_stale: 0`, never `-1`); explicit `date_to` strictly filters `date <= date_to`.
+- The price file is sparse: 12 to 28 rows per ticker across six months, 23 tickers. Unknown tickers (e.g., `NFLX`) return `status: "unsupported"`. `start.date` / `end.date` / `actual_date` always report the rows actually used.
 - Tickers are the file's own symbols, including `BTC-USD`, `EURUSD=X` and `GC=F`. `SPY` is the S&P 500 ETF, not the index; answers must say so.
 - Data tables worked locally (create, insert, read, delete; 50 MB limit). Confirm on target local n8n instance (`2.49` / `3.4`) in Phase 0.
 
@@ -209,8 +240,8 @@ Built by a Code node from the agent's answer and `intermediateSteps`:
 }
 ```
 
-- `citations` are `chunk_id` values that appear in `intermediateSteps`. A cited id that no tool returned is a fault, not a citation.
-- If every search returned `evidence_status: "none"`, or `get_prices` returned `insufficient_evidence`, `status` is `insufficient_evidence` and `answer` says the data holds nothing on it.
+- `citations` are `chunk_id` values that appear in `intermediateSteps`. A cited id that no tool returned is a compliance fault (`citation_check_passed: false` in `ge_audit_log`): it is stripped from `citations`, the unverified draft is archived in `ge_audit_log`, and the Answer Record returns `status: "error"` with a compliance-safe fallback message instead of returning the fabricated citation text to the broker. For valid price-only answers (`calculations` populated, no document chunks used), citation verification passes when each referenced ticker and exact date appears in `answer`.
+- **Mixed-source status precedence:** If any tool returned `status: "error"` (or citation verification failed), `status` is `"error"`. If **at least one** source returned usable evidence (any search returned `found` or `weak`, **or** `get_prices` returned `status: "ok"` with data), `status` is `"ok"` (`evidence_status` = `"found"` if any search is `"found"` or `get_prices` returned `"ok"`, else `"weak"`), and `answer` explicitly discloses any missing/insufficient second source (e.g., `AMZN` having only 1 price row in Apr 20–22, or valid prices when news returns `none`). Only when **zero** tools return usable evidence is `status` set to `"insufficient_evidence"` with `evidence_status: "none"` (or `"unsupported"` when *only* structural `unsupported` rejections ran without `search_news`).
 
 ## 5. Evaluation and audit inputs (Adam, HQ#76; Leo, HQ#75)
 
@@ -224,12 +255,12 @@ Built by a Code node from the agent's answer and `intermediateSteps`:
 
 `context_precision` is then judged over all chunks from all calls, not one top-K list.
 
-**Audit log** (guide: every exchange kept, SEC 17a-4). Proposal: one data table row per question with timestamp, question, answer, each tool call (name and input), the `chunk_id` values returned, model id, memory keys and run configuration. Separate from the evaluation table.
+**Audit log** (guide: every exchange kept, SEC 17a-4). Proposal: one data table row per question with timestamp, question, answer, each tool call (name, input, per-call `status`, `evidence_status`, `filters_applied`, and `returned_count`), the `chunk_id` values returned, `citation_check_passed`, `citation_fault_detail`, model id, memory keys and run configuration. Separate from the evaluation table.
 
 ## Runtime boundary
 
 - **Inside local n8n (`2.49` / parallel `3.4`, loopback only):** the agent, the two search sub-workflows, `get_prices`, two Simple Vector Store keys (`ge_poc_news_vN` / `ge_poc_filings_vN`), the `ge_prices` data table, Code nodes for headers, filters and calculations, plus `ge_audit_log`, `ge_evaluations`, and `ge_ingestion_log`. Course-lab portability is out of scope; teammates reproduce via committed `n8n/*.json` exports.
-- **Outside n8n:** chat and embedding models — local Ollama (`qwen2.5:7b` / `nomic-embed-text`) for `$0` baseline, plus Leo's OpenAI API key (stored in local n8n credentials by name only; local `.env`/key files gitignored via `.gitignore`).
+- **Outside n8n:** OpenAI production models via n8n `3.4` credential **`OpenAI account`** (`gpt-6-luna` chat, `text-embedding-3-small` at `512` dims, `gpt-6.2-astra` judge; local `.env` / key files verified gitignored via `.gitignore`, referred to by credential name only). Local Ollama (`qwen2.5:7b` / `nomic-embed-text`) is retired.
 - The Simple Vector Store is lost on every n8n restart. Re-ingest under fresh `_vN` keys after every restart, run E0 probes, and log it.
 
 ## Adam's open points (v0.4, section 10) under this draft
@@ -262,9 +293,9 @@ Chris to confirm for the validated handoff:
 3. ~~Company names to tickers mapping?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Deterministic regex/keyword lookup table in code (Section 3.4) + tool descriptions.
 4. **Open:** Rule for `evidence_status` `weak` and `none`, from real scores via Experiment E8. (Tristan, HQ#68; Adam)
 5. ~~Which price operations beyond lookup and percent change?~~ **Resolved in `ARCHITECTURE.md` v1.2:** 4 ops (`lookup`, `pct_change`, `latest_n`, `range_summary`).
-6. ~~Rule when a requested price date has no row?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Strict no-fabrication (`insufficient_evidence` with `observations_used: 0` and available bounds).
+6. ~~Rule when a requested price date has no row?~~ **Resolved in `ARCHITECTURE.md` v1.5/v1.6:** Nearest earlier real observation on or before `requested_date` (zero synthetic values), returning `requested_date`, `actual_date`, `days_stale` (clamped `≥ 0`), and `exact_match`; returns `insufficient_evidence` (`observations_used: 0`, `available_from`, `available_to`) only when no prior row exists or the requested period is outside `2025-10-23` to `2026-04-23`.
 7. ~~News vs. earlier price end-date gap?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Always surface `available_to` and explicitly disclose the date gap.
 8. **Open (D4 swap):** Who tags filing sections (e.g., Item 1A Risk Factors) for live data? Deterministic SEC Item regex runs locally (`is_sample: true`) until Chris's D4 is inspected.
-9. ~~Which chat model calls tools reliably?~~ **Resolved for local build:** Start on Ollama `qwen2.5:7b` (`$0`), upgrade to OpenAI via Leo's API key; verify tool-choice accuracy in E3.
+9. ~~Which chat model calls tools reliably?~~ **Resolved (2026-12-01):** OpenAI **`gpt-6-luna`** (agent/chat) + **`text-embedding-3-small`** (`512` dims) + **`gpt-6.2-astra`** (judge) via n8n `3.4` credential **`OpenAI account`** (local Ollama retired); verify live in Phase 0 and measure tool-choice accuracy in E3.
 10. ~~Is a feed-everything baseline in scope?~~ **Resolved in `ARCHITECTURE.md` v1.2:** Yes — E6 benchmarks Basic RAG, Agentic RAG, and Feed Everything (using OpenAI API key).
 11. ~~The five required questions (`Q01–Q05`)?~~ **Resolved (2026-11-24):** Exact wording confirmed by Adam on PR #4 (along with `snake_case` `ge_evaluations` columns) and recorded in `docs/ARCHITECTURE.md` §7.4.
