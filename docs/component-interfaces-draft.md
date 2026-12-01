@@ -134,7 +134,7 @@ Items, one per chunk in rank order:
 - Load per row: Extract from File, a Code node that adds `row`, then the Default Data Loader in JSON mode with metadata expressions for `source_type`, `row`, `title`, `outlet`, `url` and `published_at` (verified locally). The template's single binary loader puts these in the text only (Adam, lab).
 - Chunk size above the longest row so no row splits. Adam measured rendered rows at 499 to 1,084 characters and uses 2,000.
 - Citation header (including `chunk_id`) in the text as well as metadata, for example `[news:1 | DW (English) | "Apple switches CEO…" | 2026-04-21 | url]`. Multi-entity regex tagging stores all matched canonical tickers in `matched_tickers` metadata so `search_news` ticker filtering does not drop multi-entity articles, while keeping scalar `ticker` / `company` single-entity-or-`null`.
-- De-duplicate by article, not title, and drop non-article rows, before ingest. Adam found one DW article under two titles taking ranks 1 and 2, and a Yahoo cookie-consent page at row 396 (Chris, D2).
+- Drop non-article rows **before** de-duplicating by article (not title) prior to ingest. Five Yahoo cookie-consent pages on `consent.yahoo.com` (rows 172, 383, 396, 417, 423; originally flagged on row 396) must be dropped first so consent row 423 does not win title dedupe and drop real Yahoo Finance article row 496; article-identity dedupe also catches same-article multi-headline duplicates (e.g., Adam's DW article at rows 1 and 202 taking ranks 1 and 2) (Chris, D2).
 
 **Filings:**
 
