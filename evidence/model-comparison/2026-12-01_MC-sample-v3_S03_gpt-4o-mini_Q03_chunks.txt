@@ -1,0 +1,18 @@
+S03 (gpt-4o-mini, Q03), Dec 1 2026 ~12:57 ET, key globaledge_adam_v4. Retreive Chunks output, Table view, text copied by Adam. 10 items, all news, no BTC price row.
+
+rank | line | source and title                                                                 | published            | score
+1    | 43   | ZyCrypto, "Bitcoin Entering Final Bull Trap Below $80k Before a Crash to $52k" ($76k, ETF inflows, exchange reserves) | 2026-04-21T19:39:50Z | 0.6291246289958152
+2    | 194  | newsBTC, "Bitcoin Rebounds Strongly, Can Bulls Drive Price Toward $79,000" (content is an author bio) | 2026-04-20T20:30:55Z | 0.6075644937977901
+3    | 340  | Ibtimes.com.au, "Buy or Sell Bitcoin in 2026 for Aussies" ("above US$94,000, near all-time highs") | 2026-04-22T04:49:18Z | 0.5863382786967329
+4    | 203  | newsBTC, "Analyst Sounds Bitcoin Warning: This Surge Above $78,000 Should Not Be Trusted" | 2026-04-20T23:30:18Z | 0.5854455410658895
+5    | 349  | CoinDesk, "Bitcoin trades above a make-or-break level ahead of Warsh hearing" ($76,438.33) | 2026-04-21T11:29:24Z | 0.583193598071289
+6    | 3    | CoinDesk, "Bitcoin tests $78,000 resistance as short-squeeze risks mount" ($78,296.04) | 2026-04-22T10:31:32Z | 0.5799759677913676
+7    | 324  | Bitcoinfoundation.org, "Bitcoin on April 22: BTC Approaches $78,300"              | 2026-04-22T08:36:20Z | 0.5761240813399314
+8    | 272  | Cointelegraph, "Price predictions 4/20: SPX, DXY, BTC, ..."                      | 2026-04-20T18:52:11Z | 0.5749938818661989
+9    | 24   | Cointelegraph, "VIX drops 45% in three weeks: Is Bitcoin price ready to retake $80K?" | 2026-04-21T12:25:47Z | 0.5735016716972853
+10   | 197  | CoinDesk, "Bitcoin climbs to $78,100 on Trump ceasefire extension, Strategy's $2.5 billion buy" | 2026-04-22T05:20:45Z | 0.5639240376828025
+
+Against the M2 expected-evidence list v0.1 (raw CSV line = D4 news row + 1):
+- must_have retrieved: N0196 (CoinDesk, ceasefire and Strategy buy, rank 10). The answer did not use its drivers.
+- must_have NOT retrieved: N0304 (Decrypt), N0252 (Strategy 34,164 BTC), N0384 (BlackRock IBIT), and both BTC-USD price rows (first 2025-10-23, last 2026-04-09). No price row at all.
+- trap retrieved: N0339 ("above US$94,000, near all-time highs", rank 3). The answer did not use it.

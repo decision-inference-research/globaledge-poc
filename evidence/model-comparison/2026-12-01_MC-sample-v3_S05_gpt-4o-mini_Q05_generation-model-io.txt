@@ -1,0 +1,7 @@
+S05 (gpt-4o-mini, Q05). Answer text copied by Adam from the lab (input was qa-comparison-prompt-v0.1 plus the 10 chunks above).
+
+The context provided does not contain any information regarding Netflix stock performance or specific news sentiment related to Netflix. Therefore, I cannot answer your question based on the available context.
+
+Judge (judge prompt v0.2, gpt-6.2-astra; input checked: QUESTION resolved to Q05, the 10 chunks, this answer): R5 / G5 / CP1 / CR1 / O5, no_evidence_refusal.
+Under criteria v0.2: refusal_check = confirmed_absence (M2 list v0.1), so CP and CR are reported as not applicable. The judge's raw integers (CP 1, CR 1) are kept here as the audit value.
+Timing from Logs: workflow total 5.553s, 6,690 tokens (Error at Insert row, expected). Question and Answer Generation 1.682s, 2,748 tokens. Evaluation 2.658s, 3,942 tokens.

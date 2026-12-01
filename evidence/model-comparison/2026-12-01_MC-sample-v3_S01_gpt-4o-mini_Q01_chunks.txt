@@ -1,0 +1,19 @@
+S01 (gpt-4o-mini, Q01), Dec 1 2026 ~12:45 ET, key globaledge_adam_v4. Retreive Chunks output, Table view, text copied by Adam (not a screenshot). 10 items.
+
+rank | line | type  | item                                                                                     | date (published or price) | score
+1    | 490  | news  | 24/7 Wall St., "Amazon Gets a Double Upgrade From BofA and KeyBanc Ahead of Earnings"   | 2026-04-20T15:30:48Z      | 0.5822033843350783
+2    | 272  | news  | Cointelegraph, "Price predictions 4/20: SPX, DXY, BTC, ETH, ..."                       | 2026-04-20T18:52:11Z      | 0.5617749431325835
+3    | 476  | news  | newsBTC, "4 Signs XRP Is Moving From Bearish to Bullish: Analyst"                        | 2026-04-22T07:00:24Z      | 0.5604878746004763
+4    | 203  | news  | newsBTC, "Analyst Sounds Bitcoin Warning: This Surge Above $78,000 Should Not Be Trusted" | 2026-04-20T23:30:18Z     | 0.5522927118665627
+5    | 437  | news  | The Times of India, "US Stock Market: Investors turn to corporate earnings ..."          | 2026-04-20T04:02:34Z      | 0.5484119258158895
+6    | 479  | price | AMZN close 213.49                                                                        | 2026-03-09                | 0.5372856764106918
+7    | 31   | news  | newsBTC, "XRP Is Moving Higher While Its Order Flow Stays Negative"                     | 2026-04-21T03:00:01Z      | 0.5372523094794777
+8    | 397  | price | AMZN close 204.08                                                                        | 2026-02-11                | 0.5370905976116571
+9    | 164  | price | AMZN close 207.54                                                                        | 2026-03-26                | 0.5354887479348568
+10   | 217  | price | AMZN close 232.87                                                                        | 2025-11-17                | 0.5343126358682457
+
+Against the M2 expected-evidence list v0.1 (D4 ids):
+- N0489 (BofA/KeyBanc upgrades, must_have) retrieved at rank 1 (raw CSV line 490 = D4 news row 489).
+- AMZN Apr 22 (P0100) and Apr 13 (P0029), both must_have, NOT retrieved. The four AMZN rows retrieved are dated 2025-11-17 to 2026-03-26.
+- Ranks 2 to 5 and 7 are crypto or general-market news, not Amazon.
+No repeated lines (store _v4 clean on this query).

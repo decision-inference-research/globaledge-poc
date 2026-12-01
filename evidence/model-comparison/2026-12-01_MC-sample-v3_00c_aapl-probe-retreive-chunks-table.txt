@@ -1,0 +1,21 @@
+Store check B, Dec 1 2026 ~12:20 ET. Key globaledge_adam_v3. Query: "What was AAPL's closing price?"
+Retreive Chunks output, Table view, text copied by Adam from the lab (not a screenshot). 10 items.
+
+rank | line | date       | score
+1    | 312  | 2026-04-08 | 0.7087187364071682
+2    | 312  | 2026-04-08 | 0.7087187364071682
+3    | 233  | 2026-01-13 | 0.7061236472928387
+4    | 233  | 2026-01-13 | 0.7060426498553273
+5    | 407  | 2025-10-24 | 0.7053291671033031
+6    | 407  | 2025-10-24 | 0.7053291671033031
+7    | 339  | 2025-12-03 | 0.7041412702724935
+8    | 339  | 2025-12-03 | 0.7041412702724935
+9    | 22   | 2026-04-09 | 0.7039055060997412
+10   | 22   | 2026-04-09 | 0.7038765120203773
+
+All 10 are AAPL price rows (price_summary), metadata source blob, blobType text/csv, loc.lines 1 to 1.
+Result: FAIL. Every line appears exactly twice (5 lines x 2). On Nov 24 (run 4, execution 1356) the same probe on the same key returned 10 distinct lines (evidence/M1/2026-11-24_M1-sample-v3_25_aapl-probe-retreive-chunks-table.txt).
+So the _v3 store was not wiped. It now holds a second copy of at least these price rows, meaning a second ingest into _v3 happened after execution 1356. Cause not yet checked (Executions tab).
+
+
+Cause (Adam's report, Dec 1 12:25 ET): before this probe, Adam ran the workflow from "On form submission" and submitted the three raw files again into globaledge_adam_v3. That second ingest explains the exact doubling. It also suggests the Nov 24 _v3 store survived the week (the original copy plus today's copy), though a wipe followed by two submissions would look the same. _v3 is retired. Next ingest goes into globaledge_adam_v4, submitted once (config v0.5 rule 4a).

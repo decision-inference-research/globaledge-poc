@@ -1,0 +1,21 @@
+Run 5 store check, Dec 1 2026 ~12:30 ET. Key globaledge_adam_v4. Query: "What was AAPL's closing price?"
+Retreive Chunks output, Table view, text copied by Adam from the lab (not a screenshot). 10 items.
+
+rank | line | date       | score
+1    | 312  | 2026-04-08 | 0.7087453925412825
+2    | 233  | 2026-01-13 | 0.7061412451247298
+3    | 407  | 2025-10-24 | 0.7053537876621747
+4    | 339  | 2025-12-03 | 0.7041552424475738
+5    | 22   | 2026-04-09 | 0.7038452280453736
+6    | 449  | 2026-02-26 | 0.7030725065686788
+7    | 198  | 2026-02-17 | 0.7028356644519312
+8    | 159  | 2026-01-30 | 0.7028300431498005
+9    | 481  | 2026-01-16 | 0.702816593423842
+10   | 453  | 2026-01-28 | 0.7025886968674468
+
+All 10 are AAPL price rows (price_summary), source blob, blobType text/csv, loc.lines 1 to 1.
+Result: PASS. 10 distinct line values, no repeats, rank 1 is a price row.
+
+Ingest record (screenshots 39 to 43): key globaledge_adam_v4 on Vector Store, Retreiver and Retreive Chunks, Clear Store off, embedding batch size 200 (39 to 41). One form submission with the three raw files, execution #1615, Dec 1 12:28:38, succeeded in 8.522s (43). Vector Store output 1,253 items (42), the same count as runs 1, 2 and 4. The item count is items processed, so the probe above is the real check.
+Executions list (43) also shows Dec 1 12:20:54 succeeded (Adam's repeat ingest into _v3, which doubled it, see evidence/model-comparison/2026-12-01_MC-sample-v3_00c_...) and Dec 1 12:22:04 error (the _v3 probe, ending at Insert row as expected).
+Scores differ from Nov 24 run 4 only in the 5th decimal or later (e.g. 0.70874539 vs 0.70871874 for line 312).
