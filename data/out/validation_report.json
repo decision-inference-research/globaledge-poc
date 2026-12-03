@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "n_checks": 49,
+  "n_checks": 59,
   "n_failed": 0,
   "checks": [
     {
@@ -134,6 +134,46 @@
       "detail": ""
     },
     {
+      "check": "news: consent pages are exactly N0171, N0382, N0395, N0416, N0422",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: consent pages are flagged, not retrievable, and have no embed_text",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: no retrievable record has a consent url or consent banner text",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: embed_text is filled exactly when the record is retrievable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: N0495 (real article) is kept and N0422 (its consent copy) points at it",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: every exact-duplicate group keeps exactly one retrievable copy",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "check": "news: re-headlined pairs N0000/N0201, N0144/N0329, N0014/N0355 share a story group and keep one copy each",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: syndicated copies at different outlets share a story group and each outlet keeps one copy",
+      "passed": true,
+      "detail": "7"
+    },
+    {
       "check": "prices: 500 source rows -> 500 records",
       "passed": true,
       "detail": ""
@@ -214,9 +254,14 @@
       "detail": ""
     },
     {
-      "check": "filings: chunks retain >=99.9% of each page's body words",
+      "check": "filings: every page comes back from its chunks in the exact original order (all tokens)",
       "passed": true,
-      "detail": "100.0"
+      "detail": "[]"
+    },
+    {
+      "check": "filings: every number on every page is kept in the chunks (same count of each)",
+      "passed": true,
+      "detail": "[]"
     },
     {
       "check": "filings: every page has at least one chunk",
@@ -244,7 +289,12 @@
       "detail": ""
     },
     {
-      "check": "filings: embed_text keeps every word of text (only layout characters removed)",
+      "check": "filings: embed_text is text in the same order with only rule lines and check boxes removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: embed_text keeps every number in text",
       "passed": true,
       "detail": ""
     }
@@ -264,6 +314,19 @@
       "2026-04-17T00:00:00Z",
       "2026-04-22T12:28:08Z"
     ],
+    "news_consent_pages": [
+      "N0171",
+      "N0382",
+      "N0395",
+      "N0416",
+      "N0422"
+    ],
+    "news_retrievable": 489,
+    "news_excluded_by_reason": {
+      "consent page, no article content": 5,
+      "same-outlet re-headline of": 3,
+      "exact duplicate of": 3
+    },
     "tencent_first_in_file": {
       "row": 0,
       "date": "2026-03-12",
@@ -330,7 +393,7 @@
         "to_printed": 4
       }
     ],
-    "filing_word_coverage_min_page_pct": 100.0,
+    "filing_numbers_checked": 6695,
     "filing_last_section": {
       "AAPL": "Part II, Item 2: Unregistered Sales of Equity Securities and Use of Proceeds",
       "AMZN": "Part I, Item 2: Management's Discussion and Analysis of Financial Condition and Results of Operations",

@@ -1,6 +1,6 @@
 # D2 — News records and structured price fields (HQ #60)
 
-**Status:** prepared and self-checked (49/49); in PR review · **Owner:** @Chriscoop05 · **Requirements:** R02, R03, R10, R11, R12
+**Status:** prepared and self-checked (59/59); in PR review, revised after the PR #5 review · **Owner:** @Chriscoop05 · **Requirements:** R02, R03, R10, R11, R12
 
 Outputs (CSV and JSONL are equivalent): `out/news_records.*`, `out/price_records.*`, `out/price_coverage_by_ticker.csv`.
 Rule: **no original value is overwritten.** Every derived field sits next to the raw field it came from.
@@ -29,8 +29,15 @@ IDs come from the source row number (`source_row`), so every record traces back 
 | `content_visible_chars` | int | derived | length of content with the marker removed |
 | `content_remaining_chars` | int/null | derived | **provider-reported** N from the marker; not verified |
 | `content_is_boilerplate` | bool | derived | the 9 marker-less rows whose content is site boilerplate, not article text |
-| `exact_duplicate_of` | str/null | derived | `news_id` of the first record with the same title + source + timestamp (4 rows) |
-| `title_shared_with_n` | int | derived | number of *other* records with the same title (syndication) |
+| `is_consent_page` | bool | derived | URL on `consent.yahoo.com` / content is the cookie-consent banner (5 rows: N0171, N0382, N0395, N0416, N0422) |
+| `exact_duplicate_of` | str/null | derived | for copies with the same title + outlet + timestamp: the `news_id` of the copy that is kept (a real article first, then the most visible text, then the earliest row) |
+| `same_outlet_version_of` | str/null | derived | same outlet + timestamp, headline similarity ≥ 0.5: the `news_id` of the copy that is kept (3 rows) |
+| `story_group_id` | str | derived | representative `news_id` of the record's story group (exact duplicates + re-headlines + syndicated copies); singletons point to themselves |
+| `story_group_size` | int | derived | records in the story group |
+| `title_shared_with_n` | int | derived | number of *other* records with the same title |
+| `retrievable` | bool | derived | **load into the news index only when true** (489 rows) |
+| `exclude_reason` | str | derived | why a record isn't retrievable: consent page / exact duplicate of … / same-outlet re-headline of … (11 rows) |
+| `citation` | str | derived | outlet, "headline", published YYYY-MM-DD HH:MM UTC, url |
 | `embed_text` | str | derived | `title` + `description` + visible `content`, blank-line separated; boilerplate content omitted. Intended for embedding. |
 
 **Excerpt limits.** `content` is the provider's free-tier excerpt (about 200 visible characters). Visible text is 3.2% of the provider-reported article length in aggregate (5.2% for the median row). Answers must not imply the full article was read; cite `url` for the full text.
@@ -58,6 +65,7 @@ IDs come from the source row number (`source_row`), so every record traces back 
 | `zero_volume` | bool | derived | 64 rows |
 | `flat_bar` | bool | derived | O=H=L=C (row 420 Tencent) |
 | `weekend` | bool | derived | Saturday/Sunday date (crypto) |
+| `citation` | str | derived | name (ticker) daily price, date, `stock_price_details.csv` row N |
 | `embed_text` | str | derived | = `raw_sentence` |
 
 Parsed numbers equal `float()` of the source tokens exactly (checked for all 500 rows × 5 fields). JSONL is written with full float precision.
@@ -82,9 +90,9 @@ Parsed numbers equal `float()` of the source tokens exactly (checked for all 500
 |---|---|---|
 | OHLC inconsistency | P0335 USD/JPY 2026-02-04: close 155.7990 < low 155.8150. P0348 USD/JPY 2026-03-30: close 160.2340 > high 160.2310 | kept as supplied; flagged; not corrected |
 | Zero volume | 63 FX rows (not reported) + P0420 Tencent 2025-12-24 (flat bar 602.5) | kept; flagged; treat as "not reported", not "no trading" |
-| Missing description | 5 news rows | kept; flagged; embed text falls back |
+| Consent pages | 5 news rows (also the 5 missing descriptions) | kept in file; `retrievable = false`; empty `embed_text` |
 | Boilerplate content | 9 news rows | original kept; excluded from `embed_text` |
-| Duplicates | 4 exact news duplicates | kept; flagged |
+| Duplicates | 3 exact copies + 3 same-outlet re-headlines (+ N0422, which is also a consent page) | kept in file; one copy per story stays retrievable; syndicated copies at other outlets all stay retrievable, grouped by `story_group_id` |
 | Weekend dates | 17 price rows (crypto) | kept; flagged |
 
 ## Sparse coverage

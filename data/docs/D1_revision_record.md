@@ -13,7 +13,7 @@ This record is the authoritative correction of Chris's earlier data profile. Eac
 | `sec_filings_10q.pdf` (126 pp, PDF ModDate 2026-05-05) | 999,782 | `903907fa74ec61555a9556749891054b9989f8a262f5794c447114a17378212e` |
 
 Files are the course-supplied datasets (Canvas, Week 11 "Project 2"). Tooling: Python 3.13, pandas 3.0.5, poppler `pdftotext` 24.02.0.
-Reproduce (from `data/`): `python3 scripts/prepare_data.py source out && python3 scripts/validate.py source out` → `out/validation_report.json` (49/49 checks pass).
+Reproduce (from `data/`): `python3 scripts/prepare_data.py source out && python3 scripts/validate.py source out` → `out/validation_report.json` (49/49 at the time of acceptance; 59/59 after the PR #5 review fixes, see §5).
 Revision identifier for acceptance: the commit that adds this file, plus the hashes above and in `out/manifest.json`.
 
 > **Evidence class.** Everything below is **author-reported**: Chris ran `validate.py` himself. It re-derives every fact from the raw files rather than reusing the preparation code, but it is not independent verification. The reviewer should rerun the two commands and confirm the hashes and the 49/49 result.
@@ -51,3 +51,15 @@ Revision identifier for acceptance: the commit that adds this file, plus the has
 | Remaining limitations accepted | C4 estimate depends on the provider's unverified N; C5 session counts ignore exchange holidays; A3 filing dates are bounds, not dates; A5 units are inferred. |
 
 With D1 closed, D2 (#60), D3 (#61) and D4 (#62) are submitted for review in the globaledge-poc pull request. They are not accepted until the reviewer and Richard sign off.
+
+## 5. Addendum: corrections from the PR #5 review (2026-12-02)
+
+An independent rebuild at `1d86da7` matched every hash and passed 49/49. The review then found problems the checks didn't cover. Two of them correct findings in this record:
+
+| Item | Correction |
+|---|---|
+| A1 | **The duplicate direction was wrong for N0495/N0422.** The first row won, so the real Yahoo Finance excerpt N0495 was marked as a duplicate of N0422, which is a consent page. The representative is now chosen as a real article first, then the most visible text, then the earliest row: **N0422 → N0495**. Same-outlet re-headlined pairs (N0201→N0000, N0329→N0144, N0355→N0014) and syndicated copies across outlets now have documented handling (README, "How news duplicates are handled"). |
+| A2 | **The 5 "missing descriptions" are Yahoo consent pages**, not ordinary articles: N0171, N0382, N0395, N0416, N0422. Their URL is `consent.yahoo.com` and their content is the cookie-consent banner. They are now `is_consent_page = true` and `retrievable = false`, with an empty `embed_text`. |
+
+Also changed in the same revision: a PART II heading on Tesla PDF p. 125 was being carried to the wrong item (Item 5 instead of Item 1). The new ordered-text check caught it, and it is fixed. All other findings above are unchanged.
+

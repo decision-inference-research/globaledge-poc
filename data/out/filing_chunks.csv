@@ -4729,7 +4729,8 @@ Item 3. Defaults Upon Senior Securities 25
 Item 4. Mine Safety Disclosures 25
 Item 5. Other Information 25
 Item 6. Exhibits 25"
-AAPL-p065-c01,filing_chunk,Apple Inc.,AAPL,10-Q,2026-03-28,fiscal Q2 2026,65,1,body,I,1,"Part I, Item 1: Financial Statements","Apple Inc. Form 10-Q (fiscal Q2 2026, period ended 2026-03-28), Part I, Item 1: Financial Statements, PDF p. 65 (printed p. 1)",1543,"PART I — FINANCIAL INFORMATION
+AAPL-p065-c01,filing_chunk,Apple Inc.,AAPL,10-Q,2026-03-28,fiscal Q2 2026,65,1,body,I,1,"Part I, Item 1: Financial Statements","Apple Inc. Form 10-Q (fiscal Q2 2026, period ended 2026-03-28), Part I, Item 1: Financial Statements, PDF p. 65 (printed p. 1)",1544,"PART I — FINANCIAL INFORMATION
+
 Item 1.  Financial Statements
 
 Apple Inc.
@@ -4771,6 +4772,7 @@ Shares used in computing earnings per share:
   Diluted  14,725,873  15,056,133  14,768,115  15,103,499
 
 See accompanying Notes to Condensed Consolidated Financial Statements.","PART I — FINANCIAL INFORMATION
+
 Item 1. Financial Statements
 
 Apple Inc.
@@ -6216,7 +6218,8 @@ Changes in Internal Control over Financial Reporting
 There were no changes in the Company’s internal control over financial reporting during the second quarter of 2026, which were identified in connection with
 management’s evaluation required by paragraph (d) of Rules 13a-15 and 15d-15 under the Exchange Act, that have materially affected, or are reasonably likely
 to materially affect, the Company’s internal control over financial reporting."
-AAPL-p084-c01,filing_chunk,Apple Inc.,AAPL,10-Q,2026-03-28,fiscal Q2 2026,84,20,body,II,1,"Part II, Item 1: Legal Proceedings","Apple Inc. Form 10-Q (fiscal Q2 2026, period ended 2026-03-28), Part II, Item 1: Legal Proceedings, PDF p. 84 (printed p. 20)",1490,"PART II — OTHER INFORMATION
+AAPL-p084-c01,filing_chunk,Apple Inc.,AAPL,10-Q,2026-03-28,fiscal Q2 2026,84,20,body,II,1,"Part II, Item 1: Legal Proceedings","Apple Inc. Form 10-Q (fiscal Q2 2026, period ended 2026-03-28), Part II, Item 1: Legal Proceedings, PDF p. 84 (printed p. 20)",1491,"PART II — OTHER INFORMATION
+
 Item 1.  Legal Proceedings
 
 Digital Markets Act Investigations
@@ -6229,6 +6232,7 @@ the Company €500 million in the Article 5(4) Investigation and issued a cease 
 restrictions that prevent developers from steering users to alternative distribution channels outside the App Store. The Company has appealed the Commission’s
 Article 5(4) decision. Also on April 23, 2025, the Commission issued preliminary findings in the Article 6(4) Investigation. If the Commission makes a final
 determination in the Article 6(4) Investigation that there has been a violation, it can issue a cease and desist order and may impose fines up to 10% of the","PART II — OTHER INFORMATION
+
 Item 1. Legal Proceedings
 
 Digital Markets Act Investigations
@@ -9759,10 +9763,12 @@ Financial Officer, as appropriate, to allow timely decisions regarding required 
 Changes in Internal Control over Financial Reporting
 There was no change in our internal control over financial reporting that occurred during the quarter ended March 31, 2026, which has materially
 affected, or is reasonably likely to materially affect, our internal control over financial reporting."
-TSLA-p125-c01,filing_chunk,"Tesla, Inc.",TSLA,10-Q,2026-03-31,Q1 2026,125,37,body,II,1,"Part II, Item 1: Legal Proceedings","Tesla, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part II, Item 1: Legal Proceedings, PDF p. 125 (printed p. 37)",230,"ITEM 1. LEGAL PROCEEDINGS
+TSLA-p125-c01,filing_chunk,"Tesla, Inc.",TSLA,10-Q,2026-03-31,Q1 2026,125,37,body,II,1,"Part II, Item 1: Legal Proceedings","Tesla, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part II, Item 1: Legal Proceedings, PDF p. 125 (printed p. 37)",257,"PART II. OTHER INFORMATION
+ITEM 1. LEGAL PROCEEDINGS
 
 For a description of our material pending legal proceedings, see Note 10, Commitments and Contingencies, to the consolidated financial statements
-included elsewhere in this Quarterly Report on Form 10-Q.","ITEM 1. LEGAL PROCEEDINGS
+included elsewhere in this Quarterly Report on Form 10-Q.","PART II. OTHER INFORMATION
+ITEM 1. LEGAL PROCEEDINGS
 
 For a description of our material pending legal proceedings, see Note 10, Commitments and Contingencies, to the consolidated financial statements
 included elsewhere in this Quarterly Report on Form 10-Q."
@@ -9788,8 +9794,7 @@ TSLA-p125-c05,filing_chunk,"Tesla, Inc.",TSLA,10-Q,2026-03-31,Q1 2026,125,37,bod
 Not applicable.","ITEM 4. MINE SAFETY DISCLOSURES
 
 Not applicable."
-TSLA-p125-c06,filing_chunk,"Tesla, Inc.",TSLA,10-Q,2026-03-31,Q1 2026,125,37,body,II,5,"Part II, Item 5: Other Information","Tesla, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part II, Item 5: Other Information, PDF p. 125 (printed p. 37)",941,"PART II. OTHER INFORMATION
-ITEM 5. OTHER INFORMATION
+TSLA-p125-c06,filing_chunk,"Tesla, Inc.",TSLA,10-Q,2026-03-31,Q1 2026,125,37,body,II,5,"Part II, Item 5: Other Information","Tesla, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part II, Item 5: Other Information, PDF p. 125 (printed p. 37)",914,"ITEM 5. OTHER INFORMATION
 
 Rule 10b5-1 Trading Arrangements
   None of the Company’s directors or officers adopted, modified or terminated a Rule 10b5-1 trading arrangement or a non-Rule 10b5-1 trading
@@ -9799,8 +9804,7 @@ CEO Compensation
   As previously disclosed in the Company’s annual report on Form 10-K for the year ended December 31, 2025, a special committee of the Board
 consisting of disinterested directors Robyn Denholm and Kathleen Wilson-Thompson (the “Special Committee”), consistent with its purpose, reconvened to
 consider, evaluate and determine all aspects of the retention and incentivization of our chief executive officer, Mr. Elon Musk, and any methods, approaches
-or manners for doing so, including with respect to the 2025 CEO Interim Award and the 2018 CEO Performance Award.","PART II. OTHER INFORMATION
-ITEM 5. OTHER INFORMATION
+or manners for doing so, including with respect to the 2025 CEO Interim Award and the 2018 CEO Performance Award.","ITEM 5. OTHER INFORMATION
 
 Rule 10b5-1 Trading Arrangements
 None of the Company’s directors or officers adopted, modified or terminated a Rule 10b5-1 trading arrangement or a non-Rule 10b5-1 trading

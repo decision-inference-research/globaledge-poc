@@ -3,6 +3,7 @@
 # writes out/validation_report.json and exits with 1 if anything fails
 
 import hashlib,json,re,subprocess,sys
+from collections import Counter
 from pathlib import Path
 import pandas as pd
 
@@ -23,8 +24,20 @@ def read_jsonl(name):
         return pd.DataFrame([json.loads(line) for line in f])
 
 
-def words(text):
-    return re.findall(r'[A-Za-z]{3,}',text)
+def numbers(tokens):
+    # every number in the text, kept as written (1,234.5 / 2026 / 10%) so a dropped or changed figure shows up
+    return Counter(x for t in tokens for x in re.findall(r'\d[\d,.]*\d|\d',t))
+
+
+def page_body_tokens(page_text):
+    # the page as it should appear in the chunks: everything except the page-number footer
+    # (last line) and the "Table of Contents" running header
+    lines=page_text.splitlines()
+    nonblank=[i for i,l in enumerate(lines) if l.strip()]
+    if nonblank and re.fullmatch(r'\s*(?:Apple Inc\. \| Q2 2026 Form 10-Q \| )?\d{1,3}\s*',lines[nonblank[-1]]):
+        del lines[nonblank[-1]]
+    header=r'\s*Table of Contents(?:\s+(?:Alphabet Inc\.|AMAZON\.COM, INC\.|Apple Inc\.|Tesla, Inc\.))?\s*'
+    return ' '.join(l for l in lines if not re.fullmatch(header,l,re.I)).split()
 
 
 src_news=pd.read_csv(src/'global_news.csv',dtype=str,keep_default_na=False,na_values=[''])
@@ -72,6 +85,42 @@ facts['news_exact_duplicate_records']=int(dup_key.duplicated().sum())
 facts['news_window_utc']=[src_news.published_at.min(),src_news.published_at.max()]
 check('news: flags agree with source (missing description, truncation)',
     news.description_missing.sum()==facts['news_missing_description'] and news.content_truncated.sum()==facts['news_content_marker_rows'])
+
+# consent pages - found straight from the source urls, not from prepare_data's flag
+nid=news.set_index('news_id')
+consent=set(src_news.index[src_news.url.str.contains(r'^https?://consent\.yahoo\.com/',regex=True)].map('N{:04d}'.format))
+facts['news_consent_pages']=sorted(consent)
+check('news: consent pages are exactly N0171, N0382, N0395, N0416, N0422',consent=={'N0171','N0382','N0395','N0416','N0422'})
+check('news: consent pages are flagged, not retrievable, and have no embed_text',
+    nid.loc[sorted(consent)].is_consent_page.all() and not nid.loc[sorted(consent)].retrievable.any() and nid.loc[sorted(consent)].embed_text.eq('').all())
+kept=nid[nid.retrievable]
+check('news: no retrievable record has a consent url or consent banner text',
+    not kept.url.str.contains('consent.yahoo.com').any() and not kept.content.str.startswith("If you click 'Accept all'").any() and not kept.embed_text.str.contains('Accept all').any())
+check('news: embed_text is filled exactly when the record is retrievable',(nid.embed_text.str.len()>0).eq(nid.retrievable).all())
+check('news: N0495 (real article) is kept and N0422 (its consent copy) points at it',
+    nid.loc['N0495','retrievable'] and pd.isna(nid.loc['N0495','exact_duplicate_of']) and nid.loc['N0422','exact_duplicate_of']=='N0495')
+
+# exact duplicates rebuilt from the source: each title+outlet+time group keeps exactly one copy
+src_key=src_news.title.str.casefold().str.strip()+'|'+src_news.source+'|'+src_news.published_at
+groups=src_news.assign(k=src_key,news_id=src_news.index.map('N{:04d}'.format)).groupby('k').news_id.apply(list)
+dup_groups=[g for g in groups if len(g)>1]
+check('news: every exact-duplicate group keeps exactly one retrievable copy',all(nid.loc[g].retrievable.sum()==1 for g in dup_groups),len(dup_groups))
+
+# same outlet, same time, slightly different headline - one copy each
+pairs=[('N0000','N0201'),('N0144','N0329'),('N0014','N0355')]
+check('news: re-headlined pairs N0000/N0201, N0144/N0329, N0014/N0355 share a story group and keep one copy each',
+    all(nid.loc[a,'story_group_id']==nid.loc[b,'story_group_id'] and nid.loc[[a,b]].retrievable.sum()==1 for a,b in pairs))
+
+# same headline at different outlets - all stay (each is its own citation) but share a story group
+src_title=src_news.title.str.casefold().str.strip()
+synd=[]
+for t,g in src_news.assign(news_id=src_news.index.map('N{:04d}'.format)).groupby(src_title):
+    if g.source.nunique()>1:
+        synd.append(g)
+check('news: syndicated copies at different outlets share a story group and each outlet keeps one copy',
+    all(nid.loc[g.news_id].story_group_id.nunique()==1 and nid.loc[g.news_id].groupby(g.source.values).retrievable.sum().ge(1).all() for g in synd),len(synd))
+facts['news_retrievable']=int(nid.retrievable.sum())
+facts['news_excluded_by_reason']=nid[~nid.retrievable].exclude_reason.str.replace(r' N\d{4}$','',regex=True).value_counts().to_dict()
 
 
 # prices - parse the sentences again from scratch and compare
@@ -148,17 +197,20 @@ for t,g in numbered.groupby('ticker'):
             gaps.append({'ticker':t,'from_pdf_page':int(a.pdf_page),'from_printed':int(a.printed_page),'to_pdf_page':int(b.pdf_page),'to_printed':int(b.printed_page)})
 facts['printed_page_gaps']=gaps
 
-# every word on the page (minus headers/page numbers) should show up in that page's chunks
-header_footer=r'\s*(?:Table of Contents.*|\d{1,3}|Apple Inc\. \| Q2 2026 Form 10-Q \| \d+)\s*'
-coverage=[]
-for p,g in chunks.groupby('pdf_page'):
-    page=pages.loc[pages.pdf_page==p,'text_layout'].iloc[0]
-    body=[l for l in page.splitlines() if not re.fullmatch(header_footer,l,re.I)]
-    page_words=words('\n'.join(body))
-    chunk_words=set(words(' '.join(g.text)))
-    coverage.append(sum(w in chunk_words for w in page_words)/max(len(page_words),1))
-facts['filing_word_coverage_min_page_pct']=round(100*min(coverage),1)
-check("filings: chunks retain >=99.9% of each page's body words",min(coverage)>=0.999,facts['filing_word_coverage_min_page_pct'])
+# each page's text has to come back out of its chunks word for word and in the same order
+# (only the page-number footer and the running header are dropped), numbers included
+out_of_order=[]
+numbers_off=[]
+for p,g in chunks.sort_values('chunk_id').groupby('pdf_page'):
+    expected=page_body_tokens(pages.loc[pages.pdf_page==p,'text_layout'].iloc[0])
+    got=' '.join(g.text).split()
+    if got!=expected:
+        out_of_order.append(int(p))
+    if numbers(got)!=numbers(expected):
+        numbers_off.append(int(p))
+facts['filing_numbers_checked']=sum(sum(numbers(page_body_tokens(t)).values()) for t in pages.text_layout)
+check('filings: every page comes back from its chunks in the exact original order (all tokens)',not out_of_order,out_of_order)
+check('filings: every number on every page is kept in the chunks (same count of each)',not numbers_off,numbers_off)
 check('filings: every page has at least one chunk',chunks.pdf_page.nunique()==126)
 
 last=chunks.sort_values('chunk_id').groupby('ticker').section.last().to_dict()
@@ -171,8 +223,9 @@ check('filings: only Apple and Tesla contain Risk Factors text',set(chunks[chunk
 # embed_text should be the same words as text, just without the pdf junk
 check('filings: embed_text free of separator rules, check boxes and alignment spaces',
     not chunks.embed_text.str.contains(r'_{3,}|[☒☐]|  ').any())
-check('filings: embed_text keeps every word of text (only layout characters removed)',
-    all(set(words(t))==set(words(e)) for t,e in zip(chunks.text,chunks.embed_text)))
+check('filings: embed_text is text in the same order with only rule lines and check boxes removed',
+    all(re.sub(r'_{3,}|[☒☐]',' ',t).split()==e.split() for t,e in zip(chunks.text,chunks.embed_text)))
+check('filings: embed_text keeps every number in text',all(numbers(t.split())==numbers(e.split()) for t,e in zip(chunks.text,chunks.embed_text)))
 facts['filing_embed_text_chars_saved_pct']=round(100*(1-chunks.embed_text.str.len().sum()/chunks.text.str.len().sum()),1)
 facts['filing_chunks']=len(chunks)
 facts['filing_chunks_by_ticker']=chunks.ticker.value_counts().to_dict()

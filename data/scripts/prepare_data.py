@@ -1,7 +1,7 @@
 # GlobalEdge data prep - builds the news, price and filing files in out/ from the 3 course files
 # run: python3 scripts/prepare_data.py source out
 
-import hashlib,json,re,subprocess,sys
+import difflib,hashlib,json,re,subprocess,sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -50,16 +50,79 @@ visible=news.content.str.replace(marker,'',regex=True).str.replace('\r\n','\n').
 news['content_visible_chars']=visible.str.len()
 news['content_is_boilerplate']=news.content.str.contains(boilerplate)
 
-# same title+source+time = same article posted twice, point dupes back at the first one
-key=news.title.str.casefold().str.strip()+'|'+news.source+'|'+news.published_at
-first_id=news.assign(k=key).drop_duplicates('k').set_index('k').news_id
-news['exact_duplicate_of']=key.map(first_id).where(key.duplicated())
-news['title_shared_with_n']=news.groupby(news.title.str.casefold().str.strip()).title.transform('size')-1
+# yahoo consent walls: the url is the cookie page and the "content" is the consent banner, not the article.
+# the headline looks real so these would get retrieved for real questions - keep the rows but never embed them
+news['is_consent_page']=news.url.str.contains(r'^https?://consent\.yahoo\.com/',regex=True)|news.content.str.startswith("If you click 'Accept all'")
+usable=~news.is_consent_page
 
-# text for embedding: title + description + whatever content is visible (skip the junk boilerplate rows)
-news['embed_text']=(news.title+'\n\n'+news.description.fillna('')+'\n\n'+visible.where(~news.content_is_boilerplate,'')).str.replace(r'\n{3,}','\n\n',regex=True).str.strip()
 
-news=news[['news_id','source_row','record_type','title','description','content','source','url','published_at','published_at_utc','query','description_missing','content_truncated','content_visible_chars','content_remaining_chars','content_is_boilerplate','exact_duplicate_of','title_shared_with_n','embed_text']]
+def pick_best(ids):
+    # best copy of a story: a real article first, then the most visible text, then the earliest row
+    rows=news.loc[ids]
+    return rows.assign(bad=~usable[ids]).sort_values(['bad','content_visible_chars','source_row'],ascending=[True,False,True]).index[0]
+
+
+# exact duplicates = same title + outlet + timestamp. point every copy at the best one, not just the first row
+# (otherwise N0495, a real article, lost out to the consent page N0422)
+title_key=news.title.str.casefold().str.strip()
+exact_key=title_key+'|'+news.source+'|'+news.published_at
+best_exact={k:pick_best(g.index) for k,g in news.groupby(exact_key)}
+rep=exact_key.map(best_exact)
+news['exact_duplicate_of']=news.news_id[rep].values
+news.loc[rep==news.index,'exact_duplicate_of']=None
+
+# same outlet + same timestamp + nearly the same headline = one article that got re-headlined
+# (e.g. N0000/N0201 at DW). >=0.5 similarity catches those three pairs; unrelated press releases that
+# share a timestamp all score 0.44 or lower
+news['same_outlet_version_of']=None
+for _,g in news[rep==news.index].groupby(['source','published_at']):
+    ids=list(g.index)
+    for i in range(len(ids)):
+        for j in range(i+1,len(ids)):
+            a,b=ids[i],ids[j]
+            if difflib.SequenceMatcher(None,title_key[a],title_key[b]).ratio()>=0.5:
+                best=pick_best([a,b])
+                other=b if best==a else a
+                news.loc[other,'same_outlet_version_of']=news.news_id[best]
+
+# story groups: same headline at any outlet (syndication) + the re-headlined pairs above.
+# syndicated copies from different outlets all stay retrievable since each one is its own citation
+group={i:i for i in news.index}
+def root(i):
+    while group[i]!=i:
+        i=group[i]
+    return i
+def join(a,b):
+    group[root(a)]=root(b)
+for _,g in news.groupby(title_key):
+    for i in g.index[1:]:
+        join(i,g.index[0])
+for i,v in news.same_outlet_version_of.dropna().items():
+    join(i,int(v[1:]))
+roots=pd.Series([root(i) for i in news.index],index=news.index)
+best_in_group={r:pick_best(g.index) for r,g in news.groupby(roots)}
+news['story_group_id']=news.news_id[roots.map(best_in_group)].values
+news['story_group_size']=news.groupby('story_group_id').news_id.transform('size')
+news['title_shared_with_n']=news.groupby(title_key).title.transform('size')-1
+
+# what actually goes into the article index
+reason=pd.Series('',index=news.index)
+reason[news.same_outlet_version_of.notna()]='same-outlet re-headline of '+news.same_outlet_version_of
+reason[news.exact_duplicate_of.notna()]='exact duplicate of '+news.exact_duplicate_of
+reason[news.is_consent_page]='consent page, no article content'
+news['exclude_reason']=reason
+news['retrievable']=reason.eq('')
+
+news['citation']=news.source+', "'+news.title+'", published '+news.published_at_utc.dt.strftime('%Y-%m-%d %H:%M')+' UTC, '+news.url
+
+# text for embedding: title + description + whatever content is visible (skip the junk boilerplate rows).
+# left empty for anything that isn't retrievable so it can't end up in the index by accident
+text=(news.title+'\n\n'+news.description.fillna('')+'\n\n'+visible.where(~news.content_is_boilerplate,'')).str.replace(r'\n{3,}','\n\n',regex=True).str.strip()
+news['embed_text']=text.where(news.retrievable,'')
+
+news=news[['news_id','source_row','record_type','title','description','content','source','url','published_at','published_at_utc','query',
+    'description_missing','content_truncated','content_visible_chars','content_remaining_chars','content_is_boilerplate','is_consent_page',
+    'exact_duplicate_of','same_outlet_version_of','story_group_id','story_group_size','title_shared_with_n','retrievable','exclude_reason','citation','embed_text']]
 save(news,'news_records')
 
 
@@ -112,9 +175,10 @@ prices['ohlc_issue']=np.select([prices.close<prices.low,prices.close>prices.high
 prices['zero_volume']=prices.volume.eq(0)
 prices['flat_bar']=prices[['open','high','low','close']].nunique(axis=1).eq(1)
 prices['weekend']=prices.date.dt.dayofweek.ge(5)
+prices['citation']=prices.name+' ('+prices.ticker+') daily price, '+prices.date.dt.strftime('%Y-%m-%d')+', stock_price_details.csv row '+prices.source_row.astype(str)
 prices['embed_text']=prices.price_summary
 prices=prices.rename(columns={'price_summary':'raw_sentence'})
-prices=prices[['price_id','source_row','record_type','raw_sentence','date','ticker','name',*nums,'asset_class','venue','price_unit','volume_unit','unit_provenance','ohlc_inconsistent','ohlc_issue','zero_volume','flat_bar','weekend','embed_text']]
+prices=prices[['price_id','source_row','record_type','raw_sentence','date','ticker','name',*nums,'asset_class','venue','price_unit','volume_unit','unit_provenance','ohlc_inconsistent','ohlc_issue','zero_volume','flat_bar','weekend','citation','embed_text']]
 save(prices,'price_records')
 
 # how sparse each ticker is. weekdays for exchange stuff (ignores holidays), every day for crypto
@@ -213,9 +277,14 @@ for f in filers:
                 part='II' if part_m[1].upper()=='II' else 'I'
                 item=title=None
             elif item_m:
-                # keep the PART line with its first item instead of letting it be its own chunk
-                carry=[x for x in buf if part_heading.match(x)]
-                buf=[x for x in buf if not part_heading.match(x)]
+                # a PART line sitting right above this item goes with the item, not the one before it.
+                # only the one directly above though - otherwise it keeps getting dragged to every later item
+                nonblank=[i for i,x in enumerate(buf) if x.strip()]
+                if nonblank and part_heading.match(buf[nonblank[-1]]):
+                    carry=buf[nonblank[-1]:]
+                    buf=buf[:nonblank[-1]]
+                else:
+                    carry=[]
                 if any(x.strip() for x in buf):
                     segments.append({'pdf_page':p,'printed_page':printed,'filer':f,'page_kind':kind,'part':part,'item':item,'item_title':title,'text':'\n'.join(buf)})
                 buf=carry

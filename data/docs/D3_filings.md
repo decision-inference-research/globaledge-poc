@@ -1,6 +1,6 @@
 # D3 — Filing text and page provenance (HQ #61)
 
-**Status:** prepared and self-checked (49/49); in PR review · **Owner:** @Chriscoop05 · **Requirements:** R02, R03, R10, R12
+**Status:** prepared and self-checked (59/59); in PR review, revised after the PR #5 review · **Owner:** @Chriscoop05 · **Requirements:** R02, R03, R10, R12
 
 Outputs: `out/filing_pages.*` (one row per PDF page, 126), `out/filing_chunks.*` (361 retrieval chunks), `out/filing_manifest.csv` (one row per company).
 
@@ -27,8 +27,8 @@ Outputs: `out/filing_pages.*` (one row per PDF page, 126), `out/filing_chunks.*`
 ## Chunking rules
 
 1. **No chunk crosses a company, a page or an Item boundary.** Every chunk therefore has exactly one company, one PDF page and one section to cite.
-2. Text comes from `pdftotext -layout`. Repeated running headers ("Table of Contents", "Table of Contents Alphabet Inc.") and page-number footers are removed from chunks; they stay in `filing_pages.text_layout`. Chunks keep **100% of each page's body words** (checked).
-3. Sections come from Part/Item headings and use the standard 10-Q item names. A PART heading is attached to its first Item. Text before a filing's first Item (cover, TOC, forward-looking statements) is labelled `Cover / front matter`.
+2. Text comes from `pdftotext -layout`. Repeated running headers ("Table of Contents", "Table of Contents Alphabet Inc.") and page-number footers are removed from chunks; they stay in `filing_pages.text_layout`. Checked token for token: each page's text comes back out of its chunks **in the original order with every number kept** (6,695 numbers across 126 pages). The earlier check only compared sets of words, which can't catch reordering or lost numbers.
+3. Sections come from Part/Item headings and use the standard 10-Q item names. A PART heading is attached to the Item directly below it (fixed in the PR #5 revision: on Tesla p. 125 it was being carried down to Item 5). Text before a filing's first Item (cover, TOC, forward-looking statements) is labelled `Cover / front matter`.
 4. Paragraphs are packed greedily up to **1,500 characters**. Blocks with no paragraph breaks are split at line breaks. Fragments under 100 characters are merged into a neighbouring chunk from the same page and section. Result: 361 chunks, 46–1,560 chars, median 1,161. The three sub-100 chunks are Tesla Part II Items 2–4 ("None." / "Not applicable."), which are real answers and kept on purpose.
 5. `chunk_id` = `<TICKER>-p<pdf_page>-c<n>`, e.g. `AAPL-p085-c02`.
 
