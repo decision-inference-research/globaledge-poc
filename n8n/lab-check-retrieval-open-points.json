@@ -1,0 +1,672 @@
+{
+  "name": "GlobalEdge lab check: retrieval open points (HQ#73/#74)",
+  "nodes": [
+    {
+      "id": "ccf29af3-dac5-5882-b6f0-c2ba36edeba5",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -460
+      ],
+      "parameters": {
+        "width": 580,
+        "height": 560,
+        "content": "## GlobalEdge lab check (HQ#73 / HQ#74)\nCloses Adam's retrieval open points 1 and 2 in the lab.\n\n1. **Models:** open **Embeddings** and **Chat model** and pick the lab's credential. If the lab has no Ollama, replace both nodes with the lab's provider and reconnect them: Embeddings feeds 5 nodes, Chat model feeds 2. Keep one embeddings node for everything.\n2. Click **Execute workflow** and upload `sec_filings_10q.pdf` and `global_news.csv` in the form that opens.\n3. Open **Report** and copy its output into HQ#73.\n4. Also record: the n8n version (Help > About n8n), and whether **Retrieve Chunks** shows any metadata filter option.\n\nEvery run re-ingests both files, because the Simple Vector Store is emptied on restart.\n\n**Clear Store is off on purpose.** With it on, n8n empties the store before every 200-chunk batch and keeps only the last batch. So before each new run, raise the `_v1` suffix to the next number on all five vector store nodes (`globaledge_leo_check_filings_v1` on four, `globaledge_leo_check_news_v1` on one), or the second ingest doubles every chunk. The lab's in-memory store is shared by every lab user, so never use a generic key."
+      }
+    },
+    {
+      "id": "1e83d349-e588-5111-9df0-ce6e0e65216d",
+      "name": "Upload sample files",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "GlobalEdge lab check",
+        "formDescription": "Upload the two sample files from data/.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "10-Q PDF",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "News CSV",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "globaledge-lab-check"
+        }
+      },
+      "webhookId": "3f6b2a52-6a0e-4c43-9a51-6b0f4f1e7c11"
+    },
+    {
+      "id": "4e87549f-a013-5510-85d2-a24e123286ba",
+      "name": "Split uploads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// One item per uploaded file, each with its file under binary \"data\".\nconst out = [];\nfor (const item of $input.all()) {\n  for (const [key, bin] of Object.entries(item.binary || {})) {\n    const name = String(bin.fileName || key).toLowerCase();\n    const mime = String(bin.mimeType || '');\n    const kind = name.endsWith('.pdf') || mime.includes('pdf') ? 'pdf'\n               : name.endsWith('.csv') || mime.includes('csv') ? 'csv' : 'other';\n    out.push({ json: { kind, file_name: bin.fileName, mime_type: bin.mimeType, uploaded_as: key }, binary: { data: bin } });\n  }\n}\nif (!out.some(i => i.json.kind === 'pdf') || !out.some(i => i.json.kind === 'csv')) {\n  throw new Error('Upload both sec_filings_10q.pdf and global_news.csv. Received: ' + JSON.stringify(out.map(i => i.json)));\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "9c0dbd0b-d99c-515f-aa6a-ff33d284d51e",
+      "name": "Only PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().filter(i => i.json.kind === 'pdf');"
+      }
+    },
+    {
+      "id": "8f94f93c-e223-5f58-8f8d-d2e9afda1427",
+      "name": "Insert filings",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": "globaledge_leo_check_filings_v1",
+        "clearStore": false
+      }
+    },
+    {
+      "id": "2b4ff1a2-0c9a-5299-aac8-028aa2d72771",
+      "name": "PDF loader (page by page)",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        220
+      ],
+      "parameters": {
+        "dataType": "binary",
+        "binaryDataKey": "data",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "splitPages": true,
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_type",
+                "value": "filing"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ee7bd1c7-d302-5bfa-b43a-21df8aed0352",
+      "name": "PDF splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        700,
+        420
+      ],
+      "parameters": {
+        "chunkSize": 1000,
+        "chunkOverlap": 100,
+        "options": {}
+      }
+    },
+    {
+      "id": "6c072a10-fd06-5def-9cac-a653ac618e0a",
+      "name": "PDF summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const docs = $input.all().map(i => i.json);\nconst pages = [...new Set(docs.map(d => d.metadata?.loc?.pageNumber).filter(Boolean))];\nconst covers = [];\nfor (const d of docs) {\n  const t = String(d.pageContent || '').replace(/\\t/g, ' ');\n  const m = /\\n([^\\n]{3,40})\\n\\(Exact\\s+name\\s+of\\s+registrant/i.exec(t);\n  if (m) covers.push({ company: m[1].trim(), pdf_page: d.metadata?.loc?.pageNumber });\n}\nreturn [{ json: {\n  pdf_chunks: docs.length,\n  pdf_pages_with_chunks: pages.length,\n  metadata_keys: Object.keys(docs[0]?.metadata || {}),\n  cover_pages: [...new Map(covers.map(c => [c.company, c])).values()],\n  chunks_with_many_tabs: docs.filter(d => (String(d.pageContent).match(/\\t/g) || []).length > 20).length\n} }];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "f5de05fa-3a2e-524b-bb29-d91a46b497da",
+      "name": "Only CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $('Split uploads').all().filter(i => i.json.kind === 'csv');"
+      }
+    },
+    {
+      "id": "36d9fd7c-40b6-5b4f-95ec-9aadaf931d9a",
+      "name": "Extract news rows",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "634e89c5-f0ca-5cbb-9898-8e4505cf3063",
+      "name": "Insert news",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": "globaledge_leo_check_news_v1",
+        "clearStore": false
+      }
+    },
+    {
+      "id": "7d83f865-6ca5-5c97-b783-e72c5616825e",
+      "name": "News loader (per row)",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1580,
+        220
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "textSplittingMode": "custom",
+        "jsonData": "={{ '[news | ' + $json.source + ' | \"' + $json.title + '\" | ' + $json.published_at + ' | ' + $json.url + ']\\n' + $json.title + '\\n' + ($json.description || '') + '\\n' + ($json.content || '') }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_type",
+                "value": "news"
+              },
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "url",
+                "value": "={{ $json.url }}"
+              },
+              {
+                "name": "published_at",
+                "value": "={{ $json.published_at }}"
+              },
+              {
+                "name": "outlet",
+                "value": "={{ $json.source }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ef9d1e11-eea9-5483-a4e7-baed4a194b8f",
+      "name": "News splitter (no row splits)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        420
+      ],
+      "parameters": {
+        "chunkSize": 2000,
+        "chunkOverlap": 0,
+        "options": {}
+      }
+    },
+    {
+      "id": "47ed3be3-27e4-5b63-93ee-8eefc991c3b0",
+      "name": "News summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const docs = $input.all().map(i => i.json);\nreturn [{ json: {\n  news_chunks: docs.length,\n  metadata_keys: Object.keys(docs[0]?.metadata || {}),\n  chunks_without_url_in_metadata: docs.filter(d => !d.metadata?.url).length,\n  first_chunk_head: String(docs[0]?.pageContent || '').slice(0, 200)\n} }];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "d3b1249c-7289-53cf-842f-2bf9deafd139",
+      "name": "Retrieve Chunks",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "mode": "load",
+        "memoryKey": "globaledge_leo_check_filings_v1",
+        "prompt": "What risk factors does Tesla describe? Cite the company and PDF page number for each point.",
+        "topK": 4,
+        "includeDocumentMetadata": true
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "1c583b71-68cd-502a-bb0f-9e22552682fa",
+      "name": "Q&A chain (template style)",
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "typeVersion": 1.6,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "What risk factors does Tesla describe? Cite the company and PDF page number for each point.",
+        "options": {}
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c87d5179-ca93-5f88-9f9d-cc5ce375ea2c",
+      "name": "Vector Store Retriever",
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        2260,
+        220
+      ],
+      "parameters": {
+        "topK": 4
+      }
+    },
+    {
+      "id": "8c17f53f-c245-5fd1-a342-60ca7c3326d2",
+      "name": "Filings store (for chain)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.1,
+      "position": [
+        2260,
+        420
+      ],
+      "parameters": {
+        "mode": "retrieve",
+        "memoryKey": "globaledge_leo_check_filings_v1"
+      }
+    },
+    {
+      "id": "500d631f-dced-535f-9445-de595bb0f39e",
+      "name": "Agent with retrieval tool",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2480,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "What risk factors does Tesla describe? Cite the company and PDF page number for each point.",
+        "options": {
+          "returnIntermediateSteps": true
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "16631b75-a0eb-5811-b56a-9620f215a230",
+      "name": "Filings search tool",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.1,
+      "position": [
+        2560,
+        220
+      ],
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "memoryKey": "globaledge_leo_check_filings_v1",
+        "toolName": "search_filings",
+        "toolDescription": "Searches the 10-Q filings of Alphabet, Amazon, Apple and Tesla. Returns passages with their PDF page.",
+        "topK": 4,
+        "includeDocumentMetadata": true
+      }
+    },
+    {
+      "id": "69181d80-7b55-5991-8db4-06d8b08158ea",
+      "name": "Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2700,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const Q = \"What risk factors does Tesla describe? Cite the company and PDF page number for each point.\";\nconst safe = f => { try { return f(); } catch (e) { return { error: 'not available: ' + e.message }; } };\nconst rc = safe(() => $('Retrieve Chunks').all().map(i => i.json));\nconst qa = safe(() => $('Q&A chain (template style)').first().json);\nconst ag = safe(() => $('Agent with retrieval tool').first().json);\nfunction compareChunks(left, right) {\n  const a = left ?? [];\n  const b = right ?? [];\n  const pages = chunks => new Set(chunks.map(c => c.page).filter(p => p != null));\n  const rightPages = pages(b);\n  const pages_in_both = [...pages(a)].filter(p => rightPages.has(p));\n\n  const hasId = c => typeof c.chunk_id === 'string' && c.chunk_id.trim().length > 0;\n  const useIds = a.every(hasId) && b.every(hasId);\n  const key = c => useIds ? c.chunk_id : (typeof c.text === 'string' ? c.text.replace(/\\s+/g, ' ').trim() : '');\n  const leftKeys = a.map(key);\n  const rightKeys = b.map(key);\n  const left_without_key = leftKeys.filter(k => !k).length;\n  const right_without_key = rightKeys.filter(k => !k).length;\n  const counts = { pages_in_both, left_without_key, right_without_key };\n  if (!a.length || !b.length || left_without_key || right_without_key) {\n    return { ...counts, compared_by: null, chunks_in_both: null, only_in_left: null, only_in_right: null, same_chunks: null };\n  }\n\n  const leftSet = new Set(leftKeys);\n  const rightSet = new Set(rightKeys);\n  const shared = [...leftSet].filter(k => rightSet.has(k)).length;\n  return {\n    ...counts,\n    compared_by: useIds ? 'chunk_id' : 'page_content',\n    chunks_in_both: shared,\n    only_in_left: leftSet.size - shared,\n    only_in_right: rightSet.size - shared,\n    same_chunks: shared === leftSet.size && shared === rightSet.size\n  };\n}\n\nfunction readChunk(doc) {\n  const id = doc?.metadata?.chunk_id;\n  return {\n    chunk_id: typeof id === 'string' && id.trim() ? id : doc?.chunk_id,\n    text: doc?.pageContent,\n    page: doc?.metadata?.loc?.pageNumber ?? null\n  };\n}\n\nconst retrieved = Array.isArray(rc) ? rc.map(j => readChunk(j.document)) : null;\nlet agentChunks = null, agentQueries = null, agentError = ag?.error || null;\nif (Array.isArray(ag?.intermediateSteps)) {\n  try {\n    agentQueries = ag.intermediateSteps.map(s => s.action?.toolInput);\n    agentChunks = ag.intermediateSteps.flatMap(s => {\n      const obs = typeof s.observation === 'string' ? JSON.parse(s.observation) : s.observation;\n      return (Array.isArray(obs) ? obs : [obs]).map(o =>\n        readChunk(typeof o?.text === 'string' ? JSON.parse(o.text) : o)\n      );\n    });\n  } catch (e) { agentError = agentError || 'could not parse: ' + e.message; }\n}\nconst parity = compareChunks(retrieved, agentChunks);\nreturn [{ json: {\n  question: Q,\n  point_1_retrieve_chunks: {\n    paste_this_item: Array.isArray(rc) ? rc[0] : rc,\n    item_fields: Array.isArray(rc) ? Object.keys(rc[0] || {}) : null,\n    document_fields: Array.isArray(rc) ? Object.keys(rc[0]?.document || {}) : null,\n    has_score: Array.isArray(rc) ? typeof rc[0]?.score === 'number' : null,\n    still_to_record_by_hand: 'Does the Retrieve Chunks node offer any metadata filter option?'\n  },\n  point_2_template_chain: {\n    output_fields: Object.keys(qa || {}),\n    error: qa?.error || null,\n    answer_head: String(qa?.response?.text ?? qa?.response ?? '').slice(0, 300),\n    still_to_record_by_hand: 'Open the Chat model input under the chain: does the context show titles, dates or PDF pages, or chunk text only?'\n  },\n  page_overlap_check: {\n    note: 'Same PDF page does not mean same chunk.',\n    retrieve_chunks_pages: retrieved?.map(c => c.page) ?? null,\n    agent_pages: agentChunks?.map(c => c.page) ?? null,\n    pages_in_both: parity.pages_in_both\n  },\n  chunk_parity_check: {\n    compared_by: parity.compared_by,\n    chunks_in_both: parity.chunks_in_both,\n    only_in_retrieve_chunks: parity.only_in_left,\n    only_in_agent: parity.only_in_right,\n    without_key: { retrieve_chunks: parity.left_without_key, agent: parity.right_without_key },\n    same_chunks: parity.same_chunks\n  },\n  agent_run: {\n    agent_tool_queries: agentQueries,\n    agent_error: agentError,\n    agent_answer_head: String(ag?.output || '').slice(0, 300)\n  },\n  ingestion: { filings: safe(() => $('PDF summary').first().json), news: safe(() => $('News summary').first().json) },\n  execution_id: $execution.id\n} }];"
+      }
+    },
+    {
+      "id": "c4a62b6d-0217-577c-aeed-6b6a06db26a1",
+      "name": "Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        620
+      ],
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      }
+    },
+    {
+      "id": "475d1c04-4252-5f92-84ab-e5175f1d5199",
+      "name": "Chat model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        620
+      ],
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {
+          "temperature": 0
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Upload sample files": {
+      "main": [
+        [
+          {
+            "node": "Split uploads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split uploads": {
+      "main": [
+        [
+          {
+            "node": "Only PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only PDF": {
+      "main": [
+        [
+          {
+            "node": "Insert filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert filings": {
+      "main": [
+        [
+          {
+            "node": "PDF summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF summary": {
+      "main": [
+        [
+          {
+            "node": "Only CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only CSV": {
+      "main": [
+        [
+          {
+            "node": "Extract news rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract news rows": {
+      "main": [
+        [
+          {
+            "node": "Insert news",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert news": {
+      "main": [
+        [
+          {
+            "node": "News summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News summary": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Chunks": {
+      "main": [
+        [
+          {
+            "node": "Q&A chain (template style)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Q&A chain (template style)": {
+      "main": [
+        [
+          {
+            "node": "Agent with retrieval tool",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent with retrieval tool": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF loader (page by page)": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert filings",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "PDF loader (page by page)",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News loader (per row)": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert news",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News splitter (no row splits)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "News loader (per row)",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retriever": {
+      "ai_retriever": [
+        [
+          {
+            "node": "Q&A chain (template style)",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filings store (for chain)": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filings search tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent with retrieval tool",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert filings",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Insert news",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Retrieve Chunks",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Filings store (for chain)",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Filings search tool",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Q&A chain (template style)",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agent with retrieval tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

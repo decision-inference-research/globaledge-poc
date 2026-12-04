@@ -1,0 +1,554 @@
+[
+  {
+    "updatedAt": "2026-11-17T17:49:42.229Z",
+    "createdAt": "2026-11-17T17:49:42.229Z",
+    "id": "RetrPathsChk0001",
+    "name": "lab-feasibility-retrieval-paths (HQ#73/#74, temporary)",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "id": "47566681-0415-49b4-9d4e-7b729520e9f1",
+        "name": "Run checks",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "0322a8e0-9c43-42ca-a380-0ed097049e4a",
+        "name": "Read 10-Q PDF",
+        "type": "n8n-nodes-base.readWriteFile",
+        "typeVersion": 1,
+        "position": [
+          200,
+          0
+        ],
+        "parameters": {
+          "operation": "read",
+          "fileSelector": "/path/to/globaledge-poc/data/sec_filings_10q.pdf",
+          "options": {}
+        }
+      },
+      {
+        "id": "61d65cf2-a336-46e4-9f6d-be509df0d5bd",
+        "name": "PDF insert (per page)",
+        "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+        "typeVersion": 1.1,
+        "position": [
+          400,
+          0
+        ],
+        "parameters": {
+          "mode": "insert",
+          "memoryKey": "t_pdf",
+          "clearStore": false
+        }
+      },
+      {
+        "id": "64230cf2-36d7-476f-bd87-ab7ef2ea7892",
+        "name": "Emb pdf",
+        "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+        "typeVersion": 1,
+        "position": [
+          350,
+          200
+        ],
+        "parameters": {
+          "model": "nomic-embed-text:latest"
+        },
+        "credentials": {
+          "ollamaApi": {
+            "id": "p7Es6LNNT3FoJiol",
+            "name": "Ollama local (127.0.0.1:11434)"
+          }
+        }
+      },
+      {
+        "id": "97d9a565-2e7d-4418-b29b-eea0d2c2bfee",
+        "name": "PDF binary loader",
+        "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+        "typeVersion": 1.1,
+        "position": [
+          500,
+          200
+        ],
+        "parameters": {
+          "dataType": "binary",
+          "loader": "pdfLoader",
+          "textSplittingMode": "custom",
+          "options": {
+            "splitPages": true,
+            "metadata": {
+              "metadataValues": [
+                {
+                  "name": "source_type",
+                  "value": "filing"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ee1df67e-47c6-4a0a-af80-30834b8f7e21",
+        "name": "PDF splitter",
+        "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+        "typeVersion": 1,
+        "position": [
+          500,
+          400
+        ],
+        "parameters": {
+          "chunkSize": 1000,
+          "chunkOverlap": 100,
+          "options": {}
+        }
+      },
+      {
+        "id": "46a516b4-6e10-4156-88e1-4a28b17ab748",
+        "name": "PDF page map",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          650,
+          0
+        ],
+        "parameters": {
+          "jsCode": "\nconst a=$input.all().map(i=>i.json);\nconst pages=new Set(a.map(d=>d.metadata?.loc?.pageNumber));\nconst covers=[];\nfor(const d of a){ const m=/\\n([^\\n]{3,40})\\n\\(Exact\\s+name\\s+of\\s+registrant/i.exec((d.pageContent||'').replace(/\\t/g,' ')); if(m) covers.push({company:m[1].trim(),pdf_page:d.metadata.loc.pageNumber}); }\nconst uniq=[...new Map(covers.map(c=>[c.company,c])).values()];\nreturn [{json:{chunks:a.length, pages_with_chunks:pages.size, min_page:Math.min(...pages), max_page:Math.max(...pages), totalPages:a[0].metadata?.pdf?.totalPages, metadata_keys:Object.keys(a[0].metadata||{}), loc_example:a[100]?.metadata?.loc, cover_pages:uniq, chunks_with_tabs:a.filter(d=>(d.pageContent.match(/\t/g)||[]).length>20).length, tab_pages:[...new Set(a.filter(d=>(d.pageContent.match(/\t/g)||[]).length>20).map(d=>d.metadata.loc.pageNumber))].sort((x,y)=>x-y).filter((v,i,arr)=>i===0||i===arr.length-1)}}];\n"
+        }
+      },
+      {
+        "id": "792e7785-c377-47e7-9b00-9b0b6d4d4f48",
+        "name": "Retrieve Chunks",
+        "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+        "typeVersion": 1.1,
+        "position": [
+          850,
+          0
+        ],
+        "parameters": {
+          "mode": "load",
+          "memoryKey": "t_pdf",
+          "prompt": "What risk factors does Tesla describe? Cite the company and PDF page number for each point.",
+          "topK": 4,
+          "includeDocumentMetadata": true
+        }
+      },
+      {
+        "id": "40ad0751-0726-4136-b001-92f7e0ddd8a7",
+        "name": "Emb retrieve",
+        "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+        "typeVersion": 1,
+        "position": [
+          850,
+          200
+        ],
+        "parameters": {
+          "model": "nomic-embed-text:latest"
+        },
+        "credentials": {
+          "ollamaApi": {
+            "id": "p7Es6LNNT3FoJiol",
+            "name": "Ollama local (127.0.0.1:11434)"
+          }
+        }
+      },
+      {
+        "id": "01a79c16-99e8-4b9b-8f3c-9a9e71b08df8",
+        "name": "Agent with retrieval tool",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 1.7,
+        "position": [
+          1400,
+          0
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "What risk factors does Tesla describe? Cite the company and PDF page number for each point.",
+          "options": {
+            "returnIntermediateSteps": true
+          }
+        },
+        "executeOnce": true
+      },
+      {
+        "id": "c301b691-7883-40fd-90c1-d0c658260d1f",
+        "name": "Chat qwen (agent)",
+        "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+        "typeVersion": 1,
+        "position": [
+          1350,
+          200
+        ],
+        "parameters": {
+          "model": "qwen2.5:7b",
+          "options": {
+            "temperature": 0
+          }
+        },
+        "credentials": {
+          "ollamaApi": {
+            "id": "p7Es6LNNT3FoJiol",
+            "name": "Ollama local (127.0.0.1:11434)"
+          }
+        }
+      },
+      {
+        "id": "2fb88d59-ba41-4748-bbcc-85407ccfc602",
+        "name": "Filings search tool",
+        "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+        "typeVersion": 1.1,
+        "position": [
+          1500,
+          200
+        ],
+        "parameters": {
+          "mode": "retrieve-as-tool",
+          "memoryKey": "t_pdf",
+          "toolName": "search_filings",
+          "toolDescription": "Searches the 10-Q filings of Alphabet, Amazon, Apple and Tesla.",
+          "topK": 4,
+          "includeDocumentMetadata": true
+        }
+      },
+      {
+        "id": "22cc8402-75ee-433c-b098-a4848a60940c",
+        "name": "Emb tool",
+        "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+        "typeVersion": 1,
+        "position": [
+          1500,
+          400
+        ],
+        "parameters": {
+          "model": "nomic-embed-text:latest"
+        },
+        "credentials": {
+          "ollamaApi": {
+            "id": "p7Es6LNNT3FoJiol",
+            "name": "Ollama local (127.0.0.1:11434)"
+          }
+        }
+      },
+      {
+        "id": "4cb84b84-700a-4d4a-bbe8-4123ccab2775",
+        "name": "Read news CSV",
+        "type": "n8n-nodes-base.readWriteFile",
+        "typeVersion": 1,
+        "position": [
+          200,
+          800
+        ],
+        "parameters": {
+          "operation": "read",
+          "fileSelector": "/path/to/globaledge-poc/data/global_news.csv",
+          "options": {}
+        }
+      },
+      {
+        "id": "c9c67a21-3945-4e21-919b-180bf8e5fbc5",
+        "name": "News insert (CSV loader)",
+        "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+        "typeVersion": 1.1,
+        "position": [
+          400,
+          800
+        ],
+        "parameters": {
+          "mode": "insert",
+          "memoryKey": "t_csv",
+          "clearStore": false
+        }
+      },
+      {
+        "id": "716c72fd-647d-44e6-a726-91f22746873b",
+        "name": "Emb news",
+        "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+        "typeVersion": 1,
+        "position": [
+          350,
+          1000
+        ],
+        "parameters": {
+          "model": "nomic-embed-text:latest"
+        },
+        "credentials": {
+          "ollamaApi": {
+            "id": "p7Es6LNNT3FoJiol",
+            "name": "Ollama local (127.0.0.1:11434)"
+          }
+        }
+      },
+      {
+        "id": "7452745c-24e8-4fb5-abfe-b177171e23b0",
+        "name": "CSV binary loader",
+        "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+        "typeVersion": 1.1,
+        "position": [
+          500,
+          1000
+        ],
+        "parameters": {
+          "dataType": "binary",
+          "loader": "csvLoader",
+          "textSplittingMode": "simple",
+          "options": {
+            "metadata": {
+              "metadataValues": [
+                {
+                  "name": "source_type",
+                  "value": "news"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "4472f139-3c7d-40d3-b6b6-328b8b4759e2",
+        "name": "CSV doc shape",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          650,
+          800
+        ],
+        "parameters": {
+          "jsCode": "\nconst a=$input.all().map(i=>i.json);\nreturn [{json:{docs:a.length, metadata_keys:Object.keys(a[0].metadata||{}), first_metadata:a[0].metadata, first_text:a[0].pageContent, docs_without_url:a.filter(d=>!d.pageContent.includes('url: ')).length, docs_without_title:a.filter(d=>!d.pageContent.startsWith('title: ')).length}}];\n"
+        }
+      },
+      {
+        "id": "01f68dc3-a2a3-560f-86f6-fdd9911c1df7",
+        "name": "Before you run this",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -40,
+          -420
+        ],
+        "parameters": {
+          "width": 560,
+          "height": 360,
+          "content": "## Before you run this\nLocal test workflow for HQ#73 (author-reported results are in docs/lab-feasibility.md).\n\n1. **File paths:** the Read nodes point at the placeholder `/path/to/globaledge-poc/data/`. Change it to the full path of your own copy of the repo's `data/` folder, with forward slashes, e.g. `C:/Users/you/globaledge-poc/data/global_news.csv`.\n2. **Models:** the Ollama nodes reference a credential from Leo's machine. Select your own Ollama credential (or swap in the lab's provider).\n\nFor the lab, use `n8n/lab-check-retrieval-open-points.json` instead: it takes the files through a form upload.\n\n**Clear Store is off** (changed 2026-11-23). With it on, n8n empties the store before every 200-chunk batch. The 17 Nov results in docs/lab-feasibility.md were run with it on; see the note there. A command-line run starts with an empty store. In the editor, change the memory keys before running again, or the chunks double."
+        }
+      }
+    ],
+    "connections": {
+      "Emb pdf": {
+        "ai_embedding": [
+          [
+            {
+              "node": "PDF insert (per page)",
+              "type": "ai_embedding",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "PDF binary loader": {
+        "ai_document": [
+          [
+            {
+              "node": "PDF insert (per page)",
+              "type": "ai_document",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "PDF splitter": {
+        "ai_textSplitter": [
+          [
+            {
+              "node": "PDF binary loader",
+              "type": "ai_textSplitter",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Run checks": {
+        "main": [
+          [
+            {
+              "node": "Read 10-Q PDF",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Read news CSV",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Read 10-Q PDF": {
+        "main": [
+          [
+            {
+              "node": "PDF insert (per page)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "PDF insert (per page)": {
+        "main": [
+          [
+            {
+              "node": "PDF page map",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Emb retrieve": {
+        "ai_embedding": [
+          [
+            {
+              "node": "Retrieve Chunks",
+              "type": "ai_embedding",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "PDF page map": {
+        "main": [
+          [
+            {
+              "node": "Retrieve Chunks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Chat qwen (agent)": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Agent with retrieval tool",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Filings search tool": {
+        "ai_tool": [
+          [
+            {
+              "node": "Agent with retrieval tool",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Emb tool": {
+        "ai_embedding": [
+          [
+            {
+              "node": "Filings search tool",
+              "type": "ai_embedding",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Retrieve Chunks": {
+        "main": [
+          [
+            {
+              "node": "Agent with retrieval tool",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Emb news": {
+        "ai_embedding": [
+          [
+            {
+              "node": "News insert (CSV loader)",
+              "type": "ai_embedding",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CSV binary loader": {
+        "ai_document": [
+          [
+            {
+              "node": "News insert (CSV loader)",
+              "type": "ai_document",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Read news CSV": {
+        "main": [
+          [
+            {
+              "node": "News insert (CSV loader)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "News insert (CSV loader)": {
+        "main": [
+          [
+            {
+              "node": "CSV doc shape",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": null,
+    "versionId": "2e939a24-7e4c-4d0f-85a4-df8e02c6c978",
+    "activeVersionId": null,
+    "versionCounter": 4,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-17T17:49:42.231Z",
+        "createdAt": "2026-11-17T17:49:42.231Z",
+        "role": "workflow:owner",
+        "workflowId": "RetrPathsChk0001",
+        "projectId": "8mnqIKuldOXm64zu",
+        "project": {
+          "updatedAt": "2026-11-09T15:15:02.401Z",
+          "createdAt": "2026-11-09T14:49:12.968Z",
+          "id": "8mnqIKuldOXm64zu",
+          "name": "admin admin <admin@admin.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]
