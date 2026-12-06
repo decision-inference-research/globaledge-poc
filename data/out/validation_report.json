@@ -1,0 +1,413 @@
+{
+  "passed": true,
+  "n_checks": 59,
+  "n_failed": 0,
+  "checks": [
+    {
+      "check": "source hash matches manifest: global_news.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source hash matches manifest: sec_filings_10q.pdf",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source hash matches manifest: stock_price_details.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: filing_chunks.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: filing_chunks.jsonl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: filing_manifest.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: filing_pages.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: filing_pages.jsonl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: news_records.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: news_records.jsonl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: price_coverage_by_ticker.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: price_records.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "output hash matches manifest: price_records.jsonl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: 500 source rows -> 500 records",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: news_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: original column preserved verbatim: title",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: original column preserved verbatim: description",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: original column preserved verbatim: content",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: original column preserved verbatim: source",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: original column preserved verbatim: url",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: original column preserved verbatim: published_at",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: original column preserved verbatim: query",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: url unique (usable as citation key)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: every published_at is ISO-8601 UTC (Z)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "D1: news source count is 114 (raw and normalised)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: flags agree with source (missing description, truncation)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: consent pages are exactly N0171, N0382, N0395, N0416, N0422",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: consent pages are flagged, not retrievable, and have no embed_text",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: no retrievable record has a consent url or consent banner text",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: embed_text is filled exactly when the record is retrievable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: N0495 (real article) is kept and N0422 (its consent copy) points at it",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: every exact-duplicate group keeps exactly one retrievable copy",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "check": "news: re-headlined pairs N0000/N0201, N0144/N0329, N0014/N0355 share a story group and keep one copy each",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "news: syndicated copies at different outlets share a story group and each outlet keeps one copy",
+      "passed": true,
+      "detail": "7"
+    },
+    {
+      "check": "prices: 500 source rows -> 500 records",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "prices: every sentence parses into 8 fields",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "prices: raw sentence preserved verbatim",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "prices: ticker strings preserved exactly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "prices: numeric fields equal float(source token)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "prices: date equals source token",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "D1: Tencent first-in-file close 546.5; chronologically first close 633.0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "D1: exactly two OHLC inconsistencies, both USD/JPY",
+      "passed": true,
+      "detail": "[335, 348]"
+    },
+    {
+      "check": "D1: 64 zero-volume rows = 63 FX + 1 Tencent",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "prices: flags agree (ohlc_inconsistent=2, zero_volume=64)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "prices: no duplicate (ticker, date)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: all PDF pages accounted for (126 in, 126 out, each once)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: each range starts on that company's 10-Q cover page",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: every chunk sits inside its company page range (no mixing)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: chunk_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: printed page numbers strictly increase within each company",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: every page comes back from its chunks in the exact original order (all tokens)",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "filings: every number on every page is kept in the chunks (same count of each)",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "filings: every page has at least one chunk",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "D1: Apple continues into Part II Item 2",
+      "passed": true,
+      "detail": "Part II, Item 2: Unregistered Sales of Equity Securities and Use of Proceeds"
+    },
+    {
+      "check": "D1: Alphabet ends in Part I Item 1; Amazon ends in Part I Item 2 (partial filings)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: only Apple and Tesla contain Risk Factors text",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: embed_text free of separator rules, check boxes and alignment spaces",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: embed_text is text in the same order with only rule lines and check boxes removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "filings: embed_text keeps every number in text",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "facts": {
+    "news_sources_distinct": 114,
+    "news_sources_distinct_after_trim_casefold": 114,
+    "news_missing_description": 5,
+    "news_content_marker_rows": 491,
+    "news_content_no_marker_rows": 9,
+    "news_no_marker_rows_are_boilerplate": true,
+    "news_visible_share_aggregate_pct": 3.2,
+    "news_visible_share_median_row_pct": 5.2,
+    "news_reported_remaining_chars_median": 3593,
+    "news_exact_duplicate_records": 4,
+    "news_window_utc": [
+      "2026-04-17T00:00:00Z",
+      "2026-04-22T12:28:08Z"
+    ],
+    "news_consent_pages": [
+      "N0171",
+      "N0382",
+      "N0395",
+      "N0416",
+      "N0422"
+    ],
+    "news_retrievable": 489,
+    "news_excluded_by_reason": {
+      "consent page, no article content": 5,
+      "same-outlet re-headline of": 3,
+      "exact duplicate of": 3
+    },
+    "tencent_first_in_file": {
+      "row": 0,
+      "date": "2026-03-12",
+      "close": 546.5
+    },
+    "tencent_earliest_date": {
+      "row": 73,
+      "date": "2025-10-23",
+      "close": 633.0
+    },
+    "ohlc_inconsistent": [
+      {
+        "row": 335,
+        "date": "2026-02-04",
+        "ticker": "USDJPY=X",
+        "o": 155.81500244140625,
+        "h": 156.84500122070312,
+        "l": 155.81500244140625,
+        "c": 155.7989959716797
+      },
+      {
+        "row": 348,
+        "date": "2026-03-30",
+        "ticker": "USDJPY=X",
+        "o": 160.2310028076172,
+        "h": 160.2310028076172,
+        "l": 159.3209991455078,
+        "c": 160.23399353027344
+      }
+    ],
+    "zero_volume_by_ticker": {
+      "EURUSD=X": 26,
+      "GBPUSD=X": 21,
+      "USDJPY=X": 16,
+      "0700.HK": 1
+    },
+    "zero_volume_non_fx": [
+      {
+        "row": 420,
+        "date": "2025-12-24",
+        "ticker": "0700.HK",
+        "o": 602.5,
+        "h": 602.5,
+        "l": 602.5,
+        "c": 602.5
+      }
+    ],
+    "price_tickers": 23,
+    "price_dates_distinct": 141,
+    "price_span": [
+      "2025-10-23",
+      "2026-04-23"
+    ],
+    "price_rows_per_ticker_range": [
+      12,
+      28
+    ],
+    "printed_page_gaps": [
+      {
+        "ticker": "TSLA",
+        "from_pdf_page": 90,
+        "from_printed": 1,
+        "to_pdf_page": 92,
+        "to_printed": 4
+      }
+    ],
+    "filing_numbers_checked": 6695,
+    "filing_last_section": {
+      "AAPL": "Part II, Item 2: Unregistered Sales of Equity Securities and Use of Proceeds",
+      "AMZN": "Part I, Item 2: Management's Discussion and Analysis of Financial Condition and Results of Operations",
+      "GOOGL": "Part I, Item 1: Financial Statements",
+      "TSLA": "Part II, Item 5: Other Information"
+    },
+    "filing_embed_text_chars_saved_pct": 2.1,
+    "filing_chunks": 361,
+    "filing_chunks_by_ticker": {
+      "TSLA": 119,
+      "AMZN": 99,
+      "AAPL": 77,
+      "GOOGL": 66
+    },
+    "filing_table_heavy_pages": 8
+  }
+}
