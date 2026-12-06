@@ -9,7 +9,7 @@
 > - prices from D4's `price_records.csv` (33a, 2026-12-06).
 >
 > Two things must happen before the first live run:
-> 1. **Check out `main`**, so `data/out/` exists at `/home/node/.n8n-files/data/out`.
+> 1. **Merge `origin/main` into `leon/week-2-architectural-design`**, so `data/out/` exists at `/home/node/.n8n-files/data/out` and the specs stay in the working copy. Don't just check out `main`: until this branch is merged, `main` has v1.16 and none of the T02–T05 specs. Getting this branch onto `main` through a PR first works too.
 > 2. **Let T03 finish first.** T03's test harness refuses to run once a real price load exists, so this run must come after T03's tests have passed and cleaned up.
 
 Goal: load D4's news, 10-Q chunks and prices from `data/out/` into two fresh vector stores and the `ge_prices` table on n8n `3.4`, with citation headers and tags attached before embedding, and prove the load with E0 before anything reads it.
