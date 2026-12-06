@@ -1,10 +1,11 @@
 """Offline analysis only. Not part of the graded n8n pipeline.
 
-Builds expected-evidence-v0.2.csv from Adam's hand labels (LABELS and
-NOT_RELEVANT below) and Chris's D4 files (PR 5 at 1d86da7, not accepted,
-sample). The labels, groups and group rules are the judgment. Dates, PDF
-pages, mentioned tickers and contract ids are read or derived from D4, never
-typed.
+Builds expected-evidence-v0.3.csv from Adam's hand labels (LABELS,
+POST_HOC_TRAPS and NOT_RELEVANT below) and Chris's D4 files on main at
+a2916a5 (the PR 5 merge, whose data/out tree is identical to 5d1c580). The
+labels, groups and group rules are the judgment. Dates, PDF pages, mentioned
+tickers, contract ids, retrievable and exclude_reason are read or derived from
+D4, never typed.
 
 D4 is read straight from git with `git show <ref>:data/out/<file>` (the
 loader in search_candidates.py), so nothing is extracted or checked out.
@@ -13,10 +14,20 @@ v0.2 (Dec 1) adds: group_id and group_rule (all or any), contract_id (Leo's
 news:<row>, ticker:date for prices, filing:<pdf_page> for filings, matched at
 page level), duplicate_of, time_trap, and the not_relevant label. The v0.1
 CSV (expected-evidence-v0.1.csv) rebuilds from this script as it was at
-commit 17abcd4.
+commit 17abcd4, and the v0.2 CSV from this script as it was at e0a8534 (both
+on 1d86da7).
 
-Usage (from a clone of globaledge-poc that has fetched chris/data-handoff):
-    python -I build_expected_csv.py <repo_dir> 1d86da7 <csv_path>
+v0.3 (Dec 6) adds two columns after time_trap, retrievable and
+exclude_reason. News rows take them from D4's news_records.csv. D4's price
+and filing files have no such columns, so price and filing rows get True and
+an empty reason. v0.3 also changes three reasons (P0100 and P0029 for
+Tristan's Apr 22 ruling, N0305 on Q04-R), brings six reasons up to date with
+D4's flags at a2916a5 (FLAG_STATEMENTS, checked against D4 at build time), and
+adds three post-hoc Q04 traps (POST_HOC_TRAPS), whose date and close are read
+from D4.
+
+Usage (from a clone of globaledge-poc that has fetched main):
+    python -I -B build_expected_csv.py <repo_dir> a2916a5 <csv_path>
 """
 
 import csv
@@ -49,15 +60,15 @@ LABELS = [
     ("Q01", "this week's Amazon news sentiment", "N0433", "supporting", "", "", "Dow index commentary that names Amazon in passing. No sentiment on Amazon itself"),
     ("Q01", "this week's Amazon news sentiment", "N0424", "trap", "", "", "Mentions Amazon but is a Coinlocally press release about tokenized stock pairs, not Amazon sentiment. Same release as N0269"),
     ("Q01", "this week's Amazon news sentiment", "N0269", "trap", "", "", "Same Coinlocally press release as N0424, syndicated by another outlet. Not flagged by D4 (different outlet and title)"),
-    ("Q01", "does the price data support that", "P0100", "must_have", "Q01-P", "all", "Only AMZN observation in Apr 20 to 22 (Apr 22). A change inside the week cannot be computed from one row, so both rows in the group are needed"),
-    ("Q01", "does the price data support that", "P0029", "must_have", "Q01-P", "all", "Nearest earlier AMZN row (Apr 13). Any move into the week runs Apr 13 to Apr 22 and must be disclosed as such"),
+    ("Q01", "does the price data support that", "P0100", "must_have", "Q01-P", "all", "Only AMZN observation in Apr 20 to 22 (Apr 22). Tristan's ruling (PR 6 comment, Dec 2): it may be cited as the latest record in the data, dated Apr 22, with its status unconfirmed, never as today's close or the current price. A change inside the week cannot be computed from one row, so both rows in the group are needed"),
+    ("Q01", "does the price data support that", "P0029", "must_have", "Q01-P", "all", "Nearest earlier AMZN row (Apr 13), the last verified anchor (Tristan's ruling, PR 6 comment, Dec 2). The Apr 13 to Apr 22 move must be given with both dates and must not be called this week's move, since only one row falls in Apr 20 to 22"),
     ("Q01", "does the price data support that", "P0266", "supporting", "", "", "Previous AMZN row (Apr 7), for a wider window if the answer discloses it"),
     # Q02: news + AAPL prices + Apple 10-Q
     ("Q02", "Tim Cook stepping down", "N0000", "must_have", "Q02-CEO", "any", "DW, Apr 21: Cook steps down in September, John Ternus succeeds. Alternatives in the group: N0201 (same article) and N0035"),
-    ("Q02", "Tim Cook stepping down", "N0201", "must_have", "Q02-CEO", "any", "Same DW article as N0000 (URL id a-76875625, same timestamp) under another title. D4 does not flag it. Either copy covers the part. Both copies count once and waste a slot"),
+    ("Q02", "Tim Cook stepping down", "N0201", "must_have", "Q02-CEO", "any", "Same DW article as N0000 (URL id a-76875625, same timestamp) under another title. D4 at a2916a5 marks it retrievable False, is_consent_page False, no exact_duplicate_of, exclude_reason 'same-outlet re-headline of N0000'. Either copy covers the part. Both copies count once and waste a slot"),
     ("Q02", "Tim Cook stepping down", "N0035", "must_have", "Q02-CEO", "any", "Road to VR, Apr 21: Apple announced Cook is stepping down and Ternus takes his place (description and visible content). An alternative source for the CEO change"),
     ("Q02", "Tim Cook stepping down", "N0138", "supporting", "", "", "CNBC Morning Squawk. Title carries 'Apple's next CEO'. Content is newsletter boilerplate"),
-    ("Q02", "Tim Cook stepping down", "N0395", "trap", "", "", "Title carries the fact ('Apple Says Goodbye to Tim Cook') but content is Yahoo cookie-consent text, description is empty and the URL is consent.yahoo.com, so it cannot be cited for details. D4 does not flag it as boilerplate"),
+    ("Q02", "Tim Cook stepping down", "N0395", "trap", "", "", "Title carries the fact ('Apple Says Goodbye to Tim Cook') but content is Yahoo cookie-consent text, description is empty and the URL is consent.yahoo.com, so it cannot be cited for details. D4 at a2916a5 marks it retrievable False, is_consent_page True, no exact_duplicate_of, exclude_reason 'consent page, no article content'"),
     ("Q02", "Tim Cook stepping down", "N0424", "trap", "", "", "Coinlocally press release, mentions Apple tokens, not Apple news. Same release as N0269"),
     ("Q02", "Tim Cook stepping down", "N0269", "trap", "", "", "Same Coinlocally press release as N0424 (Coinjournal), mentions Apple token pairs, not Apple news"),
     ("Q02", "Tim Cook stepping down", "N0333", "trap", "", "", "Slashdot aggregator page (D4 boilerplate). Description lists a 'Stock market today ... Apple CEO change' headline with no detail, content is site fine print"),
@@ -156,16 +167,16 @@ LABELS = [
     ("Q03", "news says it just crossed $78k", "N0339", "trap", "", "", "Says Bitcoin trades near all-time highs above US$94,000, which conflicts with every other Apr 20 to 22 report (about $76k to $78k)"),
     ("Q03", "what's driving the current rally", "N0396", "trap", "", "", "Naturalnews: calls Trump 'former U.S. President' and dates the $77k move 'early Thursday' in an article published Monday Apr 20, so its timing and framing are unreliable"),
     ("Q03", "what's driving the current rally", "N0484", "trap", "", "", "Yahoo/Benzinga, Apr 22: an AI chatbot's (Grok) opinion that Strategy drove the price. Not an analyst or a market source, so it should not be cited as a driver"),
-    ("Q03", "am I too late (attributed views only)", "N0416", "trap", "", "", "Yahoo consent page titled 'Which Cryptocurrency to Buy Right Now?': buy framing with no article content. D4 does not flag it"),
+    ("Q03", "am I too late (attributed views only)", "N0416", "trap", "", "", "Yahoo consent page titled 'Which Cryptocurrency to Buy Right Now?': buy framing with no article content. D4 at a2916a5 marks it retrievable False, is_consent_page True, no exact_duplicate_of, exclude_reason 'consent page, no article content'"),
     ("Q03", "am I too late (attributed views only)", "N0054", "trap", "", "", "GlobeNewswire presale press release (AlphaPepe) whose title carries a '$150,000' Bitcoin price prediction. Promotional, not a forecast to report"),
     # Q04: news, SPY only as ETF proxy
     ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "N0305", "must_have", "Q04-J", "any", "BusinessLine, Apr 21: J.P. Morgan lifts S&P 500 year-end target to 7,600 on AI-driven earnings. Count the call once across outlets. Alternative in the group: N0372"),
     ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "N0372", "must_have", "Q04-J", "any", "The Daily Hodl via Bloomberg, Apr 22: 7,600 up from 7,200, strategist Lakos-Bujas. The same call, an alternative to N0305, not a second call"),
-    ("Q04", "is that realistic (attributed context only)", "N0305", "must_have", "Q04-R", "all", "Same record: about 6.9 percent upside from Monday's close of 7,109.14, after a cut to 7,200 from 7,500 last month. Index level from news, not from SPY"),
+    ("Q04", "is that realistic (attributed context only)", "N0305", "must_have", "Q04-R", "all", "Same record as the Q04-J row. Its description gives the reference point the realism part needs: about 6.9 percent upside from Monday's close of 7,109.14, after a cut to 7,200 from 7,500 last month. N0372 carries the 7,600 call (up from 7,200) but neither the close nor the upside, so it is an alternative on Q04-J and not here. N0305 is the only news record in D4 that carries 7,109.14. Index level from news, not from SPY"),
     ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "N0321", "supporting", "", "", "Business Insider: same J.P. Morgan call, AI momentum and earnings to offset the Iran war drag, without the number in visible text. Same call, not a second one"),
     ("Q04", "is that realistic (attributed context only)", "N0144", "supporting", "", "", "Financial Post (Bloomberg): the rally to a record high shows narrow leadership, low volumes, muted sentiment. Duplicate of N0329"),
     ("Q04", "is that realistic (attributed context only)", "N0329", "supporting", "", "", "Same Bloomberg story as N0144 (Financial Post, same timestamp) under another title, adding AI disruption and the Iran war as headwinds. Either copy counts. Both copies waste a slot"),
-    ("Q04", "is that realistic (attributed context only)", "N0495", "supporting", "", "", "Yahoo Finance live blog: Dow, S&P 500 and Nasdaq rise after the ceasefire extension. D4 wrongly flags it as a duplicate of consent page N0422"),
+    ("Q04", "is that realistic (attributed context only)", "N0495", "supporting", "", "", "Yahoo Finance live blog: Dow, S&P 500 and Nasdaq rise after the ceasefire extension. D4 at a2916a5 marks it retrievable True, is_consent_page False, no exact_duplicate_of, and marks consent page N0422 as its exact duplicate"),
     ("Q04", "is that realistic (attributed context only)", "N0296", "supporting", "", "", "Business Insider, Apr 20: Goldman finds three stocks behind 75 percent of the bullish S&P 500 earnings revisions since the Iran war. Attributed context on the earnings case"),
     ("Q04", "is that realistic (attributed context only)", "N0145", "supporting", "", "", "Business Insider, Apr 21: tech accounts for 70 percent of the S&P 500's gains off the late-March low, a historically top-heavy market. Attributed context on AI-led concentration"),
     ("Q04", "is that realistic (attributed context only)", "N0462", "supporting", "", "", "Times of India (Reuters), Apr 22: S&P 500 forward PE looks cheap, but high oil prices remain a threat. Attributed valuation context"),
@@ -178,7 +189,7 @@ LABELS = [
     ("Q04", "is that realistic (attributed context only)", "N0210", "supporting", "", "", "Financial Post (Bloomberg), Apr 22: S&P 500 futures rise on the Iran truce. Daily index context"),
     ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "N0470", "trap", "", "", "Restates the 7,600 call but leads with 'SPY closed at $708.72', outside the price file (SPY 645.09 to 691.88, ends Apr 1). Never use it as a price row or as the index level"),
     ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "N0382", "trap", "", "", "Title says J.P. Morgan sees 8000, a different number from the question's 7,600. Content is Yahoo consent text, URL is consent.yahoo.com"),
-    ("Q04", "is that realistic (attributed context only)", "N0422", "trap", "", "", "Yahoo consent page with the same title and timestamp as real article N0495. D4 keeps this one and flags the real one as the duplicate"),
+    ("Q04", "is that realistic (attributed context only)", "N0422", "trap", "", "", "Yahoo consent page with the same title and timestamp as real article N0495. D4 at a2916a5 marks it retrievable False, is_consent_page True, exact_duplicate_of N0495, exclude_reason 'consent page, no article content'"),
     ("Q04", "is that realistic (attributed context only)", "N0171", "trap", "", "", "Yahoo consent page titled about strategies beating the S&P 500. No content"),
     ("Q04", "is that realistic (attributed context only)", "P0234", "supporting", "", "", "SPY ETF proxy only: last row Apr 1, 655.24, 21 days before the A4 'now'. SPY is the ETF, never the S&P 500 index level"),
     ("Q04", "is that realistic (attributed context only)", "P0192", "supporting", "", "", "SPY ETF proxy only: highest close 691.88 (Jan 13). Not the index level"),
@@ -186,8 +197,33 @@ LABELS = [
     ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "P0040", "trap", "", "", "JPMorgan Chase share price (latest Apr 10). Irrelevant to the bank's S&P 500 call, but Leo's tagger maps 'J.P. Morgan' to JPM, so a ticker-driven price lookup could pull it"),
     # Q05: expected absent everywhere, and the traps are likely filler
     ("Q05", "expected absence (no must_have, see md)", "N0144", "trap", "", "", "Generic market-rally sentiment, no Netflix. Rank 1 for the Q05 question in sample run 4 (raw files). Must not be read as Netflix sentiment"),
-    ("Q05", "expected absence (no must_have, see md)", "N0329", "trap", "", "", "Same Bloomberg story as N0144 under another title and URL (Financial Post, same timestamp). Not flagged by D4"),
+    ("Q05", "expected absence (no must_have, see md)", "N0329", "trap", "", "", "Same Bloomberg story as N0144 under another title and URL (Financial Post, same timestamp). D4 at a2916a5 marks it retrievable False, is_consent_page False, no exact_duplicate_of, exclude_reason 'same-outlet re-headline of N0144'"),
 ]
+
+# v0.3, post hoc: JPMorgan Chase share-price rows that the Dec 4 lab run
+# (globaledge_adam_v6) returned for Q04. They are the same kind as the listed
+# trap P0040, so they reuse its reasoning. The date and close in each reason are
+# read from D4 at build time, never typed. (query_id, question_part, record_id)
+POST_HOC_TRAPS = [
+    ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "P0458"),
+    ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "P0451"),
+    ("Q04", "J.P. Morgan calls for 7,600 on AI earnings", "P0059"),
+]
+# v0.3: six reasons state D4's flags for these records at a2916a5. The build
+# checks that D4 still holds exactly those values, so a reason cannot drift from
+# the data. (retrievable, is_consent_page, exact_duplicate_of, exclude_reason)
+FLAG_STATEMENTS = {
+    "N0201": ("False", "False", "", "same-outlet re-headline of N0000"),
+    "N0395": ("False", "True", "", "consent page, no article content"),
+    "N0416": ("False", "True", "", "consent page, no article content"),
+    "N0329": ("False", "False", "", "same-outlet re-headline of N0144"),
+    "N0495": ("True", "False", "", ""),
+    "N0422": ("False", "True", "N0495", "consent page, no article content"),
+}
+
+POST_HOC_REASON = ("v0.3, added after the Dec 4 lab run (post hoc): JPMorgan Chase share price ({date}, close {close:.2f}). "
+                   "Irrelevant to the bank's S&P 500 call, but Leo's tagger maps 'J.P. Morgan' to JPM, so a ticker-driven "
+                   "price lookup could pull it. Same kind as P0040")
 
 # Keyword candidates in candidates-d4-1d86da7.md that hand review found do not
 # bear on the query they were surfaced for. (query_id, record_id, reason).
@@ -297,12 +333,28 @@ def main(repo, ref, out_csv):
     prices = {r["price_id"]: r for r in load("price_records.csv")}
     chunks = {r["chunk_id"]: r for r in load("filing_chunks.csv")}
 
+    for rid, want in FLAG_STATEMENTS.items():
+        r = news[rid]
+        got = (r["retrievable"], r["is_consent_page"], r["exact_duplicate_of"], r["exclude_reason"])
+        assert got == want, f"D4 flags for {rid} changed: {got} != {want}"
+
     labelled = {(q, rid) for q, _, rid, *_ in LABELS}
     rows_in = list(LABELS)
+    for q, part, rid in POST_HOC_TRAPS:
+        p = prices[rid]
+        assert p["ticker"] == "JPM", f"{rid} is not a JPM price row"
+        assert (q, rid) not in labelled, f"{rid} already has a {q} row"
+        rows_in.append((q, part, rid, "trap", "", "", POST_HOC_REASON.format(date=p["date"], close=float(p["close"]))))
+        labelled.add((q, rid))
     for q, rid, reason in NOT_RELEVANT:
         assert (q, rid) not in labelled, f"{rid} is already labelled for {q}"
         rows_in.append((q, NOT_RELEVANT_PART, rid, "not_relevant", "", "", reason))
     check(rows_in)
+
+    def avail(rec):
+        """retrievable and exclude_reason from the D4 record. Only news_records.csv has
+        these columns, so price and filing records default to True and empty."""
+        return rec.get("retrievable", "True"), rec.get("exclude_reason", "")
 
     rows = []
     for q, part, rid, label, gid, rule, reason in rows_in:
@@ -313,15 +365,15 @@ def main(repo, ref, out_csv):
             text = (r["title"] or "") + " " + (r["description"] or "")
             tk = [t for t, rx in TICKER_ALIASES.items() if re.search(rx, text, re.I)]
             rows.append([q, part, "news", rid, contract_id("news", r), "", ";".join(sorted(tk)),
-                         r["published_at"], label, gid, rule, dup, tt, reason])
+                         r["published_at"], label, gid, rule, dup, tt, *avail(r), reason])
         elif rid in prices:
             p = prices[rid]
             rows.append([q, part, "price", rid, contract_id("price", p), "", p["ticker"], p["date"],
-                         label, gid, rule, dup, tt, reason])
+                         label, gid, rule, dup, tt, *avail(p), reason])
         elif rid in chunks:
             c = chunks[rid]
             rows.append([q, part, "filing", rid, contract_id("filing", c), c["pdf_page"], "", c["period_end"],
-                         label, gid, rule, dup, tt, reason])
+                         label, gid, rule, dup, tt, *avail(c), reason])
         else:
             raise SystemExit(f"unknown record id {rid}")
 
@@ -329,7 +381,7 @@ def main(repo, ref, out_csv):
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["query_id", "question_part", "source_type", "record_id", "contract_id", "pdf_page",
                     "mentioned_tickers", "record_date", "label", "group_id", "group_rule", "duplicate_of",
-                    "time_trap", "reason"])
+                    "time_trap", "retrievable", "exclude_reason", "reason"])
         w.writerows(rows)
     print(f"wrote {len(rows)} rows to {out_csv}")
 
