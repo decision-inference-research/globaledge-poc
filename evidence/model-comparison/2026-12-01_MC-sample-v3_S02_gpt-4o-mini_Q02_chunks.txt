@@ -1,0 +1,18 @@
+S02 (gpt-4o-mini, Q02), Dec 1 2026 ~12:52 ET, key globaledge_adam_v4. Retreive Chunks output, Table view, text copied by Adam (not a screenshot). 10 items.
+
+rank | line | type   | item                                                                                   | date                 | score
+1    | 269  | news   | Yale.edu (Sonnenfeld, via Fortune), "Apple's CEO Transition Signals Strength, Not Uncertainty" | 2026-04-21T18:56:51Z | 0.626813877352449
+2    | 37   | news   | Business Insider, "5 stats that explain Apple's stock-market dominance during the Tim Cook era" | 2026-04-22T09:50:02Z | 0.6133434931744014
+3    | 202  | news   | DW, "Apple switches CEO: What it means for the tech giant" (Cook steps down in September, Ternus succeeds) | 2026-04-21T11:17:00Z | 0.5956071659479262
+4    | 1    | news   | DW, "Apple switches CEO: What it means for the iPhone maker" (same article, same id a-76875625) | 2026-04-21T11:17:00Z | 0.5935469522525525
+5    | 314  | news   | Investor's Business Daily, "36 S&P 500 Stocks Blew Away Tim Cook's Apple" (content is a disclaimer) | 2026-04-22T12:00:59Z | 0.5734005846438136
+6    | 36   | news   | Road to VR, "Apple's New CEO ... Reportedly Bearish on Vision Pro"                     | 2026-04-21T10:54:58Z | 0.5634319484005091
+7    | 396  | news   | Yahoo Entertainment, "S&P 500 and Nasdaq Take a Breather as Apple Says Goodbye to Tim Cook" (content is cookie-consent text) | 2026-04-21T18:39:08Z | 0.5465140185621915
+8    | 471  | news   | 24/7 Wall St., "S&P 500 Eyes Apple's Changing of Guard ..." ("SPY closed at $708.72")  | 2026-04-21T12:52:41Z | 0.5380121023735717
+9    | n/a  | filing | Apple 10-Q cover and table of contents (loc.lines 2665 to 2686), Fiscal Quarter Ended March 28, 2026 | n/a | 0.5293432996863661
+10   | 111  | news   | Mashable, "The Tim Cook era at Apple is defined by 5 achievements"                    | 2026-04-22T09:15:04Z | 0.5199201253463097
+
+Against the M2 expected-evidence list v0.1 (raw CSV line = D4 news row + 1):
+- must_have retrieved: N0268 (Yale, rank 1), N0000 (DW, rank 4; its duplicate N0201 also at rank 3).
+- must_have NOT retrieved: both AAPL price rows (no price row at all) and all 10 Apple 10-Q financial and risk chunks.
+- traps retrieved: N0201 (DW duplicate), N0395 (Yahoo consent page), N0470 ("SPY closed at $708.72"), and the Apple 10-Q table of contents.

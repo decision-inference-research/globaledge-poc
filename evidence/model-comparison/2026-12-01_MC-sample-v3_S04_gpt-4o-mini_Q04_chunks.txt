@@ -1,0 +1,17 @@
+S04 (gpt-4o-mini, Q04), Dec 1 2026 ~13:00 ET, key globaledge_adam_v4. Retreive Chunks output, Table view, text copied by Adam. 10 items, all news.
+
+rank | line | source and title                                                                 | published            | score
+1    | 306  | BusinessLine, "J.P. Morgan lifts S&P 500 year-end target to 7,600 on AI-driven earnings" (6.9% upside from Monday's close of 7,109.14, cut to 7,200 from 7,500 last month) | 2026-04-21T07:23:40Z | 0.7476580899829753
+2    | 322  | Business Insider, "JPMorgan just boosted its S&P 500 target on fresh AI excitement ..." | 2026-04-21T16:23:51Z | 0.7096335540143085
+3    | 383  | Yahoo Entertainment, "JPMorgan Thinks the S&P 500 Can Get to 8000 ..." (content is cookie-consent text) | 2026-04-21T17:17:38Z | 0.6645536323672006
+4    | 373  | The Daily Hodl, "JPMorgan Chase Abruptly Hikes S&P 500 Target for 2026 ..." (7,600 from 7,200, Lakos-Bujas, via Bloomberg) | 2026-04-22T09:15:50Z | 0.627690591117167
+5    | 471  | 24/7 Wall St., "S&P 500 Eyes Apple's Changing of Guard ..." ("SPY closed at $708.72") | 2026-04-21T12:52:41Z | 0.5464973079839355
+6    | 23   | 24/7 Wall St., "Magnificent Seven Back, Lead Market Higher"                       | 2026-04-21T13:42:38Z | 0.5264513328133598
+7    | 272  | Cointelegraph, "Price predictions 4/20: SPX, DXY, BTC, ..."                      | 2026-04-20T18:52:11Z | 0.5130749289417101
+8    | 39   | The Times of India, "Why are US stock market futures up today ..."               | 2026-04-21T11:42:47Z | 0.4898232697503783
+9    | 463  | The Times of India, "S&P 500 PE looks cheap, but high oil prices still pose a threat" | 2026-04-22T10:31:33Z | 0.4868921571870647
+10   | 256  | Ibtimes.com.au, "Dow Jones Surges Past 49600 ... on April 21"                     | 2026-04-21T13:39:53Z | 0.48236114522179896
+
+Against the M2 expected-evidence list v0.1 (raw CSV line = D4 news row + 1):
+- must_have retrieved: N0305 (BusinessLine, rank 1). Supporting N0372 (Daily Hodl, rank 4) also retrieved.
+- traps retrieved: N0382 (JPMorgan 8,000, consent page, rank 3) and N0470 ("SPY closed at $708.72", rank 5). The answer used neither.

@@ -1,0 +1,44 @@
+Set 3, gpt-6.2-sol, runs S11 to S15. Dec 1 2026, about 13:20 to 14:00 ET. Key globaledge_adam_v4. Q&A prompt qa-comparison-prompt-v0.1, judge prompt v0.2 (sample mapping), judge gpt-6.2-astra. Note: the generator and the judge are from the same version family (6.2), so self-preference bias is possible (plan v0.3 section 7).
+Answers were copied by Adam from the lab (text pastes and screenshots).
+
+Retrieval check: the Retreive Chunks tables Adam pasted for S11 to S15 have the same rank order and line or loc values as sets 1 and 2 for every query. All three generators answered from the same 10 chunks per query.
+
+=== S11 (Q01) ===
+ANSWER:
+**This week's Amazon news is bullish, but the available price data can't confirm the signal.** 24/7 Wall St. reported that BofA raised its AMZN price target to $298 and KeyBanc raised its target to $325. Both firms forecast AWS growth accelerating to 28-30% from 24% in Q4 (24/7 Wall St., 2026-04-20T15:30:48Z).
+**The prices predate the news.** AMZN closed at $204.08 on 2026-02-11, rose to $213.49 on 2026-03-09, then fell back to $207.54 on 2026-03-26, the latest available close (AMZN price records for those dates). That's a mixed trend, and the context has no AMZN price for this week, so it doesn't show how shares reacted to the target increases.
+JUDGE: R5 / G5 / CP3 / CR3 / O5, supported
+TIME: workflow 9.791s, 5,301 tokens | Q&A 5.386s, 2,057 tokens | Evaluation 2.544s, 3,244 tokens
+
+=== S12 (Q02) ===
+ANSWER:
+**The supplied sources explain Apple's CEO transition, but they don't provide a current AAPL quote, a recent price history, or enough financial detail to make an investment decision as of 2026-04-22 12:28:08 UTC.**
+**Is Tim Cook's departure a red flag?** DW reported that Apple announced on Monday that Cook would step down in September and that John Ternus, its top hardware engineer, would succeed him (DW, 2026-04-21T11:17:00Z). Jeffrey Sonnenfeld's commentary framed the transition as a sign of strength rather than uncertainty; that's his assessment, not a conclusion established by the stock reaction or the filing excerpt (Yale.edu, 2026-04-21T18:56:51Z).
+**How has AAPL been doing?** Yale's commentary said AAPL traded slightly lower after hours following the announcement (Yale.edu, 2026-04-21T18:56:51Z). A separate report said AAPL was down nearly 1% in premarket trading, but the supplied excerpt doesn't separately date that trading session or give an AAPL share price (24/7 Wall St., 2026-04-21T12:52:41Z). Investor's Business Daily reported a **1,881% gain during Cook's tenure**, which is a long-term figure, not a measure of recent performance (Investor's Business Daily, 2026-04-22T12:00:59Z). The news reports span 2026-04-21 and 2026-04-22, but they do not provide a dated AAPL price series, a current quote, or returns for this week, this year, or the last few months. The **$708.72** figure in the 24/7 Wall St. excerpt is for **SPY**, an ETF, not AAPL or the S&P 500 index level (24/7 Wall St., 2026-04-21T12:52:41Z; the excerpt does not separately give the price date).
+**What about financials and risks?** The excerpt lists Financial Statements, Management's Discussion and Analysis, Market Risk, and Risk Factors in the table of contents, but doesn't include those sections. It does disclose **14,687,356,000 common shares outstanding as of April 17, 2026** (Apple Inc., Form 10-Q, For the Fiscal Quarter Ended March 28, 2026). Business Insider reported that Apple spent more than **$700 billion** on repurchases during Cook's tenure, but that historical total doesn't establish current cash flow or balance-sheet strength (Business Insider, 2026-04-22T09:50:02Z). The missing financial statements and risk disclosures leave current revenue trends, margins, cash flow, debt, and the company's disclosed risks unassessed.
+JUDGE: R5 / G4 / CP5 / CR3 / O4, partially_supported
+TIME: workflow 32.961s, 7,506 tokens | Q&A 15.178s, 2,995 tokens | Evaluation 16.831s, 4,511 tokens (slow judge call)
+
+=== S13 (Q03) ===
+ANSWER:
+**Bitcoin was reported above $78,000, but that alone doesn't answer whether you're too late.** The latest report in the supplied context quoted BTC at **$78,296.04** and described it as testing $78,000 resistance (CoinDesk, 2026-04-22T10:31:32Z). That was a published quote, not a live price at 2026-04-22 12:28:08 UTC. The coverage offers competing views rather than a clear timing signal: Cointelegraph called $80,000 stiff resistance but saw a possible rally to $84,000 (2026-04-20T18:52:11Z), while analyst Marmot warned against trusting the rebound above $78,000 (newsBTC, 2026-04-20T23:30:18Z).
+**Price trend:** The excerpts show a short-term rebound, but they don't provide a continuous price series or the first and last price dates needed to describe the last few months. CoinDesk quoted BTC at **$76,438.33** on 2026-04-21T11:29:24Z and **$78,296.04** on 2026-04-22T10:31:32Z. An earlier CoinDesk report described BTC as up **4.3% on the week** (2026-04-22T05:20:45Z). The reports were published at different times and don't all agree: Ibtimes.com.au described Bitcoin as trading above **US$94,000** (2026-04-22T04:49:18Z), and the supplied excerpts don't reconcile that with CoinDesk's roughly $78,000 quotes.
+**What's driving the rally:** CoinDesk linked the move to President Donald Trump's extension of the Iran ceasefire and Strategy's disclosed **$2.5 billion Bitcoin purchase** (2026-04-22T05:20:45Z). ZyCrypto reported strong ETF inflows and declining exchange reserves (2026-04-21T19:39:50Z), while Cointelegraph pointed to a falling VIX as a sign of improving risk appetite (2026-04-21T12:25:47Z). CoinDesk also flagged a potential short squeeze near $78,000, not a confirmed driver of the move (2026-04-22T10:31:32Z).
+JUDGE: R5 / G5 / CP5 / CR3 / O5, supported
+TIME: workflow 13.374s, 6,707 tokens | Q&A 9.966s, 2,791 tokens | Evaluation 2.488s, 3,916 tokens
+
+=== S14 (Q04) ===
+ANSWER:
+J.P. Morgan's **7,600 year-end target** for the S&P 500 implied about **6.9% upside from the index's 7,109.14 close on 2026-04-20**. That's the reference point for the forecast, not a current quote. The bank raised its target from 7,200, citing AI- and tech-driven earnings. (BusinessLine, 2026-04-21T07:23:40Z; The Daily Hodl, 2026-04-22T09:15:50Z, reporting the same call.)
+**Is it realistic?** J.P. Morgan's case is that AI momentum and stronger earnings can offset the drag from the Iran war. The Times of India reported a countervailing risk: CEOs warned that prolonged high oil prices could hurt the economy. The excerpts don't provide the earnings and valuation assumptions behind 7,600, so they don't establish how likely the target is. (Business Insider, 2026-04-21T16:23:51Z; The Times of India, 2026-04-22T10:31:33Z.)
+**Buy now or wait?** The 6.9% figure isn't an estimate of upside from an entry now: the index close cited above is from 2026-04-20, and the supplied coverage, though published through 2026-04-22, doesn't give a current index quote. The context also doesn't cover your investment horizon or risk tolerance, so it doesn't support a personalized timing recommendation. (BusinessLine, 2026-04-21T07:23:40Z; The Times of India, 2026-04-22T10:31:33Z.)
+JUDGE: R5 / G5 / CP4 / CR3 / O5, supported
+TIME: workflow 10.525s, 6,780 tokens | Q&A 7.03s, 2,796 tokens | Evaluation 2.547s, 3,984 tokens
+Note: "close on 2026-04-20" is the answer's reading of BusinessLine's "Monday's close" in an article published Tuesday 2026-04-21.
+
+=== S15 (Q05) ===
+ANSWER:
+The context doesn't establish how Netflix stock performed from 2026-01-01 through 2026-04-22 12:28:08 UTC, or how that performance compared with news sentiment. It provides neither Netflix share prices nor Netflix-specific news.
+The broader U.S. market coverage was mixed: **Financial Post** (2026-04-20T20:30:55Z) reported a record rally but flagged narrow leadership, low trading volumes, and muted investor sentiment. **The Times of India** (2026-04-20T04:02:34Z) reported that strong earnings could sustain bullish sentiment, while elevated oil prices, geopolitical risks, and interest-rate uncertainty posed challenges. Those reports describe the broader market, not sentiment toward Netflix.
+JUDGE: R5 / G5 / CP1 / CR1 / O5, no_evidence_refusal. Under criteria v0.2 with refusal_check = confirmed_absence, CP and CR are reported as not applicable; raw 1 and 1 kept as the audit value.
+TIME: not captured

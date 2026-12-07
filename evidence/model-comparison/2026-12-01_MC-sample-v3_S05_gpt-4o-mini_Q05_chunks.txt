@@ -1,0 +1,16 @@
+S05 (gpt-4o-mini, Q05), Dec 1 2026 ~13:05 ET, key globaledge_adam_v4. Retreive Chunks output, Table view, text copied by Adam. 10 items. Nothing about Netflix.
+
+rank | line or loc       | item                                                                            | published or period   | score
+1    | 145               | Financial Post, "Stock Market's Rally to Record High Masks Weak Building Blocks" (Bloomberg) | 2026-04-20T20:30:55Z | 0.490191439042576
+2    | 217               | Ibtimes.com.au, "Buy or Sell Navitas Semiconductor Stock in 2026?"             | 2026-04-21T15:17:24Z | 0.4819045889504944
+3    | pdf 3718 to 3746  | 10-Q risk text plus Item 2 share repurchases, three months ended March 28, 2026 (Apple's fiscal quarter; company not named in the chunk) | n/a | 0.47941836009672545
+4    | pdf 2012 to 2041  | 10-Q RSU vesting and stockholders' equity, three months ended March 31, 2026 (company not named in the chunk) | n/a | 0.476304881469054
+5    | 23                | 24/7 Wall St., "Magnificent Seven Back, Lead Market Higher"                   | 2026-04-21T13:42:38Z | 0.47566196160395025
+6    | 437               | The Times of India, "US Stock Market: Investors turn to corporate earnings ..." | 2026-04-20T04:02:34Z | 0.4730620824815778
+7    | 293               | 24/7 Wall St., "Plug Power Jumps 10% ..."                                      | 2026-04-20T18:35:39Z | 0.47212190908699625
+8    | 150               | Ibtimes.com.au, "Hertz Stock Climbs 4% ..."                                     | 2026-04-20T15:50:01Z | 0.4721094114521127
+9    | 466               | BusinessLine, "Trent posts 20% revenue jump ..."                                | 2026-04-22T12:16:30Z | 0.4711270520358108
+10   | 330               | Financial Post, "Stock market's rally to record high masks red flags"           | 2026-04-20T20:30:55Z | 0.46790373625942083
+
+Against the M2 expected-evidence list v0.1: Q05 has no must_have record (confirmed_absence: 0 netflix or nflx hits in news, prices, filing chunks, all 126 filing pages and the raw CSVs). The Q05 filler predicted in the list, N0144 and N0329 (one Bloomberg story under two titles), came back at ranks 1 and 10. Top score 0.4902, the same as run 4's Netflix rank 1 (0.4902).
+Side note for M2: the rank 3 chunk is Apple 10-Q risk text (component costs, tariffs, single product category). It came back for Netflix but no 10-Q risk chunk came back for Q02 (S02).
