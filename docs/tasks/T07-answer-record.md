@@ -1,6 +1,6 @@
 # T07: Build Answer Record and Build Error Record (HQ#69)
 
-> **Status: DRAFT for Leo's approval (Claude, 2026-12-06).** Phase 3, first of three tasks:
+> **Status: APPROVED by Leo, 2026-12-07; active for Codex.** Drafted by Claude on 2026-12-06. Tristan, who owns HQ#69, is asked to review its rules alongside T08 (question 38); any change he asks for comes back through Claude and Leo. Phase 3, first of three tasks:
 > - **T07 (this task):** the deterministic logic, at 0 paid calls;
 > - **T08:** `GE · agent query`, which copies this task's two Code nodes unchanged;
 > - **T09:** E3, tool-choice accuracy.

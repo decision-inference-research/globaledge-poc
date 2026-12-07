@@ -2,6 +2,8 @@
 
 | Date | Agent | Task / issue | What changed | Verified? |
 |---|---|---|---|---|
+| 2026-12-06 | Codex | T02 ingestion (HQ#63) | Built and exported D4 ingestion, captured the expanded canvas and handed the core load to Claude for review. | Free run 112, verified live run 113, price lookup 114. 10 embedding calls, 0 chat calls. |
+| 2026-12-06 | Claude | Question 35, T02 sentinel title (HQ#63) | Answered Codex's question 35: `N0489`'s probe query is its full D4 title; fixed T02's sentinel table and T04's Output example (spec error from the raw-data version) | Titles of `N0000`, `N0305`, `N0489` checked in `data/out/news_records.jsonl` and the raw CSV |
 | 2026-12-06 | Codex | T02 preflight (HQ#63) | Confirmed the primary instance and D4 mount. Paused at question 35 over the third news probe query. | Compared the D4 merge and working copy. 0 executions, 0 paid calls. |
 | 2026-12-06 | Claude | T02b approved (HQ#63) | Recorded Leo's approval of T02b's method (a temporary copy of `GE · ingestion` with named fault nodes); T02b stays queued until Codex usage allows | n/a (approval recorded) |
 | 2026-12-06 | Claude | T02 split (HQ#63) | On Leo's instruction, moved T02's robustness tests (missing batch, forced failures, lock, repeated key) into `docs/tasks/T02b-ingestion-robustness.md`, run on a temporary copy with named fault nodes; T02 keeps the build and one clean load; added a no-vector read rule; queued T02b | n/a (spec change) |

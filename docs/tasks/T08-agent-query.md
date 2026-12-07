@@ -1,9 +1,10 @@
 # T08: GE · agent query (HQ#66, HQ#69, HQ#75)
 
-> **Status: DRAFT for Leo's approval (Claude, 2026-12-06).** Phase 3, second of three tasks.
+> **Status: DRAFT (Claude, 2026-12-06). Waiting for Tristan's review (question 38, Leo 2026-12-07), then Leo's approval.** Tristan owns HQ#66, #67 and #69, so he reviews Appendix A (the prompt), Appendix B (the tool descriptions) and T07's rules first. Phase 3, second of three tasks.
 > - **Order:** starts after T07 is accepted, because it copies T07's two Code nodes unchanged.
 > - **Judge:** Phase 4 isn't built, so `Start Judge` calls a temporary stub, and the judge path is tested by counting the stub's runs.
 > - **Database rule:** question 37 applies. Read-only database queries only; every write goes through n8n.
+> - **Updated 2026-12-07 (Leo's OK):** the Chat Trigger settings Tamicia's broker page needs (PR #11, HQ#83): a public chat, allowed origins, and one call test from the page's origin.
 
 Goal: build `GE · agent query`, the broker-facing workflow. A question goes to the AI Agent, which calls the three accepted tools; the answer then passes the citation and status gate, is recorded in `ge_audit_log`, and comes back as the sole reply. Prove the error paths and the judge routing on a test copy, and run a small set of live questions.
 
@@ -17,6 +18,12 @@ A broker question from the Chat Trigger (`chatInput`), or the same field from th
 { "chatInput": "What did Apple and Netflix close at on April 9, 2026?" }
 ```
 
+The broker page (PR #11) posts n8n's chat format to the production chat URL. Only `chatInput` is used; there's no memory, so `sessionId` is ignored:
+
+```json
+{ "action": "sendMessage", "sessionId": "<random per page load>", "chatInput": "What was AAPL's close on April 9, 2026?" }
+```
+
 Output:
 
 The Chat Trigger's reply is `Return Broker Answer`'s item: `output` (the `answer` text) plus the Answer Record fields (interface §4). One `ge_audit_log` row is written per question, before the reply.
@@ -27,7 +34,7 @@ Nodes expected:
 
 | Node | Type | Settings |
 |---|---|---|
-| `When Broker Asks` | chatTrigger | Response mode **`When Last Node Finishes`** (`lastNode`), never streaming; set it explicitly |
+| `When Broker Asks` | chatTrigger | Response mode **`When Last Node Finishes`** (`lastNode`), never streaming; set it explicitly. For the broker page: Make Chat Publicly Available **on**; mode **Embedded Chat** (the page posts to `/webhook/<id>/chat`); Authentication **None** (the instance is loopback only); Allowed Origins (CORS) **`http://localhost:3000, http://127.0.0.1:3000`**. Record the exact option names n8n `3.4` shows |
 | `When Called by Runner` | executeWorkflowTrigger 1.1 | Input `chatInput` (string), for T09 and Phase 5. Both triggers feed `Start Run` |
 | `Start Run` | set | `chatInput`, `execution_id` (`$execution.id`), `started_at` (now), and the run config: `prompt_version: "agent-prompt-v1.5"`, `agent_node: "3.1"`, `top_k: 5`, `data_revision: "live"`, `tool_mode: "subworkflow_primary"`, `memory_keys` (`ge_poc_news_v1` / `ge_poc_filings_v1`, the keys the search tools read), `chat_model: "gpt-6-luna (temperature omitted)"`, `embedding_model: "text-embedding-3-small / 512"` |
 | `Answer with Tools` | agent 3.1 | System prompt: the appendix, verbatim. Max Iterations 5; Return Intermediate Steps **on**; no memory; **On Error: Continue (using error output)** |
@@ -60,7 +67,8 @@ Production is changed only by the build itself.
 
 - `intermediateSteps` must reach `Build Answer Record` in T01's verified shape: `{ action: { tool, toolInput, … }, observation }`, with `observation` a JSON string of envelopes. Check it on the first live run and record it.
 - Keep the system prompt plus the three tool descriptions and schemas under about 1,800 tokens (§8.1). Measure them, and record the count.
-- Check the Chat Trigger's response mode in the saved workflow, since n8n's default can be streaming.
+- Check the Chat Trigger's response mode in the saved workflow, since n8n's default can be streaming. Check it again after making the chat public: §6.2 notes streaming is the default when the trigger is made available in chat.
+- The production chat URL only answers while the workflow is published. Publish it for the broker-page test, and record the URL (`http://127.0.0.1:5679/webhook/<webhookId>/chat`) in the handoff for Tamicia.
 - Save both successful and failed executions for this workflow (§7.1); the saved execution is the backfill record if an audit write fails.
 - Build through MCP. List every database read; no database writes.
 
@@ -97,6 +105,10 @@ Acceptance criteria:
 - [ ] **Filing question with a search:** "What does Apple's 10-Q say about the period it covers, and when was it filed?" gives `ok` only if cited. The answer names the quarter end (2026-03-28) and says the filing date isn't in the data.
 - [ ] **Ambiguous:** "How is the company doing?" gives exactly the clarification text and `status: "ambiguous"`. Any draft is only in `agent_draft`, and the judge doesn't start.
 - [ ] **Price only:** "What was AAPL's close on April 9, 2026?" gives `ok` with `citation_check_passed: true`, the answer naming AAPL and 2026-04-09.
+- [ ] **Broker page call (PR #11, HQ#83):** send the Price only question through the production chat URL instead of the editor, so it adds no paid calls. Use the page's JSON body above with an `Origin: http://localhost:3000` header.
+  - First a CORS preflight: an `OPTIONS` request with that origin, `Access-Control-Request-Method: POST` and `Access-Control-Request-Headers: content-type` succeeds and allows the origin.
+  - Then the `POST`: the response allows the origin, and its body is one JSON object with a non-empty `output` and the §4 fields the page reads: `status`, `citations` (a list of id strings), `calculations`, `tools_called` (tool names) and `evidence_status`.
+  - Record both requests and responses (headers and body) in the benchmarks, and the URL in the handoff.
 
 **Records:**
 
@@ -109,6 +121,7 @@ Acceptance criteria:
 Out of scope:
 
 - E3's repeats and scoring (T09); the judge (Phase 4); E5–E10 (Phase 5).
+- Tamicia's page itself (PR #11): its fixes, its source labels and the end-to-end test through the page. That test follows once T08 is accepted and PR #11's fixes are in.
 - Changing the tools, T07's nodes, `docs/ARCHITECTURE.md` or the interface. If a live answer shows a prompt problem, record it under Open questions with the execution id. Don't edit the prompt beyond the appendix without Claude's review.
 
 ---
