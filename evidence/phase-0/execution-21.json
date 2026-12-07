@@ -1,0 +1,910 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.548Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: exact replay 3",
+  "execution": {
+    "id": "21",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:17:16.296Z",
+    "stoppedAt": "2026-12-01T06:17:16.868Z",
+    "wall_ms": 572,
+    "storedAt": "db",
+    "raw_json_size_bytes": 40136,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105836300,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 0,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "risk factors demand competition pricing automotive market electric vehicles regulatory legal cybersecurity",
+                      "ticker": "TSLA",
+                      "section": ""
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105836302,
+            "executionTime": 557,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "risk factors demand competition pricing automotive market electric vehicles regulatory legal cybersecurity"
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105836300,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 560,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "restrictions may impact our global supply chain cost structure and availability, affecting not only vehicle production, but also facility expansions. Moreover,\nwe have set ambitious technological targets with our plans for battery cells as well as for iterative manufacturing and design improvements for our vehicles.\nAutomotive and AI Enabled Products—Demand, Sales and Deliveries and Supporting Infrastructure\nOur cost reduction efforts, cost innovation strategies, and additional localized procurement and manufacturing are key to our vehicles’ affordability and\nhave allowed us to competitively price our vehicles. We will also continue to generate demand by improving our vehicles’ performance and functionality,\nincluding through product offerings and features utilizing artificial intelligence such as FSD (Supervised) and other software, and delivering new vehicles and",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 15,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.596375529895132
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "risks to our global supply chain and cost structure which could have a meaningfully adverse impact on demand for our products and our profitability. The\ncurrent tariff regime will have a relatively larger impact on our energy generation and storage business compared to our automotive business. While we\nprepare for near-term challenges to our business under current policies, we are focused on long-term growth opportunities as we continue to make prudent\ninvestments.\nIn 2026, we produced approximately 408 thousand consumer vehicles and delivered approximately 358 thousand consumer vehicles through the first\nquarter. We are focused on profitable growth, further improving and deploying our FSD (Supervised) capabilities, including future autonomous capabilities\nthrough our purpose-built Robotaxi product, Cybercab, advancing our battery and AI compute technologies, vertically integrating and localizing our supply",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 116,
+                            "lines": {
+                              "from": 11,
+                              "to": 17
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5904617534169244
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "banks in developed countries raised interest rates rapidly and substantially, which impacted the affordability of vehicle lease and finance arrangements.\nFurther, sales of vehicles in the automotive industry also tend to be cyclical in many markets, which may expose us to increased volatility as we expand and\nadjust our operations. Moreover, as additional competitors enter the marketplace and help bring the world closer to sustainable transportation, we will have\nto adjust and continue to execute well to maintain our momentum. Additionally, our suppliers’ liquidity and allocation plans may be affected by current\nchallenges in the automotive industry, which could reduce our access to components or result in unfavorable changes to cost. These macroeconomic and\nindustry trends have had, and will likely continue to have, an impact on the pricing of, and order rate for our vehicles, and in turn our operating margin.",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 28,
+                              "to": 33
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5673846403583488
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Changes in government and economic policies, incentives or tariffs may also impact our production, cost structure and the competitive landscape. For\ninstance, while the final scope and application of recently announced changes in trade policy remain uncertain at this time, tariffs on imports and subsequent\nretaliatory tariffs could impact consumer spending and demand for durable goods and related services. Furthermore, certain provisions of the OBBBA,\nincluding the removal of tax credits for electric vehicles, may also impact consumer demand for electric vehicles in general. We will continue to adjust\naccordingly to such developments, and we believe our ongoing cost reduction efforts, including through production innovation, process improvements and\nlogistics optimization, and focus on operating leverage, vertical integration and supply chain localization will continue to benefit us in relation to our",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 34,
+                              "to": 39
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5610372903932265
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "timing of specific project milestones and logistics. As these product lines grow, we will have to maintain adequate battery cell supply for our energy storage\nproducts. At the same time, changes in government and economic incentives or tariffs may also impact our sales, cost structure and the competitive\nlandscape. For instance, import tariffs by the US government and the provisions of the OBBBA could significantly increase battery cell expenses and impact\ncosts for our consumers, negatively impacting consumer demand. Despite these challenges, as AI infrastructure drives rapid load growth, we see\nopportunities for our energy storage products to stabilize the grid, shift energy when it is needed most and provide additional power capacity.\nInfrastructure\nTo support our businesses in clean energy and transport and autonomous robots, we are investing in and developing the necessary infrastructure. We",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 118,
+                            "lines": {
+                              "from": 16,
+                              "to": 22
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5237980023467517
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "vehicle options. In addition, we believe the launch of our Robotaxi service unlocks the potential for significant business growth to advance a service-driven\nbusiness model. We will continue to improve safety and profitability while scaling the network. In addition, we have been increasing awareness, and\nexpanding our vehicle financing programs, including attractive leasing terms for our customers. We will also continue to work on developing our robotics\nofferings.\nHowever, we operate in a cyclical industry that is sensitive to shifting consumer trends, geopolitical conflicts, political and regulatory uncertainty,\nincluding with respect to trade and the environment, all of which can be compounded by inflationary pressures, rising energy prices, interest rate\nfluctuations and the liquidity of enterprise customers. For example, as inflationary pressures increased across the markets in which we operate, central",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 21,
+                              "to": 27
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.508745861175454
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Issues related to artificial intelligence may result in reputational, competitive and financial harm to the Company, regulatory action, legal liability, and\nother material adverse effects to the Company’s business, results of operations, financial condition and stock price.\nArtificial intelligence technologies are increasingly integrated into the Company’s products and services and its business and operations. These technologies\npresent emerging legal, regulatory, ethical and operational risks that could materially adversely affect the Company’s business, results of operations and\nfinancial condition.\nFor example, the Company’s artificial intelligence efforts may give rise to risks related to: competition and strategy; recouping costs and returns on investments;\nproduct liability; intellectual property infringement; data privacy; cybersecurity; sanctions and export controls; exposing users to harmful, inaccurate or other",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 88,
+                            "lines": {
+                              "from": 1,
+                              "to": 7
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4992822460914949
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "and increasing costs for components such as advanced semiconductors, storage (NAND) and memory (DRAM); product pricing pressures and product pricing\nactions that the Company may take in response to such pressures; increased competition; the Company’s ability to effectively stimulate demand for certain of its\nproducts and services; compressed product life cycles; supply shortages; potential increases in the cost of outside manufacturing services, and developing,\nacquiring and delivering content for the Company’s services; the Company’s ability to manage product quality and warranty costs effectively; shifts in the mix of\nproducts and services, or in the geographic, currency or channel mix, including to the extent that regulatory changes require the Company to modify its product\nand service offerings; fluctuations in foreign exchange rates; inflation and other macroeconomic pressures; the imposition of new or increased tariffs and other",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 88,
+                            "lines": {
+                              "from": 15,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.49379508709162073
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nManagement Opportunities, Challenges and Uncertainties and 2026 Outlook\nAutomotive and AI Enabled Products—Production\nWe are focused on growing and optimizing our manufacturing capacity, which includes capacity for manufacturing newer vehicle models and future\nvehicles utilizing aspects of our next generation platform, while maximizing production rate and efficiency at our Gigafactories. The next phase of production\ngrowth will be initiated by advances in autonomy and the introduction of new products, including those built on our next generation vehicle platform, as well\nas our ability to efficiently manufacture our own cells that we are developing to have high-volume output, lower capital and production costs and longer\nrange. In the first quarter of 2026, we made significant progress towards these objectives as we began pilot production of Cybercab, as well as ramps across",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.48322010575902913
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "our new battery and material factories, including cathode material and lithium refining in Texas. Our goals are to improve vehicle performance, decrease\nproduction costs and increase affordability and customer awareness. We are also capitalizing on our strengths in real-world AI data to advance the\ndevelopment of Optimus, a general purpose, autonomous humanoid robot, as we make preparations and investments in large-scale production.\nThese plans are subject to uncertainties inherent in establishing and ramping manufacturing operations, which may be exacerbated by new product and\nmanufacturing technologies we introduce, the number of concurrent international projects, any industry-wide component constraints, labor shortages and\nany future impact from events outside of our control. For example, changes to fiscal and trade policy with respect to tariffs, export controls and other",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 9,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4783926015020128
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "weakening of the United States dollar when compared to foreign currencies year over year.\nAutomotive regulatory credits revenue decreased $215 million, or 36%, in the three months ended March 31, 2026 as compared to the three months\nended March 31, 2025. Fluctuations in automotive regulatory credits are impacted by our supply of credits, subject to changes in regulation, production and\nsales. Recent governmental and regulatory actions have restricted certain regulatory credit programs tied to our products. Furthermore, we are impacted by\nthe demand for credits by other automobile manufacturers.\nServices and other revenue increased $1.11 billion, or 42%, in the three months ended March 31, 2026 as compared to the three months ended\nMarch 31, 2025, primarily due to increases in used vehicle sales volume, non-warranty maintenance services and collision revenue, paid Supercharging\nsessions and automotive insurance business revenue.\nEnergy Generation and Storage Segment",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 119,
+                            "lines": {
+                              "from": 28,
+                              "to": 36
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.47803969766815685
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "negative content or experiences; bias and discrimination; and online safety and protection of minors; among other issues. While the Company is committed to\ndeveloping and deploying artificial intelligence responsibly, the Company may be unsuccessful in identifying or resolving all potential issues and failures before\nthey arise. As a result, the Company could be exposed to reputational and competitive harm, regulatory action, legal liability, and other material adverse effects\nto its business, results of operations, financial condition and stock price.\nThe Company’s net sales and gross margins are subject to volatility and downward pressure due to a variety of factors.\nThe Company’s gross margins vary significantly across its products, services, geographic segments and distribution channels and can change over time. The\nCompany’s net sales and gross margins are subject to volatility and downward pressure due to a variety of factors, including: industry-wide supply constraints",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 88,
+                            "lines": {
+                              "from": 8,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4750483516689421
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Item 1A. Risk Factors\nThe Company’s business, reputation, results of operations, financial condition and stock price can be materially and adversely affected by a number of factors,\nwhether currently known or unknown, including those described in Part I, Item 1A of the 2025 Form 10-K under the heading “Risk Factors.” Except as set forth\nbelow, there have been no material changes to the Company’s risk factors since the 2025 Form 10-K.\nThe Company’s products and services may be affected from time to time by design and manufacturing defects that could materially adversely affect\nthe Company’s business and result in harm to the Company’s reputation.\nThe Company offers complex hardware and software products and services that can be affected by design and manufacturing defects. Sophisticated operating\nsystem software and applications, such as those offered by the Company, often have issues that can unexpectedly interfere with the intended operation of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.47134695018094147
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "demand, the degree to which we enter into, maintain, and develop commercial agreements, proposed and completed acquisitions and strategic transactions,\npayments risks, and risks of fulfillment throughput and productivity. In addition, global economic and geopolitical conditions and additional or unforeseen\ncircumstances, developments, or events may give rise to or amplify many of these risks. These risks and uncertainties, as well as other risks and uncertainties\nthat could cause our actual results or outcomes to differ significantly from management’s expectations, are described in greater detail in Item 1A of Part II,\n“Risk Factors.”\nFor additional information, see Item 7 of Part II, “Management’s Discussion and Analysis of Financial Condition and Results of Operations —\nOverview” of our 2025 Annual Report on Form 10-K.\nCritical Accounting Estimates",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 54,
+                            "lines": {
+                              "from": 15,
+                              "to": 22
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.47003219108418304
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "sessions and automotive insurance business revenue.\nEnergy Generation and Storage Segment\nEnergy generation and storage revenue decreased $322 million, or 12%, in the three months ended March 31, 2026 as compared to the three months\nended March 31, 2025, primarily due to decreases in Megapack and Powerwall deployments.\n31",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 119,
+                            "lines": {
+                              "from": 35,
+                              "to": 39
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.46693838551252076
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105836860,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 7,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "found",
+                      "filters_applied": [
+                        "ticker"
+                      ],
+                      "items": [
+                        {
+                          "chunk_id": "filing:117:15",
+                          "chunk_text": "[filing:117:15 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 117]\nrestrictions may impact our global supply chain cost structure and availability, affecting not only vehicle production, but also facility expansions. Moreover, we have set ambitious technological targets with our plans for battery cells as well as for iterative manufacturing and design improvements for our vehicles. Automotive and AI Enabled Products—Demand, Sales and Deliveries and Supporting Infrastructure Our cost reduction efforts, cost innovation strategies, and additional localized procurement and manufacturing are key to our vehicles’ affordability and have allowed us to competitively price our vehicles. We will also continue to generate demand by improving our vehicles’ performance and functionality, including through product offerings and features utilizing artificial intelligence such as FSD (Supervised) and other software, and delivering new vehicles and",
+                          "score": 0.596375529895132,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 117,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:116:11",
+                          "chunk_text": "[filing:116:11 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 116]\nrisks to our global supply chain and cost structure which could have a meaningfully adverse impact on demand for our products and our profitability. The current tariff regime will have a relatively larger impact on our energy generation and storage business compared to our automotive business. While we prepare for near-term challenges to our business under current policies, we are focused on long-term growth opportunities as we continue to make prudent investments. In 2026, we produced approximately 408 thousand consumer vehicles and delivered approximately 358 thousand consumer vehicles through the first quarter. We are focused on profitable growth, further improving and deploying our FSD (Supervised) capabilities, including future autonomous capabilities through our purpose-built Robotaxi product, Cybercab, advancing our battery and AI compute technologies, vertically integrating and localizing our supply",
+                          "score": 0.5904617534169244,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 116,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:117:28",
+                          "chunk_text": "[filing:117:28 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 117]\nbanks in developed countries raised interest rates rapidly and substantially, which impacted the affordability of vehicle lease and finance arrangements. Further, sales of vehicles in the automotive industry also tend to be cyclical in many markets, which may expose us to increased volatility as we expand and adjust our operations. Moreover, as additional competitors enter the marketplace and help bring the world closer to sustainable transportation, we will have to adjust and continue to execute well to maintain our momentum. Additionally, our suppliers’ liquidity and allocation plans may be affected by current challenges in the automotive industry, which could reduce our access to components or result in unfavorable changes to cost. These macroeconomic and industry trends have had, and will likely continue to have, an impact on the pricing of, and order rate for our vehicles, and in turn our operating margin.",
+                          "score": 0.5673846403583488,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 117,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:117:34",
+                          "chunk_text": "[filing:117:34 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 117]\nChanges in government and economic policies, incentives or tariffs may also impact our production, cost structure and the competitive landscape. For instance, while the final scope and application of recently announced changes in trade policy remain uncertain at this time, tariffs on imports and subsequent retaliatory tariffs could impact consumer spending and demand for durable goods and related services. Furthermore, certain provisions of the OBBBA, including the removal of tax credits for electric vehicles, may also impact consumer demand for electric vehicles in general. We will continue to adjust accordingly to such developments, and we believe our ongoing cost reduction efforts, including through production innovation, process improvements and logistics optimization, and focus on operating leverage, vertical integration and supply chain localization will continue to benefit us in relation to our",
+                          "score": 0.5610372903932265,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 117,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:118:16",
+                          "chunk_text": "[filing:118:16 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 118]\ntiming of specific project milestones and logistics. As these product lines grow, we will have to maintain adequate battery cell supply for our energy storage products. At the same time, changes in government and economic incentives or tariffs may also impact our sales, cost structure and the competitive landscape. For instance, import tariffs by the US government and the provisions of the OBBBA could significantly increase battery cell expenses and impact costs for our consumers, negatively impacting consumer demand. Despite these challenges, as AI infrastructure drives rapid load growth, we see opportunities for our energy storage products to stabilize the grid, shift energy when it is needed most and provide additional power capacity. Infrastructure To support our businesses in clean energy and transport and autonomous robots, we are investing in and developing the necessary infrastructure. We",
+                          "score": 0.5237980023467517,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 118,
+                          "url": null,
+                          "is_sample": true
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105836299,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>",
+    "rootExecutionMode": "manual"
+  }
+}

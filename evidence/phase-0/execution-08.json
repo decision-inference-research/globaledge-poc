@@ -1,0 +1,910 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.537Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: known chunk 1 (GOOGL, insert index 0, p. 1)",
+  "execution": {
+    "id": "8",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:16:59.536Z",
+    "stoppedAt": "2026-12-01T06:16:59.782Z",
+    "wall_ms": 246,
+    "storedAt": "db",
+    "raw_json_size_bytes": 41317,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105819541,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 0,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\n________________________________________________________________________________________\nFORM 10-Q\n_______________________________________________________________________________________\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _______ to _______\nCommission file number: 001-37580\n________________________________________________________________________________________\nAlphabet Inc.\n(Exact name of registrant as specified in its charter)\n________________________________________________________________________________________\nDelaware \t61-1767919\n(State or other jurisdiction of incorporation or organization) \t(I.R.S. Employer Identification Number)\n1600 Amphitheatre Parkway",
+                      "ticker": "GOOGL",
+                      "section": ""
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105819544,
+            "executionTime": 227,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\n________________________________________________________________________________________\nFORM 10-Q\n_______________________________________________________________________________________\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _______ to _______\nCommission file number: 001-37580\n________________________________________________________________________________________\nAlphabet Inc.\n(Exact name of registrant as specified in its charter)\n________________________________________________________________________________________\nDelaware \t61-1767919\n(State or other jurisdiction of incorporation or organization) \t(I.R.S. Employer Identification Number)\n1600 Amphitheatre Parkway"
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105819541,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 231,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\n________________________________________________________________________________________\nFORM 10-Q\n_______________________________________________________________________________________\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _______ to _______\nCommission file number: 001-37580\n________________________________________________________________________________________\nAlphabet Inc.\n(Exact name of registrant as specified in its charter)\n________________________________________________________________________________________\nDelaware \t61-1767919\n(State or other jurisdiction of incorporation or organization) \t(I.R.S. Employer Identification Number)\n1600 Amphitheatre Parkway",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 1,
+                            "lines": {
+                              "from": 1,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.9999782463952488
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 28, 2026\nor\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from \tto \t.\nCommission File Number: 001-36743\nApple Inc.\n(Exact name of Registrant as specified in its charter)\nCalifornia \t94-2404110\n(State or other jurisdiction\nof incorporation or organization)\n(I.R.S. Employer Identification No.)\nOne Apple Park Way\nCupertino, California \t95014\n(Address of principal executive offices) \t(Zip Code)\n(408) 996-1010\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading symbol(s) \tName of each exchange on which registered\nCommon Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 62,
+                            "lines": {
+                              "from": 1,
+                              "to": 25
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8761517571692565
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nUNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\n____________________________________\nFORM 10-Q\n____________________________________\n(Mark One)\n☒ \tQUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nor\n☐ \tTRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from \tto \t.\nCommission File No. 000-22513\n____________________________________\nAMAZON.COM, INC.\n(Exact name of registrant as specified in its charter)\n____________________________________\nDelaware \t91-1646860\n(State or other jurisdiction of\nincorporation or organization) (I.R.S. Employer\nIdentification No.)\n410 Terry Avenue North, Seattle, Washington 98109-5210\n(206) 266-1000\n(Address and telephone number, including area code, of registrant’s principal executive offices)\nSecurities registered pursuant to Section 12(b) of the Act:",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 30,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8512775945019728
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\nx \tQUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\no \tTRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _________ to _________\nCommission File Number: 001-34756\nTesla, Inc.\n(Exact name of registrant as specified in its charter)\nTexas \t91-2197729\n(State or other jurisdiction of\nincorporation or organization)\n(I.R.S. Employer\nIdentification No.)\n1 Tesla Road\nAustin, Texas \t78725\n(Address of principal executive offices) \t(Zip Code)\n(512) 516-8177\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading Symbol(s) \tName of each exchange on which registered\nCommon stock \tTSLA \tThe Nasdaq Global Select Market",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 89,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8184327654445205
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents \tAlphabet Inc.\nAlphabet Inc.\nForm 10-Q\nFor the Quarterly Period Ended March 31, 2026\nTABLE OF CONTENTS\nPage No.\nNote About Forward-Looking Statements \t3\nPART I. FINANCIAL INFORMATION\nItem 1 \tFinancial Statements \t4\nConsolidated Balance Sheets - December 31, 2025 and March 31, 2026 \t4\nConsolidated Statements of Income - Three Months Ended March 31, 2025 and 2026 \t5\nConsolidated Statements of Comprehensive Income - Three Months Ended March 31, 2025 and 2026 \t6\nConsolidated Statements of Stockholders' Equity - Three Months Ended March 31, 2025 and 2026 \t7\nConsolidated Statements of Cash Flows - Three Months Ended March 31, 2025 and 2026 \t8\nNotes to Consolidated Financial Statements \t9\nItem 2 \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t35\nItem 3 \tQuantitative and Qualitative Disclosures About Market Risk \t48\nItem 4 \tControls and Procedures \t48\nPART II. OTHER INFORMATION\nItem 1 \tLegal Proceedings \t49\nItem 1A \tRisk Factors \t49",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 3,
+                            "lines": {
+                              "from": 1,
+                              "to": 21
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7348536511333139
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Apple Inc.\nForm 10-Q\nFor the Fiscal Quarter Ended March 28, 2026\nTABLE OF CONTENTS\nPage\nPart I\nItem 1. \tFinancial Statements \t1\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t13\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t19\nItem 4. \tControls and Procedures \t19\nPart II\nItem 1. \tLegal Proceedings \t20\nItem 1A. \tRisk Factors \t21\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t24\nItem 3. \tDefaults Upon Senior Securities \t25\nItem 4. \tMine Safety Disclosures \t25\nItem 5. \tOther Information \t25\nItem 6. \tExhibits \t25",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 64,
+                            "lines": {
+                              "from": 1,
+                              "to": 18
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6914272966844753
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nAMAZON.COM, INC.\nFORM 10-Q\nFor the Quarterly Period Ended March 31, 2026\nINDEX\nPage\nPART I. FINANCIAL INFORMATION\nItem 1. \tFinancial Statements \t3\nConsolidated Statements of Cash Flows \t3\nConsolidated Statements of Operations \t4\nConsolidated Statements of Comprehensive Income \t5\nConsolidated Balance Sheets \t6\nNotes to Consolidated Financial Statements \t7\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t25\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t34\nItem 4. \tControls and Procedures \t35\nPART II. OTHER INFORMATION\nItem 1. \tLegal Proceedings \t36\nItem 1A. \tRisk Factors \t36\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t48\nItem 3. \tDefaults Upon Senior Securities \t48\nItem 4. \tMine Safety Disclosures \t48\nItem 5. \tOther Information \t48\nItem 6. \tExhibits \t49\nSignatures \t50\n2",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 31,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6797783030043323
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents \tAlphabet Inc.\nAlphabet Inc.\nCONSOLIDATED STATEMENTS OF INCOME\n(in millions, except per share amounts; unaudited)\nThree Months Ended\nMarch 31,\n2025 \t2026\nRevenues \t$ \t90,234 $ \t109,896\nCosts and expenses:\nCost of revenues \t36,361 \t41,271\nResearch and development \t13,556 \t17,032\nSales and marketing \t6,172 \t7,606\nGeneral and administrative \t3,539 \t4,291\nTotal costs and expenses \t59,628 \t70,200\nIncome from operations \t30,606 \t39,696\nOther income (expense), net \t11,183 \t37,716\nIncome before income taxes \t41,789 \t77,412\nProvision for income taxes \t7,249 \t14,834\nNet income \t$ \t34,540 $ \t62,578\nBasic net income per share (Note 12) \t$ \t2.84 $ \t5.17\nDiluted net income per share (Note 12) \t$ \t2.81 $ \t5.11\nSee accompanying notes.\n5",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 6,
+                            "lines": {
+                              "from": 1,
+                              "to": 23
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6784181176297892
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "TESLA, INC.\nFORM 10-Q FOR THE QUARTER ENDED MARCH 31, 2026\nINDEX\nPage\nPART I. FINANCIAL INFORMATION\nItem 1. \tFinancial Statements \t4\nConsolidated Balance Sheets \t4\nConsolidated Statements of Operations \t5\nConsolidated Statements of Comprehensive Income \t6\nConsolidated Statements of Redeemable Noncontrolling Interests and Equity \t7\nConsolidated Statements of Cash Flows \t8\nNotes to Consolidated Financial Statements \t9\nItem 2. \tManagement's Discussion and Analysis of Financial Condition and Results of Operations \t28\nItem 3. \tQuantitative and Qualitative Disclosures about Market Risk \t36\nItem 4. \tControls and Procedures \t36\nPART II. OTHER INFORMATION\nItem 1. \tLegal Proceedings \t37\nItem 1A. \tRisk Factors \t37\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t37\nItem 3. \tDefaults Upon Senior Securities \t37\nItem 4. \tMine Safety Disclosures \t37\nItem 5. \tOther Information \t37\nItem 6. \tExhibits \t39\nSignatures \t40\n1",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 90,
+                            "lines": {
+                              "from": 1,
+                              "to": 25
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6665716368428388
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents \tAlphabet Inc.\nAlphabet Inc.\nCONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME\n(in millions; unaudited)\nThree Months Ended\nMarch 31,\n2025 \t2026\nNet income \t$ \t34,540 $ \t62,578\nOther comprehensive income (loss):\nChange in foreign currency translation adjustment, net of income tax benefit (expense) of $45\nand $(54) \t663 \t(326)\nAvailable-for-sale investments:\nChange in net unrealized gains (losses) \t645 \t(356)\nLess: reclassification adjustment for net (gains) losses included in net income \t(84) \t(19)\nNet change, net of income tax benefit (expense) of $(159) and $106 \t561 \t(375)\nCash flow hedges:\nChange in net unrealized gains (losses) \t(313) \t279\nLess: reclassification adjustment for net (gains) losses included in net income \t(197) \t158\nNet change, net of income tax benefit (expense) of $131 and $(117) \t(510) \t437\nOther comprehensive income (loss) \t714 \t(264)\nComprehensive income \t$ \t35,254 $ \t62,314\nSee accompanying notes.\n6",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 7,
+                            "lines": {
+                              "from": 1,
+                              "to": 23
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6487699414093954
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Common Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC\n1.625% Notes due 2026 \t— \tThe Nasdaq Stock Market LLC\n2.000% Notes due 2027 \t— \tThe Nasdaq Stock Market LLC\n1.375% Notes due 2029 \t— \tThe Nasdaq Stock Market LLC\n3.050% Notes due 2029 \t— \tThe Nasdaq Stock Market LLC\n0.500% Notes due 2031 \t— \tThe Nasdaq Stock Market LLC\n3.600% Notes due 2042 \t— \tThe Nasdaq Stock Market LLC\nIndicate by check mark whether the Registrant (1) has filed all reports required to be filed by Section 13 or 15(d) of the Securities Exchange Act of 1934 during the preceding 12\nmonths (or for such shorter period that the Registrant was required to file such reports), and (2) has been subject to such filing requirements for the past 90 days.\nYes ☒ No ☐\nIndicate by check mark whether the Registrant has submitted electronically every Interactive Data File required to be submitted pursuant to Rule 405 of Regulation S-T (§232.405 of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 62,
+                            "lines": {
+                              "from": 25,
+                              "to": 35
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6398544679861643
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "The following discussion should be read in conjunction with the 2025 Form 10-K filed with the U.S. Securities and Exchange Commission (“SEC”) and the\ncondensed consolidated financial statements and accompanying notes included in Part I, Item 1 of this Form 10-Q.\nAvailable Information\nThe Company periodically provides certain information for investors on its corporate website, www.apple.com, and its investor relations website,\ninvestor.apple.com. This includes press releases and other information about financial performance, information on corporate governance, and details related to\nthe Company’s annual meeting of shareholders. The information contained on the websites referenced in this Form 10-Q is not incorporated by reference into\nthis filing. Further, the Company’s references to website URLs are intended to be inactive textual references only.\nBusiness Seasonality and Product Introductions",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 77,
+                            "lines": {
+                              "from": 13,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6255073674544024
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nPART II. OTHER INFORMATION\nITEM 1. LEGAL PROCEEDINGS\nFor a description of our material pending legal proceedings, see Note 10,\nCommitments and Contingencies, to the consolidated financial statements\nincluded elsewhere in this Quarterly Report on Form 10-Q.\nITEM 1A. RISK FACTORS\nOur operations and financial results are subject to various risks and uncertainties, including the factors discussed in Part I, Item 1A,\nRisk Factors in our\nAnnual Report on Form 10-K for the year ended December 31, 2025, which could adversely affect our business, financial conditions and future results.\nITEM 2. UNREGISTERED SALES OF EQUITY SECURITIES AND USE OF PROCEEDS\nNone.\nITEM 3. DEFAULTS UPON SENIOR SECURITIES\nNone.\nITEM 4. MINE SAFETY DISCLOSURES\nNot applicable.\nITEM 5. OTHER INFORMATION\nRule 10b5-1 Trading Arrangements\nNone of the Company’s directors or officers adopted, modified or terminated a Rule 10b5-1 trading arrangement or a non-Rule 10b5-1 trading",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 125,
+                            "lines": {
+                              "from": 1,
+                              "to": 19
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6221803012135702
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents \tAlphabet Inc.\nAlphabet Inc.\nCONSOLIDATED STATEMENTS OF CASH FLOWS\n(in millions; unaudited)\nThree Months Ended\nMarch 31,\n2025 \t2026\nOperating activities\nNet income \t$ \t34,540 $ \t62,578\nAdjustments:\nDepreciation of property and equipment \t4,487 \t6,482\nStock-based compensation expense \t5,516 \t6,751\nDeferred income taxes \t(1,152) \t6,920\nLoss (gain) on debt and equity securities, net \t(9,960) \t(36,804)\nOther \t481 \t1,265\nChanges in assets and liabilities, net of effects of acquisitions:\nAccounts receivable, net \t1,638 \t(363)\nIncome taxes, net \t7,197 \t8,101\nOther assets \t(1,288) \t(3,403)\nAccounts payable \t(880) \t(240)\nAccrued expenses and other liabilities \t(4,929) \t(6,002)\nDeferred revenue \t500 \t505\nNet cash provided by operating activities \t36,150 \t45,790\nInvesting activities\nPurchases of property and equipment \t(17,197) \t(35,674)\nPurchases of marketable securities \t(18,453) \t(31,041)\nMaturities and sales of marketable securities \t20,345 \t38,001",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 9,
+                            "lines": {
+                              "from": 1,
+                              "to": 27
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6214794054092657
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents \tAlphabet Inc.\nPART I. FINANCIAL INFORMATION\nITEM 1. \tFINANCIAL STATEMENTS\nAlphabet Inc.\nCONSOLIDATED BALANCE SHEETS\n(in millions, except par value per share amounts)\nAs of\nDecember 31, 2025\nAs of\nMarch 31, 2026\n(unaudited)\nAssets\nCurrent assets:\nCash and cash equivalents \t$ \t30,708 $ \t38,063\nMarketable securities \t96,135 \t88,777\nTotal cash, cash equivalents, and marketable securities \t126,843 \t126,840\nAccounts receivable, net \t62,886 \t62,999\nOther current assets \t16,309 \t23,914\nTotal current assets \t206,038 \t213,753\nNon-marketable securities \t68,687 \t106,946\nDeferred income taxes \t9,113 \t1,995\nProperty and equipment, net \t246,597 \t281,020\nOperating lease assets \t15,221 \t15,509\nGoodwill \t33,380 \t57,774\nIntangible assets, net \t1,283 \t9,444\nOther non-current assets \t14,962 \t17,478\nTotal assets \t$ \t595,281 $ \t703,919\nLiabilities and Stockholders’ Equity\nCurrent liabilities:\nAccounts payable \t$ \t12,200 $ \t16,852\nAccrued compensation and benefits \t17,546 \t13,947",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 5,
+                            "lines": {
+                              "from": 1,
+                              "to": 31
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6187904443090246
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105819772,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 10,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "found",
+                      "filters_applied": [
+                        "ticker"
+                      ],
+                      "items": [
+                        {
+                          "chunk_id": "filing:1:1",
+                          "chunk_text": "[filing:1:1 | Alphabet Inc. | 10-Q period ended 2026-03-31 | PDF page 1]\nUNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\n________________________________________________________________________________________\nFORM 10-Q\n_______________________________________________________________________________________\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _______ to _______\nCommission file number: 001-37580\n________________________________________________________________________________________\nAlphabet Inc.\n(Exact name of registrant as specified in its charter)\n________________________________________________________________________________________\nDelaware \t61-1767919\n(State or other jurisdiction of incorporation or organization) \t(I.R.S. Employer Identification Number)\n1600 Amphitheatre Parkway",
+                          "score": 0.9999782463952488,
+                          "source_type": "filing",
+                          "company": "Alphabet Inc.",
+                          "ticker": "GOOGL",
+                          "title": "Alphabet Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 1,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:3:1",
+                          "chunk_text": "[filing:3:1 | Alphabet Inc. | 10-Q period ended 2026-03-31 | PDF page 3]\nTable of Contents \tAlphabet Inc.\nAlphabet Inc.\nForm 10-Q\nFor the Quarterly Period Ended March 31, 2026\nTABLE OF CONTENTS\nPage No.\nNote About Forward-Looking Statements \t3\nPART I. FINANCIAL INFORMATION\nItem 1 \tFinancial Statements \t4\nConsolidated Balance Sheets - December 31, 2025 and March 31, 2026 \t4\nConsolidated Statements of Income - Three Months Ended March 31, 2025 and 2026 \t5\nConsolidated Statements of Comprehensive Income - Three Months Ended March 31, 2025 and 2026 \t6\nConsolidated Statements of Stockholders' Equity - Three Months Ended March 31, 2025 and 2026 \t7\nConsolidated Statements of Cash Flows - Three Months Ended March 31, 2025 and 2026 \t8\nNotes to Consolidated Financial Statements \t9\nItem 2 \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t35\nItem 3 \tQuantitative and Qualitative Disclosures About Market Risk \t48\nItem 4 \tControls and Procedures \t48\nPART II. OTHER INFORMATION\nItem 1 \tLegal Proceedings \t49\nItem 1A \tRisk Factors \t49",
+                          "score": 0.7348536511333139,
+                          "source_type": "filing",
+                          "company": "Alphabet Inc.",
+                          "ticker": "GOOGL",
+                          "title": "Alphabet Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 3,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:6:1",
+                          "chunk_text": "[filing:6:1 | Alphabet Inc. | 10-Q period ended 2026-03-31 | PDF page 6]\nTable of Contents \tAlphabet Inc.\nAlphabet Inc.\nCONSOLIDATED STATEMENTS OF INCOME\n(in millions, except per share amounts; unaudited)\nThree Months Ended\nMarch 31,\n2025 \t2026\nRevenues \t$ \t90,234 $ \t109,896\nCosts and expenses:\nCost of revenues \t36,361 \t41,271\nResearch and development \t13,556 \t17,032\nSales and marketing \t6,172 \t7,606\nGeneral and administrative \t3,539 \t4,291\nTotal costs and expenses \t59,628 \t70,200\nIncome from operations \t30,606 \t39,696\nOther income (expense), net \t11,183 \t37,716\nIncome before income taxes \t41,789 \t77,412\nProvision for income taxes \t7,249 \t14,834\nNet income \t$ \t34,540 $ \t62,578\nBasic net income per share (Note 12) \t$ \t2.84 $ \t5.17\nDiluted net income per share (Note 12) \t$ \t2.81 $ \t5.11\nSee accompanying notes.\n5",
+                          "score": 0.6784181176297892,
+                          "source_type": "filing",
+                          "company": "Alphabet Inc.",
+                          "ticker": "GOOGL",
+                          "title": "Alphabet Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 6,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:7:1",
+                          "chunk_text": "[filing:7:1 | Alphabet Inc. | 10-Q period ended 2026-03-31 | PDF page 7]\nTable of Contents \tAlphabet Inc.\nAlphabet Inc.\nCONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME\n(in millions; unaudited)\nThree Months Ended\nMarch 31,\n2025 \t2026\nNet income \t$ \t34,540 $ \t62,578\nOther comprehensive income (loss):\nChange in foreign currency translation adjustment, net of income tax benefit (expense) of $45\nand $(54) \t663 \t(326)\nAvailable-for-sale investments:\nChange in net unrealized gains (losses) \t645 \t(356)\nLess: reclassification adjustment for net (gains) losses included in net income \t(84) \t(19)\nNet change, net of income tax benefit (expense) of $(159) and $106 \t561 \t(375)\nCash flow hedges:\nChange in net unrealized gains (losses) \t(313) \t279\nLess: reclassification adjustment for net (gains) losses included in net income \t(197) \t158\nNet change, net of income tax benefit (expense) of $131 and $(117) \t(510) \t437\nOther comprehensive income (loss) \t714 \t(264)\nComprehensive income \t$ \t35,254 $ \t62,314\nSee accompanying notes.\n6",
+                          "score": 0.6487699414093954,
+                          "source_type": "filing",
+                          "company": "Alphabet Inc.",
+                          "ticker": "GOOGL",
+                          "title": "Alphabet Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 7,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:9:1",
+                          "chunk_text": "[filing:9:1 | Alphabet Inc. | 10-Q period ended 2026-03-31 | PDF page 9]\nTable of Contents \tAlphabet Inc.\nAlphabet Inc.\nCONSOLIDATED STATEMENTS OF CASH FLOWS\n(in millions; unaudited)\nThree Months Ended\nMarch 31,\n2025 \t2026\nOperating activities\nNet income \t$ \t34,540 $ \t62,578\nAdjustments:\nDepreciation of property and equipment \t4,487 \t6,482\nStock-based compensation expense \t5,516 \t6,751\nDeferred income taxes \t(1,152) \t6,920\nLoss (gain) on debt and equity securities, net \t(9,960) \t(36,804)\nOther \t481 \t1,265\nChanges in assets and liabilities, net of effects of acquisitions:\nAccounts receivable, net \t1,638 \t(363)\nIncome taxes, net \t7,197 \t8,101\nOther assets \t(1,288) \t(3,403)\nAccounts payable \t(880) \t(240)\nAccrued expenses and other liabilities \t(4,929) \t(6,002)\nDeferred revenue \t500 \t505\nNet cash provided by operating activities \t36,150 \t45,790\nInvesting activities\nPurchases of property and equipment \t(17,197) \t(35,674)\nPurchases of marketable securities \t(18,453) \t(31,041)\nMaturities and sales of marketable securities \t20,345 \t38,001",
+                          "score": 0.6214794054092657,
+                          "source_type": "filing",
+                          "company": "Alphabet Inc.",
+                          "ticker": "GOOGL",
+                          "title": "Alphabet Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 9,
+                          "url": null,
+                          "is_sample": true
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105819540,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>",
+    "rootExecutionMode": "manual"
+  }
+}

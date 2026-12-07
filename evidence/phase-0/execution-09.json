@@ -1,0 +1,910 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.538Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: known chunk 2 (AAPL, insert index 224, p. 62)",
+  "execution": {
+    "id": "9",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:16:59.795Z",
+    "stoppedAt": "2026-12-01T06:17:00.024Z",
+    "wall_ms": 229,
+    "storedAt": "db",
+    "raw_json_size_bytes": 39477,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105819798,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 1,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 28, 2026\nor\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from \tto \t.\nCommission File Number: 001-36743\nApple Inc.\n(Exact name of Registrant as specified in its charter)\nCalifornia \t94-2404110\n(State or other jurisdiction\nof incorporation or organization)\n(I.R.S. Employer Identification No.)\nOne Apple Park Way\nCupertino, California \t95014\n(Address of principal executive offices) \t(Zip Code)\n(408) 996-1010\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading symbol(s) \tName of each exchange on which registered\nCommon Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC",
+                      "ticker": "AAPL",
+                      "section": ""
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105819801,
+            "executionTime": 213,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 28, 2026\nor\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from \tto \t.\nCommission File Number: 001-36743\nApple Inc.\n(Exact name of Registrant as specified in its charter)\nCalifornia \t94-2404110\n(State or other jurisdiction\nof incorporation or organization)\n(I.R.S. Employer Identification No.)\nOne Apple Park Way\nCupertino, California \t95014\n(Address of principal executive offices) \t(Zip Code)\n(408) 996-1010\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading symbol(s) \tName of each exchange on which registered\nCommon Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC"
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105819799,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 217,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 28, 2026\nor\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from \tto \t.\nCommission File Number: 001-36743\nApple Inc.\n(Exact name of Registrant as specified in its charter)\nCalifornia \t94-2404110\n(State or other jurisdiction\nof incorporation or organization)\n(I.R.S. Employer Identification No.)\nOne Apple Park Way\nCupertino, California \t95014\n(Address of principal executive offices) \t(Zip Code)\n(408) 996-1010\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading symbol(s) \tName of each exchange on which registered\nCommon Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 62,
+                            "lines": {
+                              "from": 1,
+                              "to": 25
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.9999952477985322
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\n________________________________________________________________________________________\nFORM 10-Q\n_______________________________________________________________________________________\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _______ to _______\nCommission file number: 001-37580\n________________________________________________________________________________________\nAlphabet Inc.\n(Exact name of registrant as specified in its charter)\n________________________________________________________________________________________\nDelaware \t61-1767919\n(State or other jurisdiction of incorporation or organization) \t(I.R.S. Employer Identification Number)\n1600 Amphitheatre Parkway",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 1,
+                            "lines": {
+                              "from": 1,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8756079000484578
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nUNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\n____________________________________\nFORM 10-Q\n____________________________________\n(Mark One)\n☒ \tQUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nor\n☐ \tTRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from \tto \t.\nCommission File No. 000-22513\n____________________________________\nAMAZON.COM, INC.\n(Exact name of registrant as specified in its charter)\n____________________________________\nDelaware \t91-1646860\n(State or other jurisdiction of\nincorporation or organization) (I.R.S. Employer\nIdentification No.)\n410 Terry Avenue North, Seattle, Washington 98109-5210\n(206) 266-1000\n(Address and telephone number, including area code, of registrant’s principal executive offices)\nSecurities registered pursuant to Section 12(b) of the Act:",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 30,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8155398103281417
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\nx \tQUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\no \tTRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _________ to _________\nCommission File Number: 001-34756\nTesla, Inc.\n(Exact name of registrant as specified in its charter)\nTexas \t91-2197729\n(State or other jurisdiction of\nincorporation or organization)\n(I.R.S. Employer\nIdentification No.)\n1 Tesla Road\nAustin, Texas \t78725\n(Address of principal executive offices) \t(Zip Code)\n(512) 516-8177\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading Symbol(s) \tName of each exchange on which registered\nCommon stock \tTSLA \tThe Nasdaq Global Select Market",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 89,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8034897920967612
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Apple Inc.\nForm 10-Q\nFor the Fiscal Quarter Ended March 28, 2026\nTABLE OF CONTENTS\nPage\nPart I\nItem 1. \tFinancial Statements \t1\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t13\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t19\nItem 4. \tControls and Procedures \t19\nPart II\nItem 1. \tLegal Proceedings \t20\nItem 1A. \tRisk Factors \t21\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t24\nItem 3. \tDefaults Upon Senior Securities \t25\nItem 4. \tMine Safety Disclosures \t25\nItem 5. \tOther Information \t25\nItem 6. \tExhibits \t25",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 64,
+                            "lines": {
+                              "from": 1,
+                              "to": 18
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7926024347751065
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "The following discussion should be read in conjunction with the 2025 Form 10-K filed with the U.S. Securities and Exchange Commission (“SEC”) and the\ncondensed consolidated financial statements and accompanying notes included in Part I, Item 1 of this Form 10-Q.\nAvailable Information\nThe Company periodically provides certain information for investors on its corporate website, www.apple.com, and its investor relations website,\ninvestor.apple.com. This includes press releases and other information about financial performance, information on corporate governance, and details related to\nthe Company’s annual meeting of shareholders. The information contained on the websites referenced in this Form 10-Q is not incorporated by reference into\nthis filing. Further, the Company’s references to website URLs are intended to be inactive textual references only.\nBusiness Seasonality and Product Introductions",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 77,
+                            "lines": {
+                              "from": 13,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7553602492788651
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Common Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC\n1.625% Notes due 2026 \t— \tThe Nasdaq Stock Market LLC\n2.000% Notes due 2027 \t— \tThe Nasdaq Stock Market LLC\n1.375% Notes due 2029 \t— \tThe Nasdaq Stock Market LLC\n3.050% Notes due 2029 \t— \tThe Nasdaq Stock Market LLC\n0.500% Notes due 2031 \t— \tThe Nasdaq Stock Market LLC\n3.600% Notes due 2042 \t— \tThe Nasdaq Stock Market LLC\nIndicate by check mark whether the Registrant (1) has filed all reports required to be filed by Section 13 or 15(d) of the Securities Exchange Act of 1934 during the preceding 12\nmonths (or for such shorter period that the Registrant was required to file such reports), and (2) has been subject to such filing requirements for the past 90 days.\nYes ☒ No ☐\nIndicate by check mark whether the Registrant has submitted electronically every Interactive Data File required to be submitted pursuant to Rule 405 of Regulation S-T (§232.405 of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 62,
+                            "lines": {
+                              "from": 25,
+                              "to": 35
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7240470427247506
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "PART I — FINANCIAL INFORMATION\nItem 1. Financial Statements\nApple Inc.\nCONDENSED CONSOLIDATED STATEMENTS OF OPERATIONS (Unaudited)\n(In millions, except number of shares, which are reflected in thousands, and per-share amounts)\nThree Months Ended \tSix Months Ended\nMarch 28,\n2026\nMarch 29,\n2025\nMarch 28,\n2026\nMarch 29,\n2025\nNet sales:\nProducts \t$ \t80,208 $ \t68,714 $ \t193,951 $ \t166,674\nServices \t30,976 \t26,645 \t60,989 \t52,985\nTotal net sales \t111,184 \t95,359 \t254,940 \t219,659\nCost of sales:\nProducts \t49,179 \t44,030 \t116,657 \t103,477\nServices \t7,224 \t6,462 \t14,271 \t13,040\nTotal cost of sales \t56,403 \t50,492 \t130,928 \t116,517\nGross margin \t54,781 \t44,867 \t124,012 \t103,142\nOperating expenses:\nResearch and development \t11,419 \t8,550 \t22,306 \t16,818\nSelling, general and administrative \t7,477 \t6,728 \t14,969 \t13,903\nTotal operating expenses \t18,896 \t15,278 \t37,275 \t30,721\nOperating income \t35,885 \t29,589 \t86,737 \t72,421\nOther income/(expense), net \t(52) \t(279) \t98 \t(527)",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 65,
+                            "lines": {
+                              "from": 1,
+                              "to": 29
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7202347639968983
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Total change in unrealized gains/losses on marketable debt\nsecurities \t(794) \t1,282 \t(366) \t(145)\nTotal other comprehensive income/(loss) \t(521) \t426 \t196 \t809\nTotal comprehensive income \t$ \t29,057 $ \t25,206 $ \t71,871 $ \t61,919\nSee accompanying Notes to Condensed Consolidated Financial Statements.\nApple Inc. | Q2 2026 Form 10-Q | 2",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 66,
+                            "lines": {
+                              "from": 23,
+                              "to": 28
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7006672642251538
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Operating income \t35,885 \t29,589 \t86,737 \t72,421\nOther income/(expense), net \t(52) \t(279) \t98 \t(527)\nIncome before provision for income taxes \t35,833 \t29,310 \t86,835 \t71,894\nProvision for income taxes \t6,255 \t4,530 \t15,160 \t10,784\nNet income \t$ \t29,578 $ \t24,780 $ \t71,675 $ \t61,110\nEarnings per share:\nBasic \t$ \t2.02 $ \t1.65 $ \t4.87 $ \t4.06\nDiluted \t$ \t2.01 $ \t1.65 $ \t4.85 $ \t4.05\nShares used in computing earnings per share:\nBasic \t14,673,278 \t14,994,082 \t14,710,718 \t15,037,903\nDiluted \t14,725,873 \t15,056,133 \t14,768,115 \t15,103,499\nSee accompanying Notes to Condensed Consolidated Financial Statements.\nApple Inc. | Q2 2026 Form 10-Q | 1",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 65,
+                            "lines": {
+                              "from": 28,
+                              "to": 40
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6994619530293744
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Six Months Ended March 29, 2025\nAmericas \tEurope\nGreater\nChina \tJapan\nRest of\nAsia Pacific \tCorporate \tTotal\nNet sales \t$ \t92,963 $ \t58,315 $ \t34,515 $ \t16,285 $ \t17,581 $ \t— $ \t219,659\nCost of sales \t(49,589) \t(31,068) \t(18,553) \t(8,003) \t(9,304) \t— \t(116,517)\nResearch and development \t— \t— \t— \t— \t— \t(16,818) \t(16,818)\nSelling and marketing \t(5,091) \t(2,324) \t(1,176) \t(534) \t(707) \t— \t(9,832)\nGeneral and administrative \t— \t— \t— \t— \t— \t(4,071) \t(4,071)\nOperating income/(loss) \t$ \t38,283 $ \t24,923 $ \t14,786 $ \t7,748 $ \t7,570 $ \t(20,889) $ \t72,421\nApple Inc. | Q2 2026 Form 10-Q | 12",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 76,
+                            "lines": {
+                              "from": 39,
+                              "to": 51
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6985538375225764
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nAMAZON.COM, INC.\nFORM 10-Q\nFor the Quarterly Period Ended March 31, 2026\nINDEX\nPage\nPART I. FINANCIAL INFORMATION\nItem 1. \tFinancial Statements \t3\nConsolidated Statements of Cash Flows \t3\nConsolidated Statements of Operations \t4\nConsolidated Statements of Comprehensive Income \t5\nConsolidated Balance Sheets \t6\nNotes to Consolidated Financial Statements \t7\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t25\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t34\nItem 4. \tControls and Procedures \t35\nPART II. OTHER INFORMATION\nItem 1. \tLegal Proceedings \t36\nItem 1A. \tRisk Factors \t36\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t48\nItem 3. \tDefaults Upon Senior Securities \t48\nItem 4. \tMine Safety Disclosures \t48\nItem 5. \tOther Information \t48\nItem 6. \tExhibits \t49\nSignatures \t50\n2",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 31,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6873579776662686
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "and communicated to the Company’s management, including its principal executive officer and principal financial officer, as appropriate to allow timely decisions\nregarding required disclosure.\nChanges in Internal Control over Financial Reporting\nThere were no changes in the Company’s internal control over financial reporting during the second quarter of 2026, which were identified in connection with\nmanagement’s evaluation required by paragraph (d) of Rules 13a-15 and 15d-15 under the Exchange Act, that have materially affected, or are reasonably likely\nto materially affect, the Company’s internal control over financial reporting.\nApple Inc. | Q2 2026 Form 10-Q | 19",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 83,
+                            "lines": {
+                              "from": 32,
+                              "to": 38
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6818447368196109
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Deferred revenue \t9,331 \t9,055\nCommercial paper \t1,997 \t7,979\nTerm debt \t8,310 \t12,350\nTotal current liabilities \t134,641 \t165,631\nNon-current liabilities:\nTerm debt \t74,404 \t78,328\nOther non-current liabilities \t55,546 \t41,549\nTotal non-current liabilities \t129,950 \t119,877\nTotal liabilities \t264,591 \t285,508\nCommitments and contingencies\nShareholders’ equity:\nCommon stock and additional paid-in capital, $0.00001 par value: 50,400,000 shares authorized; 14,667,688\nand 14,773,260 shares issued and outstanding, respectively \t99,507 \t93,568\nRetained earnings/(Accumulated deficit) \t12,359 \t(14,264)\nAccumulated other comprehensive loss \t(5,375) \t(5,571)\nTotal shareholders’ equity \t106,491 \t73,733\nTotal liabilities and shareholders’ equity \t$ \t371,082 $ \t359,241\nSee accompanying Notes to Condensed Consolidated Financial Statements.\nApple Inc. | Q2 2026 Form 10-Q | 3",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 67,
+                            "lines": {
+                              "from": 28,
+                              "to": 46
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6811453794558592
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents \tAlphabet Inc.\nAlphabet Inc.\nForm 10-Q\nFor the Quarterly Period Ended March 31, 2026\nTABLE OF CONTENTS\nPage No.\nNote About Forward-Looking Statements \t3\nPART I. FINANCIAL INFORMATION\nItem 1 \tFinancial Statements \t4\nConsolidated Balance Sheets - December 31, 2025 and March 31, 2026 \t4\nConsolidated Statements of Income - Three Months Ended March 31, 2025 and 2026 \t5\nConsolidated Statements of Comprehensive Income - Three Months Ended March 31, 2025 and 2026 \t6\nConsolidated Statements of Stockholders' Equity - Three Months Ended March 31, 2025 and 2026 \t7\nConsolidated Statements of Cash Flows - Three Months Ended March 31, 2025 and 2026 \t8\nNotes to Consolidated Financial Statements \t9\nItem 2 \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t35\nItem 3 \tQuantitative and Qualitative Disclosures About Market Risk \t48\nItem 4 \tControls and Procedures \t48\nPART II. OTHER INFORMATION\nItem 1 \tLegal Proceedings \t49\nItem 1A \tRisk Factors \t49",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 3,
+                            "lines": {
+                              "from": 1,
+                              "to": 21
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6768736234086503
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105820016,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 8,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "found",
+                      "filters_applied": [
+                        "ticker"
+                      ],
+                      "items": [
+                        {
+                          "chunk_id": "filing:62:1",
+                          "chunk_text": "[filing:62:1 | Apple Inc. | 10-Q period ended 2026-03-28 | PDF page 62]\nUNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\n☒ QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 28, 2026\nor\n☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from \tto \t.\nCommission File Number: 001-36743\nApple Inc.\n(Exact name of Registrant as specified in its charter)\nCalifornia \t94-2404110\n(State or other jurisdiction\nof incorporation or organization)\n(I.R.S. Employer Identification No.)\nOne Apple Park Way\nCupertino, California \t95014\n(Address of principal executive offices) \t(Zip Code)\n(408) 996-1010\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading symbol(s) \tName of each exchange on which registered\nCommon Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC",
+                          "score": 0.9999952477985322,
+                          "source_type": "filing",
+                          "company": "Apple Inc.",
+                          "ticker": "AAPL",
+                          "title": "Apple Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-28",
+                          "filing_page_pdf": 62,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:64:1",
+                          "chunk_text": "[filing:64:1 | Apple Inc. | 10-Q period ended 2026-03-28 | PDF page 64]\nApple Inc.\nForm 10-Q\nFor the Fiscal Quarter Ended March 28, 2026\nTABLE OF CONTENTS\nPage\nPart I\nItem 1. \tFinancial Statements \t1\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t13\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t19\nItem 4. \tControls and Procedures \t19\nPart II\nItem 1. \tLegal Proceedings \t20\nItem 1A. \tRisk Factors \t21\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t24\nItem 3. \tDefaults Upon Senior Securities \t25\nItem 4. \tMine Safety Disclosures \t25\nItem 5. \tOther Information \t25\nItem 6. \tExhibits \t25",
+                          "score": 0.7926024347751065,
+                          "source_type": "filing",
+                          "company": "Apple Inc.",
+                          "ticker": "AAPL",
+                          "title": "Apple Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-28",
+                          "filing_page_pdf": 64,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:77:13",
+                          "chunk_text": "[filing:77:13 | Apple Inc. | 10-Q period ended 2026-03-28 | PDF page 77]\nThe following discussion should be read in conjunction with the 2025 Form 10-K filed with the U.S. Securities and Exchange Commission (“SEC”) and the\ncondensed consolidated financial statements and accompanying notes included in Part I, Item 1 of this Form 10-Q.\nAvailable Information\nThe Company periodically provides certain information for investors on its corporate website, www.apple.com, and its investor relations website,\ninvestor.apple.com. This includes press releases and other information about financial performance, information on corporate governance, and details related to\nthe Company’s annual meeting of shareholders. The information contained on the websites referenced in this Form 10-Q is not incorporated by reference into\nthis filing. Further, the Company’s references to website URLs are intended to be inactive textual references only.\nBusiness Seasonality and Product Introductions",
+                          "score": 0.7553602492788651,
+                          "source_type": "filing",
+                          "company": "Apple Inc.",
+                          "ticker": "AAPL",
+                          "title": "Apple Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-28",
+                          "filing_page_pdf": 77,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:62:25",
+                          "chunk_text": "[filing:62:25 | Apple Inc. | 10-Q period ended 2026-03-28 | PDF page 62]\nCommon Stock, $0.00001 par value per share \tAAPL \tThe Nasdaq Stock Market LLC\n1.625% Notes due 2026 \t— \tThe Nasdaq Stock Market LLC\n2.000% Notes due 2027 \t— \tThe Nasdaq Stock Market LLC\n1.375% Notes due 2029 \t— \tThe Nasdaq Stock Market LLC\n3.050% Notes due 2029 \t— \tThe Nasdaq Stock Market LLC\n0.500% Notes due 2031 \t— \tThe Nasdaq Stock Market LLC\n3.600% Notes due 2042 \t— \tThe Nasdaq Stock Market LLC\nIndicate by check mark whether the Registrant (1) has filed all reports required to be filed by Section 13 or 15(d) of the Securities Exchange Act of 1934 during the preceding 12\nmonths (or for such shorter period that the Registrant was required to file such reports), and (2) has been subject to such filing requirements for the past 90 days.\nYes ☒ No ☐\nIndicate by check mark whether the Registrant has submitted electronically every Interactive Data File required to be submitted pursuant to Rule 405 of Regulation S-T (§232.405 of",
+                          "score": 0.7240470427247506,
+                          "source_type": "filing",
+                          "company": "Apple Inc.",
+                          "ticker": "AAPL",
+                          "title": "Apple Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-28",
+                          "filing_page_pdf": 62,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:65:1",
+                          "chunk_text": "[filing:65:1 | Apple Inc. | 10-Q period ended 2026-03-28 | PDF page 65]\nPART I — FINANCIAL INFORMATION\nItem 1. Financial Statements\nApple Inc.\nCONDENSED CONSOLIDATED STATEMENTS OF OPERATIONS (Unaudited)\n(In millions, except number of shares, which are reflected in thousands, and per-share amounts)\nThree Months Ended \tSix Months Ended\nMarch 28,\n2026\nMarch 29,\n2025\nMarch 28,\n2026\nMarch 29,\n2025\nNet sales:\nProducts \t$ \t80,208 $ \t68,714 $ \t193,951 $ \t166,674\nServices \t30,976 \t26,645 \t60,989 \t52,985\nTotal net sales \t111,184 \t95,359 \t254,940 \t219,659\nCost of sales:\nProducts \t49,179 \t44,030 \t116,657 \t103,477\nServices \t7,224 \t6,462 \t14,271 \t13,040\nTotal cost of sales \t56,403 \t50,492 \t130,928 \t116,517\nGross margin \t54,781 \t44,867 \t124,012 \t103,142\nOperating expenses:\nResearch and development \t11,419 \t8,550 \t22,306 \t16,818\nSelling, general and administrative \t7,477 \t6,728 \t14,969 \t13,903\nTotal operating expenses \t18,896 \t15,278 \t37,275 \t30,721\nOperating income \t35,885 \t29,589 \t86,737 \t72,421\nOther income/(expense), net \t(52) \t(279) \t98 \t(527)",
+                          "score": 0.7202347639968983,
+                          "source_type": "filing",
+                          "company": "Apple Inc.",
+                          "ticker": "AAPL",
+                          "title": "Apple Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-28",
+                          "filing_page_pdf": 65,
+                          "url": null,
+                          "is_sample": true
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105819798,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>",
+    "rootExecutionMode": "manual"
+  }
+}
