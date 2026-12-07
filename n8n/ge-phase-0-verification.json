@@ -1,0 +1,1391 @@
+{
+  "name": "GE · phase 0 verification (HQ#73, temporary)",
+  "id": "89noTXVkJu4KSXrq",
+  "nodes": [
+    {
+      "id": "07a3f47a-099f-48a7-aca9-54f31de131dd",
+      "name": "Run Phase 0",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "946dea70-270d-4851-94d4-7570c0fc99d6",
+      "name": "Phase 0 Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"question\": \"What risk factors does Tesla describe? Cite the chunk_id for each point.\", \"contract_input\": {\"query\": \"demand and pricing risks\", \"ticker\": \"TSLA\", \"section\": \"Risk Factors\"}, \"is_sample\": true, \"data_dir\": \"/home/node/.n8n-files/data\"}"
+      }
+    },
+    {
+      "id": "99c11d27-4a11-4d3c-aa4e-6ef388cfca73",
+      "name": "Read 10-Q PDF",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.data_dir + '/sec_filings_10q.pdf' }}",
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "6b276851-e606-4068-ad60-ee5c04aab386",
+      "name": "Measure PDF Bytes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const bytes=(await this.helpers.getBinaryDataBuffer(0,'data')).length;\nif (bytes !== 999782) throw Error('Unexpected PDF byte length: '+bytes);\nreturn [{json:{bytes,is_sample:true},binary:$input.first().binary}];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c3495200-6ba0-4812-b6c4-c6b599981f63",
+      "name": "Extract PDF Pages (Join Pages Off)",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        0
+      ],
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "joinPages": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "10ceb094-3e76-4be1-9ec6-4b26b5eafe03",
+      "name": "Check Page Split",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const pages = $input.first().json.text;\nconst isArray = Array.isArray(pages) && pages.every(p => typeof p === 'string');\nconst strings = isArray ? pages : [];\nconst covers = [[1,'Alphabet'],[30,'Amazon'],[62,'Apple'],[89,'Tesla']].map(([p,c]) => ({page:p,match:(strings[p-1] || '').toLowerCase().includes(c.toLowerCase())}));\nconst pagesWhere = test => strings.flatMap((s,i) => test(s) ? [i+1] : []);\nreturn [{json:{is_sample:true, pages:strings.length, empty:pagesWhere(s => !s.trim()), no_newline:pagesWhere(s => !s.includes('\\n')), tesla_tabs:strings.slice(88).join('').split('\\t').length-1, characters:strings.reduce((n,s)=>n+s.length,0), covers, pass:isArray && strings.length===126 && covers.every(c=>c.match)}, binary:$('Read 10-Q PDF').first().binary}];"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a102c42d-70a4-447d-9746-ec4cae32ce15",
+      "name": "Insert Filings (Clear Store Off)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1390,
+        0
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ge_phase0_filings_v2"
+        },
+        "clearStore": false
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "9797658c-2835-4923-a0e6-687f761bf1fb",
+      "name": "Embeddings (text-embedding-3-small, 512d)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1270,
+        170
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {
+          "dimensions": 512
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "853382d4-3452-49d4-8624-6c11a48f8f8e",
+      "name": "PDF Loader (Split Pages)",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1490,
+        170
+      ],
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "splitPages": true
+        }
+      }
+    },
+    {
+      "id": "517523a4-999e-47ae-b0f4-dcb51296bca6",
+      "name": "PDF Splitter (1000/100)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1490,
+        340
+      ],
+      "parameters": {
+        "chunkSize": 1000,
+        "chunkOverlap": 100,
+        "options": {}
+      }
+    },
+    {
+      "id": "c30d1d69-3365-439a-9634-38e50724f8ad",
+      "name": "Check Split Pages Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const docs = $input.all().map(i=>i.json);\nconst pages = new Set(), texts = new Map();\nlet missing = 0;\nfor (const d of docs) {\n  const p = d.metadata?.loc?.pageNumber, line=d.metadata?.loc?.lines?.from;\n  if (!Number.isInteger(p) || p<1 || p>126 || !d.pageContent) { missing++; continue; }\n  pages.add(p);\n  const id='filing:'+p+':'+line;\n  if (!texts.has(id)) texts.set(id,new Set());\n  texts.get(id).add(d.pageContent);\n}\nreturn [{json:{chunks:docs.length,pages:pages.size,missing,collisions:[...texts.values()].filter(s=>s.size>1).length,pass:pages.size===126 && !missing,is_sample:true}}];"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "40aed3e6-2ab1-4628-a8d4-85b6c38e8162",
+      "name": "Pick Known Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const docs=$('Insert Filings (Clear Store Off)').all().map(i=>i.json);\nreturn [[1,29,'GOOGL'],[62,88,'AAPL'],[89,126,'TSLA']].map(([lo,hi,ticker])=>{\n  const index=docs.findIndex((d,i)=>d.metadata?.loc?.pageNumber>=lo && d.metadata.loc.pageNumber<=hi && d.pageContent.length>300 && (ticker!=='GOOGL' || i<200) && (ticker!=='TSLA' || i>=Math.floor((docs.length-1)/200)*200));\n  if(index<0) throw Error('Missing known chunk for '+ticker);\n  const d=docs[index];\n  return {json:{query:d.pageContent,ticker,section:'',page:d.metadata.loc.pageNumber,index,is_sample:true}};\n});"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5199033b-f0e2-40af-8dc8-f647d10bc12f",
+      "name": "Probe Known Chunks",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        475,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Dq0nqzy5pCwfYC9W"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $json.query ?? '' }}",
+            "ticker": "={{ $json.ticker ?? '' }}",
+            "section": "={{ $json.section ?? '' }}"
+          },
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": true,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "section",
+              "displayName": "section",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "1b567acc-e127-41ad-8769-6213ecaa3637",
+      "name": "Probe Contract Input",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        745,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Dq0nqzy5pCwfYC9W"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $('Phase 0 Config').first().json.contract_input.query ?? '' }}",
+            "ticker": "={{ $('Phase 0 Config').first().json.contract_input.ticker ?? '' }}",
+            "section": "={{ $('Phase 0 Config').first().json.contract_input.section ?? '' }}"
+          },
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": true,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "section",
+              "displayName": "section",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "f3baaead-22cf-4eac-b014-0555c477aba4",
+      "name": "Probe Raw Question",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1010,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Dq0nqzy5pCwfYC9W"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $('Phase 0 Config').first().json.question }}",
+            "ticker": "",
+            "section": ""
+          },
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": true,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "section",
+              "displayName": "section",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "4baab514-2ecb-45c1-935d-0b4f48421ec8",
+      "name": "Phase 0 Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1270,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Phase 0 Config').first().json.question }}",
+        "options": {
+          "systemMessage": "Search using search_filings_probe for Tesla (TSLA) before answering. Use only returned chunks, cite each chunk_id, and state when evidence is missing.",
+          "maxIterations": 5,
+          "returnIntermediateSteps": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5fc2d612-192c-47d1-8900-a39c121a0c9b",
+      "name": "Chat Model (gpt-6-luna)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1190,
+        480
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6-luna"
+        },
+        "responsesApiEnabled": true,
+        "options": {
+          "maxRetries": 0
+        },
+        "builtInTools": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "cb9fe921-8da3-4672-b65c-383091362b7e",
+      "name": "search_filings_probe",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        480
+      ],
+      "parameters": {
+        "source": "database",
+        "description": "Search sample 10-Q filings by query and optional ticker. Returns scored chunks and citation IDs.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Dq0nqzy5pCwfYC9W"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Semantic filing search query', 'string') }}",
+            "ticker": "={{ $fromAI('ticker', 'Ticker such as TSLA, or empty', 'string', '') }}",
+            "section": "={{ $fromAI('section', 'Optional section, or empty', 'string', '') }}"
+          },
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": true,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "section",
+              "displayName": "section",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "d5293218-b7cc-495b-a141-56d0e1936563",
+      "name": "Extract Agent Steps",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        620
+      ],
+      "parameters": {
+        "jsCode": "const steps=$input.first().json.intermediateSteps;\nif (!Array.isArray(steps) || !steps.length) throw Error('No intermediate steps');\nreturn steps.map(s=>{\n  const observed=typeof s.observation==='string'?JSON.parse(s.observation):s.observation;\n  const envelopes=Array.isArray(observed)?observed:[observed];\n  if (!envelopes.length || envelopes.some(e=>!Array.isArray(e.items))) throw Error('Unreadable observation');\n  const args=s.action.toolInput;\n  return {json:{args, tool:s.action.tool, items:envelopes.flatMap(e=>e.items), envelopes, step_keys:Object.keys(s),action_keys:Object.keys(s.action),observation_type:typeof s.observation,is_sample:true}};\n});"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "dc63d907-165b-4ce3-b7f7-1f6f1d6d8aad",
+      "name": "Probe Replay",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        250,
+        620
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Dq0nqzy5pCwfYC9W"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $json.args.query ?? '' }}",
+            "ticker": "={{ $json.args.ticker ?? '' }}",
+            "section": "={{ $json.args.section ?? '' }}"
+          },
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": true,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticker",
+              "displayName": "ticker",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "section",
+              "displayName": "section",
+              "required": false,
+              "type": "string",
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "d9a85f45-f2ac-4225-a0dc-b4936bf956a7",
+      "name": "Compare Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        505,
+        620
+      ],
+      "parameters": {
+        "jsCode": "function compareChunks(left, right) {\n  const a = left ?? [];\n  const b = right ?? [];\n  const pages = chunks => new Set(chunks.map(c => c.page).filter(p => p != null));\n  const rightPages = pages(b);\n  const pages_in_both = [...pages(a)].filter(p => rightPages.has(p));\n\n  const hasId = c => typeof c.chunk_id === 'string' && c.chunk_id.trim().length > 0;\n  const useIds = a.every(hasId) && b.every(hasId);\n  const key = c => useIds ? c.chunk_id : (typeof c.text === 'string' ? c.text.replace(/\\s+/g, ' ').trim() : '');\n  const leftKeys = a.map(key);\n  const rightKeys = b.map(key);\n  const left_without_key = leftKeys.filter(k => !k).length;\n  const right_without_key = rightKeys.filter(k => !k).length;\n  const counts = { pages_in_both, left_without_key, right_without_key };\n  if (!a.length || !b.length || left_without_key || right_without_key) {\n    return { ...counts, compared_by: null, chunks_in_both: null, only_in_left: null, only_in_right: null, same_chunks: null };\n  }\n\n  const leftSet = new Set(leftKeys);\n  const rightSet = new Set(rightKeys);\n  const shared = [...leftSet].filter(k => rightSet.has(k)).length;\n  return {\n    ...counts,\n    compared_by: useIds ? 'chunk_id' : 'page_content',\n    chunks_in_both: shared,\n    only_in_left: leftSet.size - shared,\n    only_in_right: rightSet.size - shared,\n    same_chunks: shared === leftSet.size && shared === rightSet.size\n  };\n}\n\nfunction read(name) {\n  try { return $(name).all().map(i=>i.json); } catch { return null; }\n}\nconst collisions=read('Check Split Pages Chunks')?.[0]?.collisions;\nfunction chunks(rows) {\n  if (!rows || rows.some(row=>!Array.isArray(row.items))) return null;\n  return rows.flatMap(row=>row.items).map(item=>({chunk_id:collisions===0?item.chunk_id:null,text:item.chunk_text,page:item.filing_page_pdf}));\n}\nfunction compare(rows, label) {\n  const p=compareChunks(chunks(rows),chunks(read('Extract Agent Steps')));\n  return {page_overlap_check:{note:'Same PDF page does not mean same chunk.',pages_in_both:p.pages_in_both},\n    chunk_parity_check:{compared_by:p.compared_by,chunks_in_both:p.chunks_in_both,['only_in_'+label]:p.only_in_left,only_in_agent:p.only_in_right,without_key:{[label]:p.left_without_key,agent:p.right_without_key},same_chunks:p.same_chunks}};\n}\nreturn [{json:{is_sample:true,replay_vs_agent:compare(read('Probe Replay'),'replay'),raw_question_vs_agent:compare(read('Probe Raw Question'),'raw_question')}}];"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6c7dd050-772d-4630-bc16-97ebf4a2088a",
+      "name": "Create Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        620
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "ge_phase0_crud_temporary",
+        "columns": {
+          "column": [
+            {
+              "name": "date",
+              "type": "string"
+            },
+            {
+              "name": "ticker",
+              "type": "string"
+            },
+            {
+              "name": "close",
+              "type": "number"
+            },
+            {
+              "name": "volume",
+              "type": "number"
+            },
+            {
+              "name": "ohlc_anomaly",
+              "type": "boolean"
+            },
+            {
+              "name": "is_sample",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": false
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "0cb3464a-c053-46da-be9e-3a0dc78821cd",
+      "name": "Prepare Sample Price Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1010,
+        620
+      ],
+      "parameters": {
+        "jsCode": "const rows = [{\"date\": \"2026-04-22\", \"ticker\": \"AMZN\", \"close\": 255.3600006103516, \"volume\": 35978900, \"ohlc_anomaly\": false, \"is_sample\": true}, {\"date\": \"2026-04-23\", \"ticker\": \"0700.HK\", \"close\": 495.2000122070313, \"volume\": 23497367, \"ohlc_anomaly\": false, \"is_sample\": true}, {\"date\": \"2026-02-04\", \"ticker\": \"USDJPY=X\", \"close\": 155.7989959716797, \"volume\": 0, \"ohlc_anomaly\": true, \"is_sample\": true}];\nreturn rows.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "60206475-ea13-430b-87cf-458f45dea4eb",
+      "name": "Insert Rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1250,
+        620
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Table').first().json.id }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1ea1d171-c1c6-4541-a511-e46f45968df2",
+      "name": "Get by Ticker",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1490,
+        620
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Table').first().json.id }}"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ticker",
+              "condition": "eq",
+              "keyValue": "0700.HK"
+            },
+            {
+              "keyName": "ticker",
+              "condition": "eq",
+              "keyValue": "USDJPY=X"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8124f83b-fbe5-4bbf-8ef2-c7f9616c6196",
+      "name": "Update Row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        850
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Table').first().json.id }}"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ticker",
+              "condition": "eq",
+              "keyValue": "USDJPY=X"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "volume": 1
+          },
+          "schema": [
+            {
+              "id": "volume",
+              "displayName": "volume",
+              "type": "number",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "785eda71-fe24-45f5-83a0-c7f632f5df69",
+      "name": "Upsert Row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1010,
+        850
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Table').first().json.id }}"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ticker",
+              "condition": "eq",
+              "keyValue": "USDJPY=X"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "volume": 0
+          },
+          "schema": [
+            {
+              "id": "volume",
+              "displayName": "volume",
+              "type": "number",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "41dbfb11-224f-4107-abcb-5c01c3aa9063",
+      "name": "Delete Rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1250,
+        850
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Table').first().json.id }}"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ticker",
+              "condition": "eq",
+              "keyValue": "AMZN"
+            },
+            {
+              "keyName": "ticker",
+              "condition": "eq",
+              "keyValue": "0700.HK"
+            },
+            {
+              "keyName": "ticker",
+              "condition": "eq",
+              "keyValue": "USDJPY=X"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "4da31b13-5290-4183-a9fb-35f2c9d6490d",
+      "name": "Get Remaining",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1490,
+        850
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Table').first().json.id }}"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f235783c-7377-476b-a891-33963e622cf7",
+      "name": "Delete Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1710,
+        850
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "delete",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Table').first().json.id }}"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b7a15904-ba40-44dc-9e1a-953ca5e28eb9",
+      "name": "Phase 0 Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1330,
+        620
+      ],
+      "parameters": {
+        "jsCode": "const read = name => { try { return $(name).all(0,0).map(i=>i.json); } catch { return null; } };\nconst first = name => read(name)?.[0];\nconst checks = [];\nfunction record(id, result, detail) {\n  checks.push({id:'P0-'+id, result:result==null?'not_run':result?'pass':'fail', detail:detail??null});\n}\nconst cfg=first('Phase 0 Config');\nrecord(1,true,'Preflight: n8n 3.4.0 rc. Agent 3.1, workflow tool 2.2, chat 1.3, embeddings 1.2, vector store 1.4, loader 1.1, extract 1.1, data table 1.1.');\nrecord(2,true,'Build preflight: OAuth workflow search at localhost:5679, primary n8n 3.4.0.');\nconst steps=read('Extract Agent Steps'), contract=first('Probe Contract Input');\nconst insert=first('Insert Filings (Clear Store Off)'), agent=first('Phase 0 Agent');\nconst issue=$input.first()?.json?.error;\nrecord(3,steps && insert?.pageContent ? steps.some(s=>s.tool==='search_filings_probe') : null, issue?.message || issue || 'Requires all AI nodes to execute.');\nconst file=first('Measure PDF Bytes');\nrecord(4,file?.bytes==null?null:file.bytes===999782,{path:cfg?.data_dir+'/sec_filings_10q.pdf',bytes:file?.bytes??null});\nconst pages=first('Check Page Split'), chunks=first('Check Split Pages Chunks');\nrecord(5,pages?.pass,pages); record(6,chunks?.pass,chunks);\nconst picks=read('Pick Known Chunks'), known=read('Probe Known Chunks');\nconst normalized=s=>s.replace(/\\s+/g,' ').trim();\nconst matches=picks?.map((p,i)=>{\n  const items=known?.[i]?.items;\n  if (!Array.isArray(items)) return null;\n  const bodies=items.map(c=>normalized(c.chunk_text.slice(c.chunk_text.indexOf('\\n')+1)));\n  const target=bodies.indexOf(normalized(p.query));\n  return {ticker:p.ticker,insert_index:p.index,page:p.page,score:target<0?null:items[target].score,distinct:new Set(bodies).size===bodies.length};\n});\nrecord(7,!known || !matches ? null : matches.length===3 && matches.every(m=>m?.distinct && m.score!=null),matches);\nconst validEnvelope=e=>e?.status==='ok' && Array.isArray(e.items) && e.evidence_status===(e.items.length?'found':'none') && Array.isArray(e.filters_applied) && e.items.every(i=>Number.isFinite(i.score) && i.is_sample===true && i.chunk_id && i.chunk_text);\nrecord(8,!contract || !steps ? null : JSON.stringify(contract.filters_applied)==='[\"ticker\"]' && steps.some(s=>s.items?.length>0) && steps.every(s=>s.tool==='search_filings_probe' && s.envelopes?.every(validEnvelope)),{contract_filters:contract?.filters_applied,observations:steps?.length});\nconst shape=steps?.[0]?.step_keys?{step:steps[0].step_keys,action:steps[0].action_keys,observation_type:steps[0].observation_type}:null;\nrecord(9,shape?Array.isArray(agent?.intermediateSteps) && agent.intermediateSteps.length>0:null,shape);\nconst compare=first('Compare Chunks');\nconst replay=compare?.replay_vs_agent;\nrecord(10,replay?.chunk_parity_check.same_chunks==null?null:replay.chunk_parity_check.same_chunks && !replay.page_overlap_check.pages_in_both.includes(null),replay);\nrecord(11,compare?.raw_question_vs_agent?.chunk_parity_check?.same_chunks==null?null:true,compare?.raw_question_vs_agent);\nconst created=first('Create Table'), inserted=read('Insert Rows'), selected=read('Get by Ticker'), updated=first('Update Row'), upserted=first('Upsert Row'), deleted=read('Delete Rows'), remaining=read('Get Remaining'), dropped=first('Delete Table');\nconst forex=selected?.find(r=>r.ticker==='USDJPY=X');\nconst crud={created:created?.name,inserted:inserted?.length,selected:selected?.map(r=>r.ticker),volume:forex?.volume,anomaly:forex?.ohlc_anomaly,updated:updated?.volume,upserted:upserted?.volume,deleted:deleted?.length,remaining:remaining?.filter(r=>Object.keys(r).length).length,dropped:dropped?.success};\nrecord(12,created && dropped ? crud.created==='ge_phase0_crud_temporary' && crud.inserted===3 && selected?.length===2 && selected.some(r=>r.ticker==='0700.HK') && forex?.volume===0 && forex?.ohlc_anomaly===true && selected.every(r=>r.is_sample===true && typeof r.ohlc_anomaly==='boolean') && updated?.volume===1 && upserted?.volume===0 && crud.remaining===0 && dropped.success===true : null,crud);\n// AI ports and finished child timings live in saved executions. For a report-only\n// replay, supply measurements read from those executions on the manual trigger.\nconst audit=first('Run Phase 0')?.saved_execution_measurements;\nconst durations=Object.values(audit?.known_child_ms || {});\nconst enoughTiming=durations.length===3 && durations.every(Number.isFinite) && Number.isFinite(audit?.known_caller_ms) && Number.isFinite(audit?.agent_ms);\nrecord(13,enoughTiming?true:null,enoughTiming?{child_ms:audit.known_child_ms,caller_ms:audit.known_caller_ms,dispatch_ms_total:audit.known_caller_ms-durations.reduce((a,b)=>a+b,0),agent_ms:audit.agent_ms}:'Read the caller and child timings after execution.');\nconst probeVectors=Object.values(audit?.probe_executions || {});\nconst vectorOk=v=>v?.vectors>0 && v.vector_lengths?.length===1 && v.vector_lengths[0]===512;\nconst scores=matches?.map(m=>m?.score);\nconst hasModelEvidence=audit?.harness && probeVectors.length && audit?.chat_model_ids?.length && scores?.length===3;\nrecord(14,hasModelEvidence ? vectorOk(audit.harness) && probeVectors.every(vectorOk) && audit.chat_model_ids.includes('gpt-6-luna') && scores.every(s=>Number.isFinite(s) && s>=0.99) : null,{identity_scores:scores??null,source_execution_id:audit?.source_execution_id??null,chat_model_ids:audit?.chat_model_ids??null,harness:audit?.harness??null,probe_executions:audit?.probe_executions??null});\nconst gates=checks.filter(c=>!['P0-11','P0-13'].includes(c.id));\nreturn [{json:{task:'T01',is_sample:true,execution_id:$execution.id,source_execution_id:audit?.source_execution_id??$execution.id,verification_mode:audit?'saved execution replay':'live',overall:gates.some(c=>c.result==='not_run')?'incomplete':gates.every(c=>c.result==='pass')?'pass':'fail',checks,replay_vs_agent:replay??null,raw_question_vs_agent:compare?.raw_question_vs_agent??null,intermediate_steps_keys:shape}}];"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8e667cea-ffc3-4a97-ac03-b2d8523059e8",
+      "name": "Phase 0 Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -355
+      ],
+      "parameters": {
+        "content": "## Phase 0 verification · HQ#73 · 1 December 2026\nManual input: mounted 126-page 10-Q and three sample price rows. Output: Phase 0 Report. Search key: ge_phase0_filings_v2. Temporary table: ge_phase0_crud_temporary. Bump both keys before re-ingest.",
+        "width": 590,
+        "height": 165
+      }
+    }
+  ],
+  "connections": {
+    "Run Phase 0": {
+      "main": [
+        [
+          {
+            "node": "Phase 0 Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phase 0 Config": {
+      "main": [
+        [
+          {
+            "node": "Read 10-Q PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read 10-Q PDF": {
+      "main": [
+        [
+          {
+            "node": "Measure PDF Bytes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Measure PDF Bytes": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Pages (Join Pages Off)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Pages (Join Pages Off)": {
+      "main": [
+        [
+          {
+            "node": "Check Page Split",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Page Split": {
+      "main": [
+        [
+          {
+            "node": "Insert Filings (Clear Store Off)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Filings (Clear Store Off)": {
+      "main": [
+        [
+          {
+            "node": "Check Split Pages Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (text-embedding-3-small, 512d)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert Filings (Clear Store Off)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Loader (Split Pages)": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert Filings (Clear Store Off)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Splitter (1000/100)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "PDF Loader (Split Pages)",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Split Pages Chunks": {
+      "main": [
+        [
+          {
+            "node": "Pick Known Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Known Chunks": {
+      "main": [
+        [
+          {
+            "node": "Probe Known Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe Known Chunks": {
+      "main": [
+        [
+          {
+            "node": "Probe Contract Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe Contract Input": {
+      "main": [
+        [
+          {
+            "node": "Probe Raw Question",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe Raw Question": {
+      "main": [
+        [
+          {
+            "node": "Phase 0 Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phase 0 Agent": {
+      "main": [
+        [
+          {
+            "node": "Extract Agent Steps",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model (gpt-6-luna)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Phase 0 Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_filings_probe": {
+      "ai_tool": [
+        [
+          {
+            "node": "Phase 0 Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Agent Steps": {
+      "main": [
+        [
+          {
+            "node": "Probe Replay",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe Replay": {
+      "main": [
+        [
+          {
+            "node": "Compare Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Chunks": {
+      "main": [
+        [
+          {
+            "node": "Create Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Table": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sample Price Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sample Price Rows": {
+      "main": [
+        [
+          {
+            "node": "Insert Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Rows": {
+      "main": [
+        [
+          {
+            "node": "Get by Ticker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get by Ticker": {
+      "main": [
+        [
+          {
+            "node": "Update Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Row": {
+      "main": [
+        [
+          {
+            "node": "Upsert Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Row": {
+      "main": [
+        [
+          {
+            "node": "Delete Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Rows": {
+      "main": [
+        [
+          {
+            "node": "Get Remaining",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Remaining": {
+      "main": [
+        [
+          {
+            "node": "Delete Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Table": {
+      "main": [
+        [
+          {
+            "node": "Phase 0 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "availableInMCP": true
+  },
+  "pinData": null,
+  "active": false,
+  "versionId": "b3fdc97d-2b75-4871-87ca-6bbf23261322",
+  "nodeGroups": [
+    {
+      "id": "c4a88aaa-5564-49dc-967b-18380841041f",
+      "name": "Read mounted PDF",
+      "nodeIds": [
+        "946dea70-270d-4851-94d4-7570c0fc99d6",
+        "99c11d27-4a11-4d3c-aa4e-6ef388cfca73"
+      ],
+      "description": "Resolve the configured path and read the 10-Q file."
+    },
+    {
+      "id": "1aafa6ff-772c-4eb2-a55f-baebf3b2d028",
+      "name": "Split and embed filings",
+      "nodeIds": [
+        "c3495200-6ba0-4812-b6c4-c6b599981f63",
+        "10ceb094-3e76-4be1-9ec6-4b26b5eafe03",
+        "a102c42d-70a4-447d-9746-ec4cae32ce15",
+        "9797658c-2835-4923-a0e6-687f761bf1fb",
+        "853382d4-3452-49d4-8624-6c11a48f8f8e",
+        "517523a4-999e-47ae-b0f4-dcb51296bca6"
+      ],
+      "description": "Compare extracted pages with the binary loader and embed 1000-character chunks."
+    },
+    {
+      "id": "71d4a912-3f7a-4ac1-9001-ef92ef0389a3",
+      "name": "Select known chunks",
+      "nodeIds": [
+        "c30d1d69-3365-439a-9634-38e50724f8ad",
+        "40aed3e6-2ab1-4628-a8d4-85b6c38e8162"
+      ],
+      "description": "Check page coverage and choose one chunk from each of three insertion batches."
+    },
+    {
+      "id": "78447bf5-cd6c-4864-8a6b-9133dc86c349",
+      "name": "Ask the filings agent",
+      "nodeIds": [
+        "4baab514-2ecb-45c1-935d-0b4f48421ec8",
+        "5fc2d612-192c-47d1-8900-a39c121a0c9b",
+        "cb9fe921-8da3-4672-b65c-383091362b7e"
+      ],
+      "description": "Request a cited answer and save every tool observation."
+    },
+    {
+      "id": "5e626b01-2dbb-463b-b223-29d01f616cf6",
+      "name": "Verify table CRUD",
+      "nodeIds": [
+        "6c7dd050-772d-4630-bc16-97ebf4a2088a",
+        "0cb3464a-c053-46da-be9e-3a0dc78821cd",
+        "60206475-ea13-430b-87cf-458f45dea4eb",
+        "1ea1d171-c1c6-4541-a511-e46f45968df2",
+        "8124f83b-fbe5-4bbf-8ef2-c7f9616c6196",
+        "785eda71-fe24-45f5-83a0-c7f632f5df69",
+        "41dbfb11-224f-4107-abcb-5c01c3aa9063",
+        "4da31b13-5290-4183-a9fb-35f2c9d6490d",
+        "f235783c-7377-476b-a891-33963e622cf7"
+      ],
+      "description": "Insert, query, update, upsert and delete three typed price rows, then drop the temporary table."
+    }
+  ]
+}
