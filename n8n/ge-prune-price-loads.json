@@ -1,0 +1,1168 @@
+{
+  "id": "JddbvxPkNbHA3gn8",
+  "name": "GE · prune price loads (HQ#63)",
+  "active": false,
+  "isArchived": false,
+  "createdAt": "2026-12-07T04:00:20.635Z",
+  "updatedAt": "2026-12-07T04:07:26.354Z",
+  "nodes": [
+    {
+      "id": "82fdca40-352a-4ba8-8750-303088f7c6da",
+      "name": "Run Prune",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "925e3d29-6619-4aa5-8163-0606661fd75b",
+      "name": "About Price Load Pruning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -275
+      ],
+      "parameters": {
+        "content": "## Prune old price loads · HQ#63\nManually remove aged prices while holding the maintenance lock.\n\n**Input**  Prune Config points to `ge_prices`, `ge_ingestion_log` and `ge_maintenance_lock`. Leave `dry_run` on to preview eligible loads.\n\n**Output**  Protected, eligible and deleted load IDs, deleted row count and lock release.\n\n2026-12-06",
+        "width": 700,
+        "height": 290,
+        "color": 4
+      }
+    },
+    {
+      "id": "bfda7d76-b2df-44fa-9b0f-57c9fcbf1c8d",
+      "name": "Prune Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        205,
+        160
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "prices_table",
+              "name": "prices_table",
+              "value": "ge_prices",
+              "type": "string"
+            },
+            {
+              "id": "log_table",
+              "name": "log_table",
+              "value": "ge_ingestion_log",
+              "type": "string"
+            },
+            {
+              "id": "lock_table",
+              "name": "lock_table",
+              "value": "ge_maintenance_lock",
+              "type": "string"
+            },
+            {
+              "id": "grace_minutes",
+              "name": "grace_minutes",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "lease_minutes",
+              "name": "lease_minutes",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "dry_run",
+              "name": "dry_run",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1906ce47-0bb8-4481-8c3e-e1e219fd9ba2",
+      "name": "Read Locks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        410,
+        160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.lock_table }}"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5a9cac15-915f-499e-8b67-2596f0f50f1d",
+      "name": "Check No Active Lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const now = Date.now();\nconst another = $input.all().some(({ json }) => json.active === true && Date.parse(json.expires_at) > now);\nconst lease = $('Prune Config').first().json.lease_minutes;\nreturn [{ json: {\n  reason: another ? 'another_lock' : null,\n  prune_execution_id: String($execution.id),\n  started_at: new Date(now).toISOString(),\n  expires_at: new Date(now + lease * 60_000).toISOString(),\n  active: true,\n} }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "1ec46e71-0771-4091-b3bf-ad979e13f8d0",
+      "name": "Lock Available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        790,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.reason === null }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ab6b2610-2048-46da-95e3-b45fd3488a9f",
+      "name": "Insert Prune Lock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.lock_table }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prune_execution_id": "={{ $json.prune_execution_id }}",
+            "active": true,
+            "started_at": "={{ $json.started_at }}",
+            "expires_at": "={{ $json.expires_at }}"
+          },
+          "schema": [
+            {
+              "id": "prune_execution_id",
+              "displayName": "prune_execution_id",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "3fc95494-dcd3-4f26-b0e2-6870fc75e13b",
+      "name": "Re-read Locks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1170,
+        160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.lock_table }}"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "7ba2fc89-531f-4846-88df-f37792c17bcc",
+      "name": "Confirm Sole Lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const now = Date.now();\nconst own = $('Insert Prune Lock').first().json;\nconst active = $input.all().map(({ json }) => json)\n  .filter(row => row.active === true && Date.parse(row.expires_at) > now);\nconst held = active.length === 1 && active[0].prune_execution_id === String($execution.id);\nreturn [{ json: {\n  reason: held ? null : 'lock_not_sole',\n  prune_started_at: own.started_at,\n  expires_at: own.expires_at,\n} }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ef66c12d-6e2d-49a1-bfee-8d2260709502",
+      "name": "Sole Lock Held?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1550,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.reason === null }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "64c1be65-bca3-4cdd-a17e-ce5ca4504575",
+      "name": "Read Prices",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1790,
+        160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.prices_table }}"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "2058914c-c2c6-42e4-82ed-742cc210df24",
+      "name": "Read Ingestion Log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        160
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.log_table }}"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5d10761b-ffa8-4974-9fbd-c20b0ad719c3",
+      "name": "Capture Prune Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4150,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const previous = $input.first().json;\nconst error = previous.error;\nconst plan = $('Compute Eligible Loads').isExecuted ? $('Compute Eligible Loads').all(0)[0]?.json ?? {} : {};\nconst deleted = [];\nconst deletionNode = $('Record Deleted Rows');\nif (deletionNode.isExecuted) {\n  for (let index = 0; index < (plan.eligible_load_ids ?? []).length; index++) {\n    let record;\n    try { record = deletionNode.first(0, index)?.json; } catch { break; }\n    if (!record) break;\n    if (record.rows_deleted > 0) deleted.push(record);\n  }\n}\nreturn [{ json: {\n  reason: error ? 'error: ' + (error.message ?? String(error)) : previous.reason ?? plan.reason ?? null,\n  protected_load_ids: plan.protected_load_ids ?? [],\n  eligible_load_ids: plan.eligible_load_ids ?? [],\n  eligible_rows: plan.eligible_rows ?? 0,\n  deleted_load_ids: deleted.map(row => row.load_id),\n  rows_deleted: deleted.reduce((sum, row) => sum + row.rows_deleted, 0),\n} }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "b3d81b4c-02a3-4a2a-b976-f3a1dc7f9aba",
+      "name": "Delete or Dry Run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2360,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !$('Prune Config').first().json.dry_run && !$('Compute Eligible Loads').first().json.reason && $('Compute Eligible Loads').first().json.eligible_load_ids.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "2682e738-903a-44c4-867c-96f8eaa58f43",
+      "name": "List Eligible Loads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $('Compute Eligible Loads').first().json.eligible_load_ids.map(load_id => ({ json: { load_id } }));"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "fdc0ed93-b19b-4aa5-97e9-1a906f7172d8",
+      "name": "Loop Eligible Loads",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2760,
+        160
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "dc75577f-4bfb-4ee9-b3a1-9ad48f94013e",
+      "name": "Recheck Lock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2960,
+        375
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.lock_table }}"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "98e8eaaf-1d46-44d8-bc77-571e59888605",
+      "name": "Recheck Log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3150,
+        375
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.log_table }}"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "f7a8155a-fdd7-4e5b-8714-eb2d7241943f",
+      "name": "Pre-Delete Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3340,
+        375
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const executionId = String($execution.id);\nconst now = Date.now();\nconst lease = $('Confirm Sole Lock').first().json;\nconst lockRows = $('Recheck Lock').all(0, $runIndex).map(({ json }) => json);\nconst active = lockRows.filter(row => row.active === true && Date.parse(row.expires_at) > now);\nconst own = lockRows.find(row => row.prune_execution_id === executionId);\nconst logs = $input.all().map(({ json }) => json).filter(row => Number.isInteger(row.id));\nconst maxLogId = logs.reduce((max, row) => Math.max(max, row.id), 0);\nlet reason = null;\nif (!(now < Date.parse(lease.expires_at)) || (own && !(now < Date.parse(own.expires_at)))) {\n  reason = 'lease_expired';\n} else if (active.length !== 1 || active[0].prune_execution_id !== executionId) {\n  reason = 'lock_not_sole';\n} else if (logs.some(row => row.state === 'in_progress')) {\n  reason = 'in_progress_ingestion';\n} else if (maxLogId !== $('Compute Eligible Loads').first().json.snapshot_max_log_id) {\n  reason = 'log_changed';\n}\nconst { load_id } = $('Loop Eligible Loads').first(1, $runIndex).json;\nreturn [{ json: { reason, load_id } }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "23279a2a-b811-4977-99f5-275eddb973ec",
+      "name": "Safe to Delete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3530,
+        375
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.reason === null }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "f3752c0f-0da9-4f3e-a31c-5efe61a228ae",
+      "name": "Delete Load Rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3720,
+        375
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.prices_table }}"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "load_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.load_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "710de9c3-ac0f-4d5a-897a-6fb20b42d2a8",
+      "name": "Record Deleted Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        375
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const target = $('Pre-Delete Check').first(0, $runIndex).json.load_id;\nconst deleted = $input.all().map(({ json }) => json).filter(row => Number.isInteger(row.id));\nif (deleted.some(row => row.load_id !== target)) throw new Error('Delete returned rows outside the requested load');\nreturn [{ json: { load_id: target, rows_deleted: deleted.length } }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "93c827bd-8895-4862-a766-c7c6397ed9d5",
+      "name": "Release Prune Lock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        -130
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prune Config').first().json.lock_table }}"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "prune_execution_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "active": false
+          },
+          "schema": [
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 200,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "e69647b2-ae13-4a28-9e91-bb4c2e4cb716",
+      "name": "Prune Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1210,
+        -130
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const outcome = $('Capture Prune Outcome').all(0)[0]?.json ?? { reason: 'error: could not capture prune outcome' };\nconst released = $input.first().json;\nconst id = String($execution.id);\nconst acquired = $('Insert Prune Lock').isExecuted && Boolean($('Insert Prune Lock').all(0)[0]?.json.prune_execution_id);\nconst lock_released = !released.error && (!acquired || (released.prune_execution_id === id && released.active === false));\nconst reason = !lock_released ? 'error: failed to release prune lock' : outcome.reason ?? null;\nreturn [{ json: {\n  status: reason ? 'aborted' : 'ok',\n  prune_execution_id: id,\n  prune_started_at: $('Confirm Sole Lock').isExecuted ? $('Confirm Sole Lock').all(0)[0]?.json.prune_started_at ?? null : null,\n  dry_run: $('Prune Config').first().json.dry_run,\n  protected_load_ids: outcome.protected_load_ids ?? [],\n  eligible_load_ids: outcome.eligible_load_ids ?? [],\n  deleted_load_ids: outcome.deleted_load_ids ?? [],\n  rows_deleted: outcome.rows_deleted ?? 0,\n  aborted: Boolean(reason),\n  reason,\n  lock_released,\n} }];"
+      }
+    },
+    {
+      "id": "a74386ac-7150-49ce-82cd-32ed27f87492",
+      "name": "Compute Eligible Loads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2170,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ingestionRows = $input.all().map(({ json }) => json).filter(row => Number.isInteger(row.id));\nconst snapshot_max_log_id = ingestionRows.reduce((max, row) => Math.max(max, row.id), 0);\nif (ingestionRows.some(row => row.state === 'in_progress')) {\n  return [{ json: { reason: 'in_progress_ingestion', snapshot_max_log_id } }];\n}\n\nconst verified = ingestionRows.filter(row => row.state === 'verified' && row.ingestion_ok === true)\n  .sort((a, b) => b.id - a.id);\nconst { grace_minutes } = $('Prune Config').first().json;\nconst cutoff = Date.parse($('Confirm Sole Lock').first().json.prune_started_at) - grace_minutes * 60_000;\nconst protectedIds = new Set(verified.slice(0, 2).map(row => row.prices_load_id));\nfor (let i = 2; i < verified.length; i++) {\n  if (Date.parse(verified[i - 1].timestamp) >= cutoff) protectedIds.add(verified[i].prices_load_id);\n}\n\nconst priceRows = $('Read Prices').all().map(({ json }) => json).filter(row => Number.isInteger(row.id));\nconst loads = new Map();\nfor (const row of priceRows) {\n  if (typeof row.load_id !== 'string' || row.load_id.trim() === '') throw new Error('Price row is missing a load_id');\n  const stats = loads.get(row.load_id) ?? { rows: 0, newest: -Infinity, unknownAge: false };\n  const loadedAt = Date.parse(row.loaded_at);\n  stats.rows += 1;\n  if (Number.isFinite(loadedAt)) stats.newest = Math.max(stats.newest, loadedAt);\n  else stats.unknownAge = true;\n  loads.set(row.load_id, stats);\n}\n\nconst candidateIds = [];\nfor (const [loadId, stats] of loads) {\n  if (stats.unknownAge || stats.newest >= cutoff) protectedIds.add(loadId);\n  if (!protectedIds.has(loadId)) candidateIds.push(loadId);\n}\ncandidateIds.sort();\nreturn [{ json: {\n  reason: null,\n  snapshot_max_log_id,\n  protected_load_ids: [...protectedIds].sort(),\n  eligible_load_ids: candidateIds,\n  eligible_rows: candidateIds.reduce((count, loadId) => count + loads.get(loadId).rows, 0),\n} }];"
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Run Prune": {
+      "main": [
+        [
+          {
+            "node": "Prune Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prune Config": {
+      "main": [
+        [
+          {
+            "node": "Read Locks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Locks": {
+      "main": [
+        [
+          {
+            "node": "Check No Active Lock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check No Active Lock": {
+      "main": [
+        [
+          {
+            "node": "Lock Available?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock Available?": {
+      "main": [
+        [
+          {
+            "node": "Insert Prune Lock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Prune Lock": {
+      "main": [
+        [
+          {
+            "node": "Re-read Locks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-read Locks": {
+      "main": [
+        [
+          {
+            "node": "Confirm Sole Lock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Sole Lock": {
+      "main": [
+        [
+          {
+            "node": "Sole Lock Held?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sole Lock Held?": {
+      "main": [
+        [
+          {
+            "node": "Read Prices",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Prices": {
+      "main": [
+        [
+          {
+            "node": "Read Ingestion Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Ingestion Log": {
+      "main": [
+        [
+          {
+            "node": "Compute Eligible Loads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capture Prune Outcome": {
+      "main": [
+        [
+          {
+            "node": "Release Prune Lock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Release Prune Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete or Dry Run?": {
+      "main": [
+        [
+          {
+            "node": "List Eligible Loads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Eligible Loads": {
+      "main": [
+        [
+          {
+            "node": "Loop Eligible Loads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Eligible Loads": {
+      "main": [
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recheck Lock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck Lock": {
+      "main": [
+        [
+          {
+            "node": "Recheck Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck Log": {
+      "main": [
+        [
+          {
+            "node": "Pre-Delete Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pre-Delete Check": {
+      "main": [
+        [
+          {
+            "node": "Safe to Delete?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe to Delete?": {
+      "main": [
+        [
+          {
+            "node": "Delete Load Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Load Rows": {
+      "main": [
+        [
+          {
+            "node": "Record Deleted Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Deleted Rows": {
+      "main": [
+        [
+          {
+            "node": "Loop Eligible Loads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Prune Lock": {
+      "main": [
+        [
+          {
+            "node": "Prune Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prune Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Eligible Loads": {
+      "main": [
+        [
+          {
+            "node": "Delete or Dry Run?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Capture Prune Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "pinData": {},
+  "versionId": "34f071aa-1699-41ee-bd49-b75360c79958",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "tags": [],
+  "description": "Previews or prunes aged price loads under a maintenance lease. Rechecks the lock and ingestion log before each load deletion and reports the affected load IDs.",
+  "nodeGroups": [
+    {
+      "id": "a45c9a7a-4d87-47bf-b301-fdd81b8070bd",
+      "name": "Acquire, inspect and prune",
+      "description": "Acquire the lease, read prices before the log, then check both again before each exact load ID delete.",
+      "nodeIds": [
+        "1906ce47-0bb8-4481-8c3e-e1e219fd9ba2",
+        "5a9cac15-915f-499e-8b67-2596f0f50f1d",
+        "1ec46e71-0771-4091-b3bf-ad979e13f8d0",
+        "ab6b2610-2048-46da-95e3-b45fd3488a9f",
+        "3fc95494-dcd3-4f26-b0e2-6870fc75e13b",
+        "7ba2fc89-531f-4846-88df-f37792c17bcc",
+        "ef66c12d-6e2d-49a1-bfee-8d2260709502",
+        "64c1be65-bca3-4cdd-a17e-ce5ca4504575",
+        "2058914c-c2c6-42e4-82ed-742cc210df24",
+        "5d10761b-ffa8-4974-9fbd-c20b0ad719c3",
+        "b3d81b4c-02a3-4a2a-b976-f3a1dc7f9aba",
+        "2682e738-903a-44c4-867c-96f8eaa58f43",
+        "fdc0ed93-b19b-4aa5-97e9-1a906f7172d8",
+        "dc75577f-4bfb-4ee9-b3a1-9ad48f94013e",
+        "98e8eaaf-1d46-44d8-bc77-571e59888605",
+        "f7a8155a-fdd7-4e5b-8714-eb2d7241943f",
+        "23279a2a-b811-4977-99f5-275eddb973ec",
+        "f3752c0f-0da9-4f3e-a31c-5efe61a228ae",
+        "710de9c3-ac0f-4d5a-897a-6fb20b42d2a8",
+        "a74386ac-7150-49ce-82cd-32ed27f87492"
+      ]
+    },
+    {
+      "id": "9a0f7c3b-e16e-40c3-b855-517e0078de22",
+      "name": "Release and summarize",
+      "description": "Release only this run’s lease and return the affected load IDs and row count.",
+      "nodeIds": [
+        "93c827bd-8895-4862-a766-c7c6397ed9d5",
+        "e69647b2-ae13-4a28-9e91-bb4c2e4cb716"
+      ]
+    }
+  ]
+}

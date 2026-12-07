@@ -1,0 +1,219 @@
+# T07: Build Answer Record and Build Error Record (HQ#69)
+
+> **Status: DRAFT for Leo's approval (Claude, 2026-12-06).** Phase 3, first of three tasks:
+> - **T07 (this task):** the deterministic logic, at 0 paid calls;
+> - **T08:** `GE · agent query`, which copies this task's two Code nodes unchanged;
+> - **T09:** E3, tool-choice accuracy.
+>
+> This task builds and tests the two Code nodes in a harness, with no agent and no model calls. Every case feeds a fixed agent `output` and a fixed `intermediateSteps`.
+
+Goal: implement §6.5's `Build Answer Record` and §6.5 step 4's `Build Error Record` as two n8n Code nodes, and prove every citation, status, control-line, broker-text and audit-row rule on built inputs.
+
+Architecture section: `docs/ARCHITECTURE.md#65-post-agent-code-node-build-answer-record-hq69` (v1.17), with §6.2 (the `intermediateSteps` shape), §3.3 Table 2 (`ge_audit_log`), §5.2–5.4 (tool envelopes) and §9's Phase 3 row. Interface: `docs/component-interfaces-draft.md` §4 (Answer Record) and §5 (audit fields).
+
+Input:
+
+One item per case. In T08 it comes from the AI Agent node; here it comes from a fixture:
+
+```json
+{
+  "chatInput": "What did Apple and Netflix close at on April 9, 2026?",
+  "output": "Apple (AAPL) closed at 260.49 on 2026-04-09 ...",
+  "intermediateSteps": [
+    {
+      "action": { "tool": "get_prices", "toolInput": { "operation": "lookup", "tickers": "AAPL, NFLX", "date_from": "", "date_to": "2026-04-09" }, "log": "…", "messageLog": [], "toolCallId": "call_1", "type": "tool_call" },
+      "observation": "[{\"status\":\"ok\",\"tool\":\"get_prices\",\"results\":[…],\"unsupported_tickers\":[\"NFLX\"],\"supported_tickers\":[…]}]"
+    }
+  ],
+  "execution_id": "fixture-F02",
+  "started_at": "2026-12-07T12:00:00.000Z",
+  "run_config": { "prompt_version": "agent-prompt-v1.5", "agent_node": "3.1", "top_k": 5, "data_revision": "live", "tool_mode": "subworkflow_primary" },
+  "memory_keys": { "news": "ge_poc_news_v1", "filings": "ge_poc_filings_v1" },
+  "chat_model": "gpt-6-luna (temperature omitted)",
+  "embedding_model": "text-embedding-3-small / 512"
+}
+```
+
+`observation` is a JSON string holding an array of envelopes (T01's verified shape). Accept items that are either the envelope itself or `{ "json": envelope }`. A plain-text observation, such as n8n's `There was an error: "…"`, is an unreadable observation.
+
+Output:
+
+One item with two parts, `record` (interface §4) and `audit_row` (§3.3 Table 2):
+
+```json
+{
+  "record": {
+    "status": "ok",
+    "answer": "Apple (AAPL) closed at 260.49 on 2026-04-09 ...\n\nPrices: not among the 23 tracked tickers: NFLX.",
+    "citations": [],
+    "calculations": [{ "ticker": "AAPL", "operation": "lookup", "value": 260.489990234375, "unit": "price" }],
+    "tools_called": ["get_prices"],
+    "evidence_status": "found"
+  },
+  "audit_row": {
+    "timestamp": "…", "execution_id": "fixture-F02", "question": "…", "status": "ok", "evidence_status": "found", "answer": "…",
+    "tools_called": "[{\"tool\":\"get_prices\",\"input\":{…},\"status\":\"ok\",\"evidence_status\":null,\"filters_applied\":null,\"returned_count\":1,\"message\":null}]",
+    "returned_chunk_ids": "[]", "cited_chunk_ids": "[]", "citation_check_passed": true, "citation_fault_detail": null,
+    "agent_status_tag": null, "agent_draft": null, "error_detail": null, "iteration_count": 2, "agent_latency_ms": 0,
+    "chat_model": "gpt-6-luna (temperature omitted)", "embedding_model": "text-embedding-3-small / 512",
+    "memory_keys": "{\"news\":\"ge_poc_news_v1\",\"filings\":\"ge_poc_filings_v1\"}", "run_config": "{…}"
+  }
+}
+```
+
+**`calculations` entries.** Each successful `get_prices` result gives one entry: `{ ticker, operation, value, unit }`. The value depends on the operation:
+- `lookup`: the close, unit `price`;
+- `pct_change`: the `value`, unit `percent`;
+- `range_summary`: its `pct_change`, unit `percent` (or `null`);
+- `latest_n`: the last close, unit `price`.
+
+Keep the full result available for grounding. `price` means the instrument's own currency, which `ge_prices` doesn't store (§3.4).
+
+**Other fields.**
+- `iteration_count` is the number of model turns. If the steps don't show which calls shared a turn, use the number of `intermediateSteps` plus 1 (an upper bound when tools were bundled), and say which method you used.
+- `agent_latency_ms` is `Date.now() − started_at` (it reads near 0 in the harness).
+
+Nodes expected:
+
+A temporary harness, `GE · answer record tests (HQ#69, temporary)`, exported to `n8n/ge-answer-record-tests.json`:
+
+| Node | Type | Purpose |
+|---|---|---|
+| `Run Answer Record Tests` | manualTrigger | Start |
+| `Fixture Cases` | code | Emits one item per case below, each with its expected `record` fields and `audit_row` fields |
+| `Build Answer Record` | code, run once **for each item** | The production node. T08 copies it byte for byte |
+| `Build Error Record` | code, run once for each item | The production node for the agent-failed and `Build Answer Record`-threw paths. The harness feeds it the error-output shape: `{ error: { message }, intermediateSteps? }` plus the context fields |
+| `Compare to Expected` | code | Compares each item with its expected values; outputs pass or fail per case, with the differing fields |
+| `Test Report` | code | Totals |
+
+Both production nodes read only their input item, and no other node by name. In T08 they sit right after the agent, and there are no fixtures.
+
+**Rules (§6.5, in this order: step 1 → 2a → 2b → step 3, Priorities 2–3 → 2c → Priority 1 → step 4)**
+
+1. **Normalize.** For each step:
+   - Parse `observation`, then read its first envelope.
+   - An envelope without a known `status` (`ok | insufficient_evidence | unsupported | error`), or an unparseable observation, counts as that tool's `status: "error"` with `message` "Unreadable tool observation".
+   - Build `tools_called`: the ordered tool names for the record, plus the audit entries `{ tool, input, status, evidence_status, filters_applied, returned_count, message }`. `message` is the envelope's, or `null`. `returned_count` is `items.length` for searches and `results.length` for `get_prices`.
+   - Collect `returned_chunk_ids` from every search item, and `calculations` from each `get_prices` call with `status: "ok"`.
+2. **2a, control line.** If the last non-blank line is exactly one of these, store its value as `agent_status_tag` and remove the line:
+   - `STATUS_OVERRIDE: insufficient_evidence`
+   - `STATUS_OVERRIDE: unsupported`
+   - `STATUS_OVERRIDE: ambiguous`
+
+   If the remaining text still matches `/status[\s_-]*override/i`, it's a control-line fault (`error_detail.stage: "control_line"`).
+3. **2b, citation markers.** Find markers exactly as §6.5 step 2b lists them:
+   - bracketed IDs, with the prefix, digit-only and D4-shape rules, and the Markdown-link exception;
+   - anything inside `【…】`;
+   - unbracketed `news:` / `filing:` / `filings:` with no space after the colon.
+
+   Take the ID part before the first `|` and split it on `,` and `;`. Sort each ID with the constant `^(?:N\d{4}|[A-Z]+-p\d{3}-c\d{2})$` into `malformed_citations`, `invalid_citations` (well-formed, but not returned) or `valid_citations`. Any malformed or invalid ID is a citation fault with `reason: "invalid_or_malformed_id"`.
+4. **Step 3, Priorities 2 and 3 (provisional status).**
+   - Usable evidence is any search with `evidence_status` `found` or `weak`, or any `get_prices` call with `status: "ok"` and at least one result. With usable evidence, the provisional status is `ok`. `evidence_status` is `found` if any search found or prices are ok, else `weak`.
+   - Otherwise `evidence_status` is `none`, and the status comes from these cases, checked in order:
+     - **no tool ran:** the tag, or `insufficient_evidence` by default;
+     - **every call `unsupported`:** `unsupported`;
+     - **anything else:** `insufficient_evidence`.
+
+     The tag is ignored once any tool ran.
+5. **2c, grounding (only when 2b found no fault and the provisional status is `ok`).**
+   - When a search returned usable chunks, require at least one valid citation. **Exception:** none is needed if `calculations` is non-empty and passes the price check below. This proxy for §6.5's "relied solely on `get_prices`" keeps the hole Leo left open in question 20(b).
+   - When `calculations` is non-empty, every calculation's ticker and its exact `actual_date`, or `start.date` and `end.date`, must appear in the agent's text, before any step-4 lines are added.
+   - Failures give `reason` `missing_document_citation` or `missing_price_grounding`.
+6. **Priority 1 (any fault means `status: "error"`):** a tool error, a control-line fault, or a citation fault. If several apply, the first in this order sets the text: tool, control line, citation. All of them are recorded.
+7. **Step 4, broker text.** The exact texts are below.
+   - **`ok`:** the agent's text (tag line removed), then a blank line and the fixed price disclosure lines from **every** `get_prices` call, whatever its status. That's one insufficient-observations line per `insufficient_tickers` entry and one not-tracked line per non-empty `unsupported_tickers`. Identical lines appear once, in call order; with none, nothing is added.
+   - **`insufficient_evidence` / `unsupported`:** the refusal heading, then the per-tool lines, then the coverage line.
+   - **`ambiguous`:** the clarification text only.
+   - **`error`:** the fixed text for the fault.
+
+   On `insufficient_evidence`, `unsupported` and `ambiguous`, `agent_draft` keeps the agent's text with the tag line removed. On `ok` it's `null`. On `error`, the draft goes in `error_detail.raw_answer` or `citation_fault_detail.raw_answer`.
+8. **Record fields.**
+   - `citations` is `valid_citations`.
+   - On `error`, `calculations` is empty, and `citations` is also empty unless the fault is a citation fault, which keeps `valid_citations`.
+   - `evidence_status` is the computed value when tool results exist, else `none`.
+   - Invariant: `insufficient_evidence`, `unsupported` and `ambiguous` always go with `evidence_status: "none"`.
+
+**Exact fixed texts (§6.5 step 4)**
+
+- Refusal heading: `I can't answer this from the data.`
+- Price, insufficient observations: `Prices: not enough observations for <ticker> in that period; its data runs from <available_from> to <available_to>.`
+- Price, not tracked: `Prices: not among the <supported_tickers.length> tracked tickers: <unsupported_tickers joined by ", ">.`
+- Filings not covered: `10-Q filings: only Alphabet, Amazon, Apple and Tesla are covered.`
+- News none: `News: no matching articles were retrieved in today's search.`
+- Filings none: `10-Q filings: no matching excerpts were retrieved in today's search.`
+- Coverage: `The data covers news from 2026-04-17 to 2026-04-22 12:28:08 UTC, prices for 23 tickers from 2025-10-23 to 2026-04-23, and excerpts of the 10-Qs of Alphabet, Amazon and Tesla (quarter ended 2026-03-31) and Apple (quarter ended 2026-03-28). Filing dates are not in the data.`
+- Clarification: `Please specify which company, ticker, or time period you are asking about so I can check the relevant data.`
+- Agent failed, control line, `Build Answer Record` threw: `I couldn't complete this request, so there is no answer to show. Please try again. Reference: <execution_id>.`
+- Tool failed: `I can't give you a complete answer: <failed tools> isn't available right now. Nothing has been filled in from other sources. Please try again. Reference: <execution_id>.` The tools are named `news search`, `filings search` and `the price lookup`, joined by `, ` with `and` before the last.
+- Citation fault: `Unable to verify one or more source citations in the generated response. Please retry or review the audit log. Reference: <execution_id>.`
+
+Lines are joined with a newline, and the refusal heading is followed by a blank line. Report any wording difference from §6.5 rather than choosing yourself.
+
+Test data:
+
+Every case is a fixture: an agent `output` plus `intermediateSteps` whose envelopes follow the tools' accepted contracts (T03–T05).
+- Use real ids and values: `N0000`, `N0305`, `N0489`, `TSLA-p125-c02`, and AAPL's 2026-04-09 close of 260.489990234375 from load 113.
+- Build at least four envelopes from saved outputs of real runs, to confirm the shape: T03 child 38 (P08), T04 execution 151 (Q01), T05 execution 134, and one `none` reply. Read them through n8n or MCP; database reads stay read-only (question 37).
+
+Acceptance criteria:
+
+All 0 paid calls. Each case must match every listed field.
+
+- [ ] **Citations that pass** (`ok`, `citation_check_passed: true`):
+  - A01 `[N0000]` (returned);
+  - A02 `[TSLA-p125-c02]`;
+  - A03 full copied headers for both sources: `[N0000 | DW (English) | "…" | 2026-04-21T11:17:00Z | https://…]` and `[TSLA-p125-c02 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 125]`, both returned;
+  - A04 `[N0000]` together with `[price-to-earnings]`, `[news-driven]`, `[News: Apple CEO Transition](https://example.com/a)`, `[Source: Reuters](https://example.com/b)`, `[N/A]`, `[TSLA]` and `[sic]`. `citations` is `["N0000"]` only.
+- [ ] **Malformed citations** (each beside a valid `[N0000]`; `status: "error"`, citation-fault text, `reason: "invalid_or_malformed_id"`, the bad id in `malformed_citations`, `citations: ["N0000"]`):
+  - B01 `[news:1]`, B02 `[filing:112:1]`, B03 `[N00]`, B04 `[n0000]`, B05 `[TSLA-p125]`, B06 `[AAPL-p88-c4]`, B07 `[news:abc]`, B08 `[1]`, B09 `[price:TSLA]`, B10 `[source:1]`;
+  - B11 an unbracketed `news:1`, B12 an unbracketed `filing:112:1`;
+  - B13 `[N0000abc]`.
+- [ ] **Fabricated citation:** C01 `[N0499]` (well-formed, not returned) gives `error`, `invalid_citations: ["N0499"]`, and `raw_answer` holding the draft.
+- [ ] **Grounding:**
+  - D01 a price-only answer naming `AAPL` and `2026-04-09` gives `ok`, `citation_check_passed: true`, `citations: []`;
+  - D02 the same answer without `2026-04-09` gives `error`, `missing_price_grounding`;
+  - D03 search `found`, no citation, no prices gives `error`, `missing_document_citation`;
+  - D04 search `found`, no citation, with a grounded price gives `ok` (the question 20(b) proxy, recorded as such).
+- [ ] **Mixed sources:**
+  - E01 (Q01's narrow window): news `found` and cited, plus `pct_change` AMZN `insufficient_evidence` (1 observation, 2025-10-31 to 2026-04-22). Gives `ok`, with the answer ending in a blank line and then `Prices: not enough observations for AMZN in that period; its data runs from 2025-10-31 to 2026-04-22.`;
+  - E02 prices `ok` and grounded, plus news `none`: `ok`, nothing appended.
+- [ ] **Mixed tickers:**
+  - F01 `lookup ["AAPL","NFLX"]` with `date_to` 2025-10-23 (`insufficient_evidence`) gives `insufficient_evidence`, `evidence_status: "none"`. The text is exactly the heading, a blank line, the AAPL insufficient-observations line (2025-10-24 to 2026-04-20), the NFLX not-tracked line, and the coverage line;
+  - F02 one mixed call for April 9 gives `ok`, the AAPL close, and the answer ends `Prices: not among the 23 tracked tickers: NFLX.`;
+  - F03 separate AAPL (`ok`) and NFLX (`unsupported`) calls give the same text as F02;
+  - F04 AAPL and MSFT on April 17 give `ok` with no line appended;
+  - F05 two calls that both report NFLX give the line once.
+- [ ] **Status partition:**
+  - G01 `search_filings` `ok`/`none` only gives `insufficient_evidence` and the filings-none line;
+  - G02 `get_prices` `unsupported` plus `search_filings` `ok`/`none` gives `insufficient_evidence`;
+  - G03 `get_prices` `unsupported` plus `search_filings` `unsupported` gives `unsupported`, with both lines;
+  - G04 (Q05): `get_prices ["NFLX"]` `unsupported`, `search_news` `ok`/`none` and `search_filings` `unsupported` give `insufficient_evidence`. The audit `tools_called` holds per-call `unsupported` and each `message`, and the `none` call's `message`;
+  - G05 `search_news` `ok`/`none` only gives `insufficient_evidence`.
+- [ ] **Control line:**
+  - H01 no tool, with the tag `insufficient_evidence` (a "filed this week" question): `insufficient_evidence`, the heading and coverage line only, `agent_status_tag` set, the draft in `agent_draft` without the tag line;
+  - H02 no tool, no tag (an answer from memory): `insufficient_evidence`, the draft kept;
+  - H03 no tool, tag `ambiguous`, and a draft containing a factual premise: the clarification text only, the premise only in `agent_draft`;
+  - H04 `search_filings` `found`, cited, plus a tag: the tag is ignored, the tag line removed and logged, `ok`;
+  - H05 `search_filings` `found`, uncited, plus a tag: `error`, `missing_document_citation`;
+  - H06–H11 control-line faults: each gives `error`, `stage: "control_line"`, the agent-failed text, and the line never in `answer`. The cases are wrong case, bold, an unknown value, the tag repeated twice, the tag followed by more text, and `status-override` inside quoted article text;
+  - H12 a `none` search, then an answer from memory: `insufficient_evidence`, fixed text, draft kept.
+- [ ] **Errors:**
+  - I01 `search_news` returns the empty-store `error`: `error`, `stage: "tool"`, text naming `news search`, `failed_tools` with the message, the draft as `raw_answer`;
+  - I02 `get_prices` observation `There was an error: "boom"`: a tool error naming `the price lookup`;
+  - I03 two failed tools are both named;
+  - I04 a tool error plus a citation fault: the tool text wins, and both are recorded;
+  - I05 `Build Error Record` for the agent's Max Iterations error: the agent-failed text, `stage: "agent"`, `tools_called` from any steps the error output carries, else `[]`;
+  - I06 `Build Error Record` after `Build Answer Record` threw: the same text, `stage: "answer_record"`.
+- [ ] **Audit row:** for A01, F01, H03 and I01, `audit_row` has all 20 Table 2 columns:
+  - JSON columns are strings, and `citation_check_passed` is a boolean;
+  - `agent_draft` follows rule 7;
+  - `citation_fault_detail` and `error_detail` are `null` when not used.
+- [ ] **Invariant:** across every case, `insufficient_evidence`, `unsupported` and `ambiguous` go with `evidence_status: "none"`.
+- [ ] **Benchmarks:** a T07 section in `docs/benchmarks.md` with the case table, pass or fail, and 0 paid calls.
+- [ ] **Exports:** the harness exported; the two production nodes are named exactly as above; no keys.
+
+Out of scope:
+
+- The agent, its prompt, the tools' wiring, the audit write, the judge hook and live questions (T08). E3 (T09).
+- The E10 built-in fallback's `Normalize Fallback Observations` (Phase 5).
+- Any change to the tool workflows, `docs/ARCHITECTURE.md` or the interface. If a §6.5 rule can't be implemented as written, stop and report it under Open questions.

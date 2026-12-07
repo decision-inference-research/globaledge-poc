@@ -1,6 +1,8 @@
 # T02: GE · ingestion (HQ#63)
 
-> **Status: APPROVED by Leo (2026-12-06). Ready for Codex once T03 is accepted** (Claude, 2026-12-06; rewritten for D4 after `ARCHITECTURE.md` v1.17). Leo's decisions, all 2026-12-05 unless dated:
+> **Status: APPROVED by Leo (2026-12-06). Active: T03 was accepted on 2026-12-06. Split on Leo's instruction (2026-12-06):** this task builds the whole workflow and proves one clean load. The robustness tests (missing batches, forced failures, the lock and the repeated-key guard) moved to `docs/tasks/T02b-ingestion-robustness.md`, which runs later. T04 and T05 need only this task.
+>
+> **Spec history:** rewritten by Claude for D4 on 2026-12-06, after `ARCHITECTURE.md` v1.17. Leo's decisions, all 2026-12-05 unless dated:
 > - ingest Chris's D4 (`data/out/`, PR #5 `a2916a5`), not the raw files (question 12b);
 > - keep D4's 489 news rows (27b);
 > - drop its 16 cover and contents filing chunks (27);
@@ -8,9 +10,9 @@
 > - run locally only (13);
 > - prices from D4's `price_records.csv` (33a, 2026-12-06).
 >
-> Two things must happen before the first live run:
-> 1. **Merge `origin/main` into `leon/week-2-architectural-design`**, so `data/out/` exists at `/home/node/.n8n-files/data/out` and the specs stay in the working copy. Don't just check out `main`: until this branch is merged, `main` has v1.16 and none of the T02–T05 specs. Getting this branch onto `main` through a PR first works too.
-> 2. **Let T03 finish first.** T03's test harness refuses to run once a real price load exists, so this run must come after T03's tests have passed and cleaned up.
+> Before the first live run (both done):
+> 1. **`origin/main` merged into `leon/week-2-architectural-design`** (`fea681f`, 2026-12-06), so `data/out/` exists at `/home/node/.n8n-files/data/out` and the specs stay in the working copy. Don't just check out `main`: until this branch is merged, `main` has v1.16 and none of the T02–T05 specs. Getting this branch onto `main` through a PR first works too.
+> 2. **T03 is done** (accepted 2026-12-06; its tables read back empty). Don't run or delete T03's harness: its canvas screenshot is still pending, and it refuses to run once a real price load exists.
 
 Goal: load D4's news, 10-Q chunks and prices from `data/out/` into two fresh vector stores and the `ge_prices` table on n8n `3.4`, with citation headers and tags attached before embedding, and prove the load with E0 before anything reads it.
 
@@ -162,17 +164,18 @@ There is one sentinel per 200-item insert batch, in file order. Each probe's top
 |---|---|---|---|
 | News | 1 (0–199, `N0000`–`N0200`) | `N0000` (0) | `Apple switches CEO: What it means for the iPhone maker` |
 | News | 2 (200–399, `N0202`–`N0408`) | `N0305` (300) | `J.P. Morgan lifts S&P 500 year-end target to 7,600 on AI-driven earnings` |
-| News | 3 (400–488, `N0409`–`N0499`) | `N0489` (478) | `Amazon Gets a Double Upgrade From BofA and KeyBanc Ahead of Earnings` |
+| News | 3 (400–488, `N0409`–`N0499`) | `N0489` (478) | `Amazon Gets a Double Upgrade From BofA and KeyBanc Ahead of Earnings: Is $325 the New Floor?` |
 | Filings | 1 (0–199, `GOOGL-p004-c01`–`AAPL-p083-c01`) | `GOOGL-p029-c01` (57) | its first 200 characters (the DOJ Search lawsuit paragraph) |
 | Filings | 2 (200–344, `AAPL-p083-c02`–`TSLA-p126-c02`) | `TSLA-p125-c02` (336) | its first 200 characters (`ITEM 1A. RISK FACTORS` …) |
 
-Positions count kept items only. If your insert order differs from file order, recompute the batches and say so. Don't reword a query to make a probe pass.
+Positions count kept items only. If your insert order differs from file order, recompute the batches and say so. Don't reword a query to make a probe pass. *(Corrected 2026-12-06, Codex's question 35: `N0489`'s query is its full title; an earlier version of this table cut it short.)*
 
 **Safety rules**
 
 1. `Check Fresh Keys and Lock` stops the run before any file is read if `ge_ingestion_log` already has either key, or if a prune holds an active unexpired lock. A run that registered its row and then crashed leaves `state: "in_progress"`: it blocks every prune until the operator, having checked that no execution is running, marks it `aborted` (§4.4). Bump `key_version` after any run that fails.
 2. The three `Check …` nodes throw before their lane's Insert. Structural rules (unique ids, required fields, lengths, parse) always apply. The exact counts below apply to D4 at `a2916a5`; if `data/out/` changes, they must be re-measured, not edited to match.
 3. Build and pass every free check with both Insert nodes and the whole E0 lane disabled. Turn them on for the first paid run only then.
+4. Build every safety node in the Nodes table here, even though T02b tests them: `Check Fresh Keys and Lock`, `Register Ingestion`, both lock re-checks, `Mark Aborted` and the `failed` and `aborted` paths of `Finalize Ingestion Log`. T02b must find nothing to add.
 
 **Build notes**
 
@@ -182,7 +185,7 @@ Positions count kept items only. If your insert order differs from file order, r
 - Data Table Get returns **50 rows** unless Return All is on. Without it, `Read ge_prices` can't reach 500.
 - The memory key is a resource locator: `{ "__rl": true, "mode": "id", "value": "={{ … }}" }`. Confirm the resolved value in the execution. If the node won't expand the expression, put the literal key on each Insert and Probe node and say so in the sticky note.
 - A load node runs once per query item and returns up to 5 items each. Group by `pairedItem`, not by position.
-- The vectors are saved in the execution record. Expect several MB per run.
+- The vectors are saved in the execution record. Expect several MB per run. **Never read a whole live execution back** (834 embeddings × 512 numbers). Read only the items of `Ingestion Summary`, `Summarise …`, the `Check …` nodes and the probe results, and leave out vector fields.
 - `Summarise …` nodes and the Merge keep the E0 lane running once. Reorder nothing so that E0 can start before all three lanes end.
 - Build through MCP. List any CLI or owner-session step in the handoff, as for T01. Don't touch `ge_phase0_*` or T03's fixtures.
 
@@ -221,31 +224,16 @@ Free checks, 0 paid calls (Inserts and E0 lane disabled; the price lane is free 
   - strings such as `0700.HK` and `EURUSD=X` survive unchanged;
   - each run adds one load of 500 rows under its own `load_id` and changes no other row.
 
-Live run (first paid run, then every later run logged):
+Live run (first paid run, then every later run logged). The robustness tests are in T02b:
 
 - [ ] **Stores:** both Inserts emit exactly 489 and 345 items, so nothing was re-split. Every item's first line is its header, and it carries the metadata in Output. Record the stored type of `filing_page_pdf`, `is_sample` and `matched_tickers`.
 - [ ] **E0 news:** each of the three queries returns 5 items. All are `source_type: "news"`, with `chunk_id`, `title`, `outlet`, `url`, `published_at` and `story_group_id`, `is_sample: false`, and no repeated `chunk_id`. Each top 5 holds its sentinel (`N0000`, `N0305`, `N0489`), and no excluded id (such as `N0201`) ever appears.
 - [ ] **E0 filings:** each of the two queries returns 5 items, all `source_type: "filing"`, with valid `company`, `ticker`, `filing_period_end`, `filing_page_pdf` and `section`, and no repeated `chunk_id`. Each top 5 holds its sentinel (`GOOGL-p029-c01`, `TSLA-p125-c02`).
-- [ ] **Removed batch** (paid; count the calls): a throwaway news key loaded with batches 2 and 3 only, and a throwaway filings key loaded with batch 2 only, each fail E0 with `ingestion_ok: false`. Retire both keys afterwards.
 - [ ] **E0 prices:** for this run's `load_id`, exactly 500 rows and 23 tickers, AAPL 26, no repeated ticker and date, all `is_sample: false`.
-- [ ] **Failed reload and skew** (0 paid calls where possible: probes may be pinned; a verified load already active, a throwaway `key_version` per run). Run three forced failures:
-  - (a) a run whose price insert is forced to fail;
-  - (b) a run forced to insert 499 rows;
-  - (c) a run whose news or filings probe is forced to fail while prices pass.
-
-  Each leaves the previous load's 500 rows unchanged and still the newest row with `ingestion_ok: true`. Show the reads. No run, passing or failing, deletes a price row: `ge_prices` grows by 500 rows per completed insert.
 - [ ] **Vectors** have 512 numbers on insert and on probes.
 - [ ] **Log:** one `ge_ingestion_log` row with every §3.3 Table 4 field, read back and shown.
-- [ ] **Fresh-key guard:** a second run with the same `key_version` stops at `Check Fresh Keys and Lock` with 0 paid calls and no change to any of the three tables.
-- [ ] **Maintenance lock** (0 paid calls; a test lock row inserted by hand, probes pinned or disabled):
-  - (a) an active unexpired lock stops the run at `Check Fresh Keys and Lock` before any file is read;
-  - (b) a lock inserted after `Register Ingestion` makes the run mark its row `aborted` and insert no price row;
-  - (c) a lock inserted before `Finalize Ingestion Log` makes the row `aborted` with `ingestion_ok: false`, and the previous load stays active;
-  - (d) an expired lock row (`expires_at` in the past) blocks nothing.
-
-  Show the `state` of each run's row. The prune side and the delayed-prune test belong to the prune task.
 - [ ] **Price tool reads it** (0 paid calls, if T03 is accepted): after the accepted run, `GE · price tool` with `lookup` `["AAPL"]`, `date_from: "2026-04-09"` returns close 260.489990234375 with `is_sample: false`, read from this run's `load_id`.
-- [ ] **Paid calls**, counted from execution data as in T01, per execution, in the handoff and `docs/benchmarks.md`. One clean run should make 10 embedding calls (3 news batches, 2 filing batches, 5 probes) and 0 chat calls. Explain any difference.
+- [ ] **Paid calls**, counted from execution data as in T01, per execution, in the handoff and `docs/benchmarks.md`. One clean run should make 10 embedding calls (3 news batches, 2 filing batches, 5 probes) and 0 chat calls; T02 needs one clean run, so about 10 in all, plus any failed runs. Explain any difference.
 - [ ] `docs/benchmarks.md` has one row per execution and one for the free checks, with ingest wall time per lane. Stubbed or disabled-node checks are labelled as such.
 - [ ] Canvas screenshot with **no collapsed groups and no crossing wires**, readable at slide size. Export matches the instance. No keys in any file.
 - [ ] The handoff and `STATUS.md` (**Vector stores loaded**) name the keys of the accepted run. A container restart empties the stores and needs a new version.
@@ -253,6 +241,7 @@ Live run (first paid run, then every later run logged):
 Out of scope:
 
 - The search tools (T04, T05), `get_prices` (T03, except the read check above), the agent, the judge, score cutoffs (E8) and retrieval quality (E2).
+- The robustness tests: missing-batch stores, forced failures, the maintenance lock and the repeated-key guard (T02b).
 - `Prune Old Price Loads` (`ARCHITECTURE.md` §4.4): a separate manual workflow with its own task, after T02.
 - The raw `data/*.csv` and PDF path (retired in v1.17), choosing chunk size or overlap (E9), and changing D4's files.
 - Deleting T01's workflows or keys, changing container settings, and creating or editing credentials (Leo).

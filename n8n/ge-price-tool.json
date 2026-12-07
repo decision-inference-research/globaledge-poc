@@ -1,0 +1,438 @@
+{
+  "updatedAt": "2026-12-06T05:13:35.118Z",
+  "createdAt": "2026-12-06T05:13:35.118Z",
+  "id": "AhrFodJ6ev7Tpby8",
+  "name": "GE · price tool (HQ#70)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "443fced2-1ddb-468c-9432-e5621df683fa",
+      "name": "Workflow guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": "## Price snapshot · HQ#70\n2026-12-06 · Read ge_maintenance_lock, ge_ingestion_log and ge_prices.\n\nInput: operation, tickers and optional dates. Output: one get_prices reply with observed dates, values and availability.",
+        "width": 550,
+        "height": 180
+      }
+    },
+    {
+      "id": "a40dea25-a4e3-40d0-9b32-14597b9c9e6f",
+      "name": "When Called by Agent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "operation",
+              "type": "string"
+            },
+            {
+              "name": "tickers",
+              "type": "array"
+            },
+            {
+              "name": "date_from",
+              "type": "string"
+            },
+            {
+              "name": "date_to",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7f3ebac7-4868-4536-a423-6dae7a917750",
+      "name": "Read Maintenance Lock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "operation": "get",
+        "resource": "row",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_maintenance_lock"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "eq",
+              "keyValue": "={{ true }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 200,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "13f988fb-f167-4048-b1c9-021fce1d36dd",
+      "name": "Check Lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{locked:$input.all().some(({json:r}) => r.active === true && Date.now() < Date.parse(r.expires_at))}}];"
+      }
+    },
+    {
+      "id": "2250f83e-0f29-456f-8268-59aa0faf97f3",
+      "name": "Lock Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.locked }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c162e8ea-274b-4315-8944-1b588567070c",
+      "name": "Maintenance Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -170
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\"status\": \"error\", \"tool\": \"get_prices\", \"message\": \"Price snapshot maintenance is in progress. Please retry shortly.\", \"results\": []}}];"
+      }
+    },
+    {
+      "id": "8f3f4c22-a944-4844-876f-d5afde9876a5",
+      "name": "Read Active Price Load",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        0
+      ],
+      "parameters": {
+        "operation": "get",
+        "resource": "row",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_ingestion_log"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ingestion_ok",
+              "condition": "eq",
+              "keyValue": "={{ true }}"
+            },
+            {
+              "keyName": "state",
+              "condition": "eq",
+              "keyValue": "verified"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 200,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6f0ae5e3-8dc3-45ca-bde0-794072af9974",
+      "name": "Select Active Load",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const row = $input.all().map(i=>i.json).filter(r=>r.id != null).sort((a,b)=>b.id-a.id)[0];\nreturn [{json:row ? {found:true,prices_load_id:row.prices_load_id,prices_rows_resident:row.prices_rows_resident,prices_tickers_resident:row.prices_tickers_resident} : {found:false}}];"
+      }
+    },
+    {
+      "id": "7204a432-1adf-4899-b235-69122bdf77d9",
+      "name": "Active Load Exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.found }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "b7fe4a30-716b-4dcd-b1be-24975632f08a",
+      "name": "Read ge_prices Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1400,
+        0
+      ],
+      "parameters": {
+        "operation": "get",
+        "resource": "row",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_prices"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "load_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.prices_load_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 200,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "cc57e798-a53c-4c91-8149-7022828b152a",
+      "name": "Compute Deterministic Price Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(item => item.json).filter(row => row.id != null);\nconst load = $('Select Active Load').first().json;\nconst args = $('When Called by Agent').first().json;\nconst tool = 'get_prices';\nconst error = message => [{json: {status: 'error', tool, message, results: []}}];\nif (!rows.length || rows.length !== load.prices_rows_resident || new Set(rows.map(r => r.ticker)).size !== load.prices_tickers_resident) {\n  return error('Price snapshot is missing or incomplete. Re-run GE · ingestion.');\n}\nconst {operation} = args;\nif (!['lookup','pct_change','range_summary','latest_n'].includes(operation)) return error('Invalid operation.');\nlet symbols = args.tickers;\nif (typeof symbols === 'string') {\n  try { symbols = JSON.parse(symbols); } catch { symbols = symbols.split(','); }\n}\nif (!Array.isArray(symbols) || symbols.some(t => typeof t !== 'string')) return error('Invalid tickers.');\nconst aliases = new Map(Object.entries({GOOG:'GOOGL', BTC:'BTC-USD', ETH:'ETH-USD', GOLD:'GC=F', OIL:'CL=F'}));\nconst tickers = [...new Set(symbols.map(t => t.trim().toUpperCase()).filter(Boolean).map(t => aliases.get(t) ?? t))];\nif (!tickers.length) return error('Missing tickers.');\nfunction dateArg(value) { return value == null || (typeof value === 'string' && !value.trim()) ? null : value; }\nconst from = dateArg(args.date_from), to = dateArg(args.date_to);\nfor (const [key, value] of Object.entries({date_from: from, date_to: to})) {\n  if (value === null) continue;\n  const time = Date.parse(value);\n  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value) || !Number.isFinite(time) || new Date(time).toISOString().slice(0,10) !== value) return error('Invalid ' + key + '.');\n}\nif (from && to && from > to) return error('date_from is later than date_to.');\nconst supported = 'AAPL AMZN GOOGL TSLA MSFT JPM SAP 0700.HK 7203.T 9984.T AZN.L BHP.AX SHEL.L SPY QQQ BTC-USD ETH-USD CL=F GC=F SI=F EURUSD=X GBPUSD=X USDJPY=X'.split(' ');\nconst results = [], unknown = [], insufficient = [];\nconst requested = to ?? from;\nconst point = ({date, close}) => ({date, close});\nconst bar = ({date,open,high,low,close,volume}) => ({date,open,high,low,close,volume});\nfor (const ticker of tickers) {\n  const history = rows.filter(r => r.ticker === ticker).sort((a,b) => a.date.localeCompare(b.date));\n  if (!history.length) { unknown.push(ticker); continue; }\n  const bounds = {available_from:history[0].date, available_to:history.at(-1).date};\n  let window;\n  if (operation === 'lookup') {\n    window = requested && (requested < '2025-10-23' || requested > '2026-04-23') ? [] : history.filter(r => !requested || r.date <= requested).slice(-1);\n  } else if (operation === 'latest_n') {\n    window = history.filter(r => !to || r.date <= to).slice(-5);\n  } else {\n    window = history.filter(r => (!from || r.date >= from) && (!to || r.date <= to));\n  }\n  if (window.length < (operation === 'pct_change' ? 2 : 1)) {\n    const boundary = operation === 'lookup' ? requested : operation === 'latest_n' ? null : from;\n    insufficient.push({ticker, observations_used:window.length, ...bounds, nearest_prior_date: history.filter(r => boundary && r.date < boundary).at(-1)?.date ?? null});\n    continue;\n  }\n  const first = window[0], last = window.at(-1);\n  const ref = (operation === 'lookup' ? requested : to) ?? '2026-04-22';\n  const days_stale = Math.max(0,(Date.parse(ref)-Date.parse(last.date))/86400000);\n  const result = {ticker, operation, ...bounds, days_stale, is_sample:window.some(r => r.is_sample)};\n  if (ticker === 'SPY') result.instrument_note = 'S&P 500 ETF (not the S&P 500 index)';\n  if (window.some(r => r.ohlc_anomaly)) result.data_quality_warning = 'Source row has high below open or close, or low above them; values shown as recorded.';\n  if (operation === 'lookup') Object.assign(result,bar(last),{requested_date:requested,actual_date:last.date,exact_match:requested ? requested === last.date : days_stale === 0});\n  else {\n    Object.assign(result,{start:point(first), end:point(last), observations_used:window.length});\n    if (operation === 'latest_n') result.observations = window.map(bar);\n    else {\n      const change = window.length === 1 ? null : (last.close-first.close)/first.close*100;\n      Object.assign(result,{unit:'percent',formula:'(close_end - close_start) / close_start * 100'});\n      if (operation === 'pct_change') result.value = change;\n      else Object.assign(result,{min_close:Math.min(...window.map(r=>r.close)),max_close:Math.max(...window.map(r=>r.close)),pct_change:change});\n    }\n  }\n  results.push(result);\n}\nconst reply = {status:results.length ? 'ok' : insufficient.length ? 'insufficient_evidence' : 'unsupported',tool,results};\nif (unknown.length) Object.assign(reply,{unsupported_tickers:unknown,supported_tickers:supported});\nif (insufficient.length) reply.insufficient_tickers = insufficient;\nconst missing = 'ticker(s) not in the 23 tracked price instruments: ' + unknown.join(', ');\nif (reply.status === 'unsupported') reply.message = 'T' + missing.slice(1) + '.';\nif (reply.status === 'insufficient_evidence') {\n  reply.message = 'Insufficient price observations for ' + insufficient.map(r => r.ticker+' (data '+r.available_from+' to '+r.available_to+')').join(', ') + (unknown.length ? '; '+missing : '') + '.';\n  if (insufficient.length === 1) { const {ticker,...detail} = insufficient[0]; Object.assign(reply,detail); }\n}\nreturn [{json:reply}];\n"
+      }
+    },
+    {
+      "id": "3a0b46ed-b063-4ac9-a67d-4305aaaf39a4",
+      "name": "Missing Load Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        170
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\"status\": \"error\", \"tool\": \"get_prices\", \"message\": \"Price snapshot is missing or incomplete. Re-run GE · ingestion.\", \"results\": []}}];"
+      }
+    }
+  ],
+  "connections": {
+    "When Called by Agent": {
+      "main": [
+        [
+          {
+            "node": "Read Maintenance Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Maintenance Lock": {
+      "main": [
+        [
+          {
+            "node": "Check Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Lock": {
+      "main": [
+        [
+          {
+            "node": "Lock Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock Active?": {
+      "main": [
+        [
+          {
+            "node": "Maintenance Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Active Price Load",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Active Price Load": {
+      "main": [
+        [
+          {
+            "node": "Select Active Load",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Active Load": {
+      "main": [
+        [
+          {
+            "node": "Active Load Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Active Load Exists?": {
+      "main": [
+        [
+          {
+            "node": "Read ge_prices Table",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Missing Load Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read ge_prices Table": {
+      "main": [
+        [
+          {
+            "node": "Compute Deterministic Price Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "5b1fc799-a5fb-4d1b-b779-a9dbf12f09df",
+  "activeVersionId": "5b1fc799-a5fb-4d1b-b779-a9dbf12f09df",
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-06T05:13:35.119Z",
+      "createdAt": "2026-12-06T05:13:35.119Z",
+      "role": "workflow:owner",
+      "workflowId": "AhrFodJ6ev7Tpby8",
+      "projectId": "yC9Eo7ImbinjZIVG",
+      "project": {
+        "updatedAt": "2026-11-24T19:40:35.406Z",
+        "createdAt": "2026-11-24T19:33:51.314Z",
+        "id": "yC9Eo7ImbinjZIVG",
+        "name": "admin admin <admin@admin.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "dfa18363-4971-4d6a-9cd3-7f5ac3aa086f"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "T03 initial build",
+    "description": "Implement HQ#70 deterministic price snapshot tests and guards."
+  }
+}

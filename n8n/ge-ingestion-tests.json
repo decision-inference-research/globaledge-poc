@@ -1,0 +1,2512 @@
+{
+  "id": "38WRWfauXSUeUOmH",
+  "name": "GE · ingestion tests (HQ#63, temporary)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "5e80cca7-b60e-4256-b3ea-91f886e93f01",
+      "name": "D4 Ingestion Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -80
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 735,
+        "height": 390,
+        "content": "## T02b ingestion robustness · HQ#63\n**Input** · D4 data and saved probe results from accepted execution 113 for the free tests.\n**Output** · E0 flags, lock and guard outcomes, and unreferenced price loads.\n**Isolated stores** · `ge_t02b_news_vN` and `ge_t02b_filings_vN`. Use a fresh version per run.\n**Tables** · `ge_prices`, `ge_ingestion_log`, `ge_maintenance_lock`\n**Faults** · Skip Batch, Fail Price Insert, Drop One Price Row, Hide Sentinel, Lock After Register, Lock Before Publish.\nEnable only the selected fault. Set `skip_first_batch` for the live batch test and `hide_sentinel` when enabling its named node.\nFor free replays, keep both vector inserts off and supply execution 113's probe pins. Version `v9` is retired.\nTemporary copy · 2026-12-06"
+      }
+    },
+    {
+      "id": "41c009ba-0889-4e5e-b7f9-f40d7efdac01",
+      "name": "Run Ingestion",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "11636376-ff05-48d1-818a-90d0aa5c436f",
+      "name": "Ingestion Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        360
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "889e0673-be56-4cce-853d-9a3d647a7079",
+              "name": "data_dir",
+              "value": "/home/node/.n8n-files/data/out",
+              "type": "string"
+            },
+            {
+              "id": "e1215d41-bbba-4d4e-ab56-b8708d4d72d6",
+              "name": "key_prefix",
+              "value": "ge_t02b",
+              "type": "string"
+            },
+            {
+              "id": "e4eb0217-be2b-432d-8ad2-4b5e530ce855",
+              "name": "key_version",
+              "value": "v9",
+              "type": "string"
+            },
+            {
+              "id": "b75c93fc-8878-421f-a841-2ed9f6a36412",
+              "name": "data_revision",
+              "value": "live",
+              "type": "string"
+            },
+            {
+              "id": "t02b-skip_first_batch",
+              "name": "skip_first_batch",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "t02b-hide_sentinel",
+              "name": "hide_sentinel",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5a6ce154-bea1-45a1-8f64-46e745023b08",
+      "name": "Create ge_prices",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        360
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "ge_prices",
+        "columns": {
+          "column": [
+            {
+              "name": "load_id",
+              "type": "string"
+            },
+            {
+              "name": "loaded_at",
+              "type": "string"
+            },
+            {
+              "name": "date",
+              "type": "string"
+            },
+            {
+              "name": "ticker",
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "open",
+              "type": "number"
+            },
+            {
+              "name": "high",
+              "type": "number"
+            },
+            {
+              "name": "low",
+              "type": "number"
+            },
+            {
+              "name": "close",
+              "type": "number"
+            },
+            {
+              "name": "volume",
+              "type": "number"
+            },
+            {
+              "name": "ohlc_anomaly",
+              "type": "boolean"
+            },
+            {
+              "name": "is_sample",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "12f0436d-a584-44b8-8503-f03ecd263301",
+      "name": "Create ge_ingestion_log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        360
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "ge_ingestion_log",
+        "columns": {
+          "column": [
+            {
+              "name": "timestamp",
+              "type": "string"
+            },
+            {
+              "name": "execution_id",
+              "type": "string"
+            },
+            {
+              "name": "state",
+              "type": "string"
+            },
+            {
+              "name": "data_revision",
+              "type": "string"
+            },
+            {
+              "name": "news_key",
+              "type": "string"
+            },
+            {
+              "name": "filings_key",
+              "type": "string"
+            },
+            {
+              "name": "embedding_model",
+              "type": "string"
+            },
+            {
+              "name": "news_chunk_settings",
+              "type": "string"
+            },
+            {
+              "name": "filings_chunk_settings",
+              "type": "string"
+            },
+            {
+              "name": "prices_load_id",
+              "type": "string"
+            },
+            {
+              "name": "embedding_dimensions",
+              "type": "number"
+            },
+            {
+              "name": "news_rows_processed",
+              "type": "number"
+            },
+            {
+              "name": "news_rows_dropped",
+              "type": "number"
+            },
+            {
+              "name": "filings_chunks_processed",
+              "type": "number"
+            },
+            {
+              "name": "prices_rows_resident",
+              "type": "number"
+            },
+            {
+              "name": "prices_tickers_resident",
+              "type": "number"
+            },
+            {
+              "name": "probe_news_sample_ok",
+              "type": "boolean"
+            },
+            {
+              "name": "probe_filings_sample_ok",
+              "type": "boolean"
+            },
+            {
+              "name": "probe_prices_exact_ok",
+              "type": "boolean"
+            },
+            {
+              "name": "ingestion_ok",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "5c44dc7e-01ee-4c00-baaf-6b30b7ddc949",
+      "name": "Create ge_maintenance_lock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        360
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "ge_maintenance_lock",
+        "columns": {
+          "column": [
+            {
+              "name": "prune_execution_id",
+              "type": "string"
+            },
+            {
+              "name": "started_at",
+              "type": "string"
+            },
+            {
+              "name": "expires_at",
+              "type": "string"
+            },
+            {
+              "name": "active",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "0da73bed-dbdd-430a-a905-9d68551321f7",
+      "name": "Read Ingestion Log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        360
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_ingestion_log"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b5b2caeb-4f50-4c7c-a4f9-e5b755808cf7",
+      "name": "Read Maintenance Lock",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        360
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_maintenance_lock"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e615c4f6-5f4a-4f40-a05b-3933631a2faa",
+      "name": "Check Fresh Keys and Lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst config = $('Ingestion Config').first().json;\nconst news_key = config.key_prefix + '_news_' + config.key_version;\nconst filings_key = config.key_prefix + '_filings_' + config.key_version;\nconst history = $('Read Ingestion Log').all().map(item => item.json);\nif (history.some(row => [row.news_key, row.filings_key].some(key => key === news_key || key === filings_key))) {\n  throw new Error('A memory key has already been used. Increment key_version before running ingestion.');\n}\nif ($input.all().some(({ json }) => json.active === true && Date.parse(json.expires_at) > Date.now())) {\n  throw new Error('Price maintenance prune in progress; retry after prune finishes.');\n}\nreturn [{ json: { ...config, news_key, filings_key } }];\n"
+      }
+    },
+    {
+      "id": "19b3a17d-7aa2-4629-95bf-fb303993fa71",
+      "name": "Read News JSONL",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1790,
+        20
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.data_dir + '/news_records.jsonl' }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "473b6c5c-335d-4c4e-884a-917c9dc3d8d1",
+      "name": "Read Filing Chunks JSONL",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1790,
+        360
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.data_dir + '/filing_chunks.jsonl' }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "cfb594c6-f597-4968-b011-541d98715d3b",
+      "name": "Read Price CSV",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1790,
+        700
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.data_dir + '/price_records.csv' }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "bea3bcf4-660c-4b43-9c1b-719706a89735",
+      "name": "Extract News JSONL",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        2010,
+        20
+      ],
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "4d634646-a7e6-4d92-bde9-eeb8e75c7361",
+      "name": "Filter, Tag & Format News",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2230,
+        20
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst text = $input.first().json.data;\nif (typeof text !== 'string') throw new Error('Expected a JSONL text payload.');\nconst records = text.split(/\\r?\\n/).flatMap((line, index) => {\n  if (!line.trim()) return [];\n  try { return [JSON.parse(line)]; }\n  catch { throw new Error('Invalid JSONL at line ' + (index + 1)); }\n});\nconst is_sample = $('Check Fresh Keys and Lock').first().json.data_revision === 'sample';\n\nconst aliases = [\n  ['AAPL', 'Apple', /\\b(?:AAPL|Apple|Tim Cook|John Ternus)\\b/i],\n  ['AMZN', 'Amazon', /\\b(?:AMZN|Amazon|AWS)\\b/i],\n  ['GOOGL', 'Alphabet', /\\b(?:GOOGL|GOOG|Alphabet|Google)\\b/i],\n  ['TSLA', 'Tesla', /\\b(?:TSLA|Tesla)\\b/i],\n  ['MSFT', 'Microsoft', /\\b(?:MSFT|Microsoft)\\b/i],\n  ['JPM', 'JPMorgan Chase', /\\b(?:JPM|JPMorgan|JP Morgan|J\\.P\\. Morgan|J\\. P\\. Morgan)\\b/i],\n  ['SAP', 'SAP SE', /\\bSAP\\b/],\n  ['0700.HK', 'Tencent', /\\b(?:0700\\.HK|Tencent)\\b/i],\n  ['7203.T', 'Toyota', /\\b(?:7203\\.T|Toyota)\\b/i],\n  ['9984.T', 'SoftBank', /\\b(?:9984\\.T|SoftBank)\\b/i],\n  ['AZN.L', 'AstraZeneca', /\\b(?:AZN\\.L|AstraZeneca)\\b/i],\n  ['BHP.AX', 'BHP Group', /\\bBHP\\b/],\n  ['SHEL.L', 'Shell', /\\b(?:SHEL\\.L|SHEL)\\b/i, /\\bShell\\b/],\n  ['SPY', 'S&P 500 ETF', /\\b(?:SPY|S&P 500)\\b/i],\n  ['QQQ', 'NASDAQ 100 ETF', /\\b(?:QQQ|Nasdaq 100|Nasdaq-100)\\b/i],\n  ['BTC-USD', 'Bitcoin', /\\b(?:BTC|Bitcoin)\\b/i],\n  ['ETH-USD', 'Ethereum', /\\b(?:ETH|Ethereum)\\b/i],\n  ['CL=F', 'Crude Oil Futures', /\\b(?:WTI|crude oil)\\b/i],\n  ['GC=F', 'Gold Futures', /\\bgold\\b/i],\n  ['SI=F', 'Silver Futures', /\\bsilver\\b/i],\n  ['EURUSD=X', 'EUR/USD', /\\b(?:EUR\\/USD|EURUSD)\\b/i],\n  ['GBPUSD=X', 'GBP/USD', /\\b(?:GBP\\/USD|GBPUSD|British pound)\\b/i],\n  ['USDJPY=X', 'USD/JPY', /\\b(?:USD\\/JPY|USDJPY)\\b/i],\n];\nconst dropped = [];\nconst decoded = [];\nconst kept = [];\nfor (const row of records) {\n  if (row.retrievable !== true) {\n    dropped.push(row.news_id);\n    continue;\n  }\n  const { news_id: chunk_id, source: outlet, title, published_at, embed_text, story_group_id } = row;\n  if (![chunk_id, outlet, title, published_at, embed_text, story_group_id, row.url].every(value => typeof value === 'string' && value.trim())) {\n    throw new Error('Missing news text or metadata for ' + chunk_id);\n  }\n  if (typeof row.description !== 'string' && row.description !== null) throw new Error('Invalid description for ' + chunk_id);\n  const url = row.url.replace(/&amp;/g, '&');\n  if (url !== row.url) decoded.push(chunk_id);\n  const tagText = title + ' ' + (row.description ?? '');\n  const matches = aliases.filter(([, , ...patterns]) => patterns.some(pattern => pattern.test(tagText)));\n  const [ticker, company] = matches.length === 1 ? matches[0] : [null, null];\n  const metadata = { source_type: 'news', chunk_id, title, outlet, url, published_at, company, ticker,\n    matched_tickers: JSON.stringify(matches.map(([symbol]) => symbol)), story_group_id, is_sample };\n  const header = '[' + chunk_id + ' | ' + outlet + ' | \"' + title + '\" | ' + published_at + ' | ' + url + ']';\n  kept.push({ json: { formatted_text: header + '\\n' + embed_text, metadata } });\n}\nif (!kept.length) throw new Error('No retrievable news rows.');\nkept[0].json.source_counts = { total: records.length, dropped, decoded };\nreturn kept;\n"
+      }
+    },
+    {
+      "id": "efe28750-4413-408f-9ed2-f2f927f5d655",
+      "name": "Check News Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2450,
+        20
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst items = $input.all();\nconst { total, dropped, decoded } = items[0].json.source_counts;\nconst ids = new Set();\nconst groups = new Map();\nconst counts = [0, 0, 0];\nconst tags = {};\nconst examples = {};\nlet longest = { id: null, length: 0 };\nfor (const { json: { metadata, formatted_text } } of items) {\n  const id = metadata.chunk_id;\n  if (!/^N\\d{4}$/.test(id) || ids.has(id) || !formatted_text.startsWith('[' + id + ' | ') || formatted_text.length > 2000) {\n    throw new Error('Invalid, duplicate or oversized news chunk ' + id);\n  }\n  ids.add(id);\n  const length = [...formatted_text].length;\n  if (length > longest.length) longest = { id, length };\n  const group = groups.get(metadata.story_group_id) ?? [];\n  group.push(id);\n  groups.set(metadata.story_group_id, group);\n  const tickers = JSON.parse(metadata.matched_tickers);\n  counts[Math.min(tickers.length, 2)]++;\n  for (const ticker of tickers) (tags[ticker] ??= []).push(id);\n  if (['N0269', 'N0305', 'N0433', 'N0489'].includes(id)) examples[id] = [tickers, metadata.ticker, metadata.company];\n}\nconst report = { total, kept: items.length, dropped, decoded, longest, groups: [...groups.values()].filter(group => group.length > 1),\n  tag_counts: counts, tag_totals: Object.fromEntries(Object.entries(tags).map(([ticker, list]) => [ticker, list.length])),\n  examples, amzn: tags.AMZN, jpm: tags.JPM, tsla: tags.TSLA,\n  aapl_multi: tags.AAPL?.filter(id => items.some(item => item.json.metadata.chunk_id === id && JSON.parse(item.json.metadata.matched_tickers).length > 1)) };\nif (total !== 500 || items.length !== 489 || dropped.length !== 11) throw new Error('Unexpected D4 news counts: ' + JSON.stringify(report));\nitems[0].json.check_report = report;\nreturn items;\n"
+      }
+    },
+    {
+      "id": "a761fa17-d2ac-4c8d-9fed-ea9ed0f6defb",
+      "name": "Fault: Skip Batch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2600,
+        190
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "renameOutput": true,
+              "outputKey": "News",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "source-news",
+                    "leftValue": "={{ $json.metadata.source_type }}",
+                    "rightValue": "news",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "batch-news",
+                    "leftValue": "={{ !$('Ingestion Config').first().json.skip_first_batch || $itemIndex >= 200 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "Filings",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "source-filing",
+                    "leftValue": "={{ $json.metadata.source_type }}",
+                    "rightValue": "filing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "batch-filing",
+                    "leftValue": "={{ !$('Ingestion Config').first().json.skip_first_batch || $itemIndex >= 200 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "86345509-d9a0-435c-ad4e-28466e7e8fa8",
+      "name": "Insert News Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        2920,
+        20
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Check Fresh Keys and Lock').first().json.news_key }}"
+        },
+        "clearStore": false,
+        "embeddingBatchSize": 200
+      },
+      "disabled": true
+    },
+    {
+      "id": "60aded24-a3cd-4c3c-8d56-e13ffb4c132a",
+      "name": "Embed News Batches",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2815,
+        165
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {
+          "dimensions": 512,
+          "batchSize": 512
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "2619beda-6254-4367-87c6-1dceb279795e",
+      "name": "News Citation Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2965,
+        150
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.formatted_text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_type",
+                "value": "={{ $json.metadata.source_type }}"
+              },
+              {
+                "name": "chunk_id",
+                "value": "={{ $json.metadata.chunk_id }}"
+              },
+              {
+                "name": "title",
+                "value": "={{ $json.metadata.title }}"
+              },
+              {
+                "name": "outlet",
+                "value": "={{ $json.metadata.outlet }}"
+              },
+              {
+                "name": "url",
+                "value": "={{ $json.metadata.url }}"
+              },
+              {
+                "name": "published_at",
+                "value": "={{ $json.metadata.published_at }}"
+              },
+              {
+                "name": "company",
+                "value": "={{ $json.metadata.company }}"
+              },
+              {
+                "name": "ticker",
+                "value": "={{ $json.metadata.ticker }}"
+              },
+              {
+                "name": "matched_tickers",
+                "value": "={{ $json.metadata.matched_tickers }}"
+              },
+              {
+                "name": "story_group_id",
+                "value": "={{ $json.metadata.story_group_id }}"
+              },
+              {
+                "name": "is_sample",
+                "value": "={{ $json.metadata.is_sample }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bc60040d-e36b-48dc-b161-73f865aa65aa",
+      "name": "News No-Split Text",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        3045,
+        275
+      ],
+      "parameters": {
+        "chunkSize": 2000,
+        "chunkOverlap": 0,
+        "options": {}
+      }
+    },
+    {
+      "id": "1c47243d-9caf-4335-941b-734051507dd6",
+      "name": "Summarise News",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4020,
+        20
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const checked = $('Check News Rows').all();\nconst inserted = $input.all();\nconst report = checked[0].json.check_report;\nconst expected = new Map(checked.map(({ json }) => [json.metadata.chunk_id, json]));\nconst seen = new Set();\nconst errors = [];\nfor (const { json } of inserted) {\n  const document = json.document ?? json;\n  const metadata = document.metadata ?? {};\n  const id = metadata.chunk_id;\n  const original = expected.get(id);\n  if (!original || seen.has(id) || document.pageContent !== original.formatted_text ||\n      Object.entries(original.metadata).some(([key, value]) => metadata[key] !== value)) errors.push(id ?? '(missing id)');\n  seen.add(id);\n}\nconst example = inserted[0]?.json;\nconst metadata = (example?.document ?? example)?.metadata ?? {};\nconst typeFields = 'news' === 'news' ? ['is_sample', 'matched_tickers'] : ['is_sample', 'filing_page_pdf'];\nreturn [{ json: { lane: 'news', processed: checked.length, dropped: report.dropped.length,\n  emitted: inserted.length, documents_ok: inserted.length === checked.length && errors.length === 0,\n  errors: errors.slice(0, 12), types: Object.fromEntries(typeFields.map(key => [key, typeof metadata[key]])),\n  key: $('Check Fresh Keys and Lock').first().json['news_key'] } }];"
+      }
+    },
+    {
+      "id": "eaa92c2e-b8e3-4d96-9612-eb90a7cdd025",
+      "name": "Wait for All Branches",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        4260,
+        360
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      }
+    },
+    {
+      "id": "9ab13cda-8ca7-4fd6-8fbe-30052a7a526d",
+      "name": "News Probe Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4480,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $('Check News Rows').all();\nreturn [\"N0000\",\"N0305\",\"N0489\"].map(chunk_id => {\n  const item = items.find(({ json }) => json.metadata.chunk_id === chunk_id);\n  if (!item) throw new Error('Missing E0 sentinel ' + chunk_id);\n  return { json: { chunk_id, query: item.json.metadata.title } };\n});"
+      }
+    },
+    {
+      "id": "19322922-74b2-4735-9778-72527e1fd2f5",
+      "name": "Extract Filings JSONL",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        2010,
+        360
+      ],
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "4cfed4ae-4f24-4a98-85a6-7594f650e9ac",
+      "name": "Filter & Format Filings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2230,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst text = $input.first().json.data;\nif (typeof text !== 'string') throw new Error('Expected a JSONL text payload.');\nconst records = text.split(/\\r?\\n/).flatMap((line, index) => {\n  if (!line.trim()) return [];\n  try { return [JSON.parse(line)]; }\n  catch { throw new Error('Invalid JSONL at line ' + (index + 1)); }\n});\nconst is_sample = $('Check Fresh Keys and Lock').first().json.data_revision === 'sample';\n\nconst kept = [];\nconst dropped = [];\nfor (const row of records) {\n  if (row.page_kind !== 'body') {\n    dropped.push({ ticker: row.ticker, page: row.pdf_page });\n    continue;\n  }\n  const { chunk_id, company, ticker, period_end: filing_period_end, pdf_page: filing_page_pdf, section, embed_text } = row;\n  if (![chunk_id, company, ticker, filing_period_end, section, embed_text].every(value => typeof value === 'string' && value.trim()) ||\n      !Number.isInteger(filing_page_pdf) || filing_page_pdf < 1 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(filing_period_end)) {\n    throw new Error('Invalid filing text or metadata for ' + chunk_id);\n  }\n  const metadata = { source_type: 'filing', chunk_id, company, ticker, title: company + ' Form 10-Q', filing_period_end, filing_page_pdf, section, is_sample };\n  const header = '[' + chunk_id + ' | ' + company + ' | 10-Q period ended ' + filing_period_end + ' | PDF page ' + filing_page_pdf + ']';\n  kept.push({ json: { formatted_text: header + '\\n' + embed_text, metadata, probe_text: embed_text.slice(0, 200) } });\n}\nif (!kept.length) throw new Error('No body filing chunks.');\nkept[0].json.source_counts = { total: records.length, dropped };\nreturn kept;\n"
+      }
+    },
+    {
+      "id": "60c212e3-414b-4a7b-b9e4-391d64681c80",
+      "name": "Check Filing Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2450,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst items = $input.all();\nconst { total, dropped } = items[0].json.source_counts;\nconst ids = new Set();\nconst tickers = {};\nconst risk_factors = [];\nconst cover_front_matter = [];\nlet longest = { id: null, length: 0 };\nfor (const { json: { metadata, formatted_text } } of items) {\n  const { chunk_id: id, ticker, filing_period_end: period, filing_page_pdf: page, section } = metadata;\n  if (!/^[A-Z]+-p\\d{3}-c\\d{2}$/.test(id) || ids.has(id) || !formatted_text.startsWith('[' + id + ' | ') || formatted_text.length > 2500) {\n    throw new Error('Invalid, duplicate or oversized filing chunk ' + id);\n  }\n  ids.add(id);\n  const length = [...formatted_text].length;\n  if (length > longest.length) longest = { id, length };\n  const tickerStats = tickers[ticker] ??= { count: 0, first_page: page, last_page: page, periods: [], sections: {} };\n  tickerStats.count++;\n  tickerStats.first_page = Math.min(tickerStats.first_page, page);\n  tickerStats.last_page = Math.max(tickerStats.last_page, page);\n  if (!tickerStats.periods.includes(period)) tickerStats.periods.push(period);\n  tickerStats.sections[section] = (tickerStats.sections[section] ?? 0) + 1;\n  if (section.endsWith(': Risk Factors')) risk_factors.push(id);\n  if (section === 'Cover / front matter') cover_front_matter.push(id);\n}\nconst report = { total, kept: items.length, dropped, tickers, longest, risk_factors, cover_front_matter };\nif (total !== 361 || items.length !== 345 || dropped.length !== 16) throw new Error('Unexpected D4 filing counts: ' + JSON.stringify(report));\nitems[0].json.check_report = report;\nreturn items;\n"
+      }
+    },
+    {
+      "id": "4baf79fa-3013-4477-9bbc-0318fde89b37",
+      "name": "Insert Filings Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        2920,
+        360
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Check Fresh Keys and Lock').first().json.filings_key }}"
+        },
+        "clearStore": false,
+        "embeddingBatchSize": 200
+      },
+      "disabled": true
+    },
+    {
+      "id": "984cde30-0702-46c7-a6ab-902f3a96c8b2",
+      "name": "Embed Filings Batches",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2815,
+        505
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {
+          "dimensions": 512,
+          "batchSize": 512
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "a33d2bf6-14b2-4195-85e9-015f2650f987",
+      "name": "Filings Citation Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2965,
+        490
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.formatted_text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_type",
+                "value": "={{ $json.metadata.source_type }}"
+              },
+              {
+                "name": "chunk_id",
+                "value": "={{ $json.metadata.chunk_id }}"
+              },
+              {
+                "name": "company",
+                "value": "={{ $json.metadata.company }}"
+              },
+              {
+                "name": "ticker",
+                "value": "={{ $json.metadata.ticker }}"
+              },
+              {
+                "name": "title",
+                "value": "={{ $json.metadata.title }}"
+              },
+              {
+                "name": "filing_period_end",
+                "value": "={{ $json.metadata.filing_period_end }}"
+              },
+              {
+                "name": "filing_page_pdf",
+                "value": "={{ $json.metadata.filing_page_pdf }}"
+              },
+              {
+                "name": "section",
+                "value": "={{ $json.metadata.section }}"
+              },
+              {
+                "name": "is_sample",
+                "value": "={{ $json.metadata.is_sample }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dd9f4334-c7c4-46e6-9b2d-1346e96f4367",
+      "name": "Filings No-Split Text",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2795,
+        615
+      ],
+      "parameters": {
+        "chunkSize": 2500,
+        "chunkOverlap": 0,
+        "options": {}
+      }
+    },
+    {
+      "id": "cefc3d28-fd4c-4415-92e4-a255c824ca56",
+      "name": "Summarise Filings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4020,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const checked = $('Check Filing Chunks').all();\nconst inserted = $input.all();\nconst report = checked[0].json.check_report;\nconst expected = new Map(checked.map(({ json }) => [json.metadata.chunk_id, json]));\nconst seen = new Set();\nconst errors = [];\nfor (const { json } of inserted) {\n  const document = json.document ?? json;\n  const metadata = document.metadata ?? {};\n  const id = metadata.chunk_id;\n  const original = expected.get(id);\n  if (!original || seen.has(id) || document.pageContent !== original.formatted_text ||\n      Object.entries(original.metadata).some(([key, value]) => metadata[key] !== value)) errors.push(id ?? '(missing id)');\n  seen.add(id);\n}\nconst example = inserted[0]?.json;\nconst metadata = (example?.document ?? example)?.metadata ?? {};\nconst typeFields = 'filings' === 'news' ? ['is_sample', 'matched_tickers'] : ['is_sample', 'filing_page_pdf'];\nreturn [{ json: { lane: 'filings', processed: checked.length, dropped: report.dropped.length,\n  emitted: inserted.length, documents_ok: inserted.length === checked.length && errors.length === 0,\n  errors: errors.slice(0, 12), types: Object.fromEntries(typeFields.map(key => [key, typeof metadata[key]])),\n  key: $('Check Fresh Keys and Lock').first().json['filings_key'] } }];"
+      }
+    },
+    {
+      "id": "899d6d22-8b9e-4ccd-a3eb-b2bbfc988558",
+      "name": "Extract Price CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        2010,
+        700
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "2889972f-608a-4a82-856c-5c2d938b6138",
+      "name": "Normalize & Validate D4 Prices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2230,
+        700
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst is_sample = $('Check Fresh Keys and Lock').first().json.data_revision === 'sample';\nreturn $input.all().map(({ json: input }) => {\n  const { price_id, ticker, name, date, ohlc_inconsistent } = input;\n  const parsed = new Date(date + 'T00:00:00Z');\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {\n    throw new Error('Invalid date on ' + price_id + ': ' + date);\n  }\n  if (![ticker, name].every(value => typeof value === 'string' && value.trim()) || !['True', 'False'].includes(ohlc_inconsistent)) {\n    throw new Error('Invalid instrument or anomaly flag on ' + price_id);\n  }\n  const row = { date, ticker, name };\n  for (const field of ['open', 'high', 'low', 'close', 'volume']) {\n    const value = input[field];\n    if (value === undefined || value === null || String(value).trim() === '' || !Number.isFinite(Number(value))) {\n      throw new Error('Invalid ' + field + ' on ' + price_id);\n    }\n    row[field] = Number(value);\n  }\n  return { json: { ...row, ohlc_anomaly: ohlc_inconsistent === 'True', is_sample } };\n});\n"
+      }
+    },
+    {
+      "id": "2f7d9edf-076d-4b12-9954-40edcdb0833e",
+      "name": "Check Price Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2450,
+        700
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst rows = $input.all();\nconst tickers = new Set(rows.map(({ json }) => json.ticker));\nconst pairs = new Set(rows.map(({ json }) => json.ticker + '|' + json.date));\nif (rows.length !== 500 || tickers.size !== 23 || pairs.size !== rows.length) {\n  throw new Error('Unexpected price counts: ' + rows.length + ' rows, ' + tickers.size + ' tickers, ' + pairs.size + ' distinct ticker-date pairs.');\n}\nconst load_id = String($execution.id);\nconst loaded_at = new Date().toISOString();\nreturn rows.map(({ json }) => ({ json: { ...json, load_id, loaded_at } }));\n"
+      }
+    },
+    {
+      "id": "21990174-9360-47c7-9154-da389947ca9a",
+      "name": "Register Ingestion",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2670,
+        700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_ingestion_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ new Date().toISOString() }}",
+            "execution_id": "={{ String($execution.id) }}",
+            "prices_load_id": "={{ String($execution.id) }}",
+            "news_key": "={{ $('Check Fresh Keys and Lock').first().json.news_key }}",
+            "filings_key": "={{ $('Check Fresh Keys and Lock').first().json.filings_key }}",
+            "data_revision": "={{ $('Check Fresh Keys and Lock').first().json.data_revision }}",
+            "state": "in_progress",
+            "ingestion_ok": false,
+            "embedding_model": "text-embedding-3-small",
+            "embedding_dimensions": 512,
+            "news_chunk_settings": "{\"chunk_size\":2000,\"chunk_overlap\":0,\"batch_size\":200}",
+            "filings_chunk_settings": "{\"chunk_size\":2500,\"chunk_overlap\":0,\"batch_size\":200}"
+          },
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data_revision",
+              "displayName": "data_revision",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "news_key",
+              "displayName": "news_key",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filings_key",
+              "displayName": "filings_key",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "embedding_model",
+              "displayName": "embedding_model",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "news_chunk_settings",
+              "displayName": "news_chunk_settings",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filings_chunk_settings",
+              "displayName": "filings_chunk_settings",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prices_load_id",
+              "displayName": "prices_load_id",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "embedding_dimensions",
+              "displayName": "embedding_dimensions",
+              "type": "number",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ingestion_ok",
+              "displayName": "ingestion_ok",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "25835645-dab9-4697-8d36-ece282c5abc3",
+      "name": "Fault: Lock After Register",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2870,
+        700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_maintenance_lock"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prune_execution_id": "={{ 't02b-fixture-after-register-' + String($execution.id) }}",
+            "started_at": "={{ new Date().toISOString() }}",
+            "expires_at": "={{ new Date(Date.now() + 600000).toISOString() }}",
+            "active": true
+          },
+          "schema": [
+            {
+              "id": "prune_execution_id",
+              "displayName": "prune_execution_id",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "disabled": true,
+      "executeOnce": true
+    },
+    {
+      "id": "8b980269-a645-4a9b-bc29-38de8c48b38a",
+      "name": "Recheck Lock Before Insert",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3090,
+        700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_maintenance_lock"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "279d9def-b340-473d-8487-018a4dc51cc7",
+      "name": "Lock Clear?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3310,
+        700
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ca88ec10-9c26-4ad1-b88b-b5678c41ab4b",
+              "leftValue": "={{ !$('Recheck Lock Before Insert').all().some(item => item.json.active === true && Date.parse(item.json.expires_at) > Date.now()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "def636ed-7693-4a0a-8d35-281799534d52",
+      "name": "Restore Checked Price Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3530,
+        700
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $('Check Price Rows').all().map(({ json }) => ({ json }));"
+      }
+    },
+    {
+      "id": "4f84c9eb-e8a5-445b-9a9a-6e9656269951",
+      "name": "Mark Aborted",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3530,
+        900
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_ingestion_log"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "execution_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "state": "aborted",
+            "ingestion_ok": false
+          },
+          "schema": [
+            {
+              "id": "state",
+              "displayName": "state",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ingestion_ok",
+              "displayName": "ingestion_ok",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "31a45f2e-4a67-4dd8-af87-14f1dd27bad3",
+      "name": "Fault: Fail Price Insert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        700
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "throw new Error('T02b injected failure before Insert Price Rows.');"
+      },
+      "disabled": true
+    },
+    {
+      "id": "3e42530f-a608-4341-9bfd-819ae408ca40",
+      "name": "Insert Price Rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4150,
+        700
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_prices"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null
+        },
+        "options": {
+          "optimizeBulk": true
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a4a30b30-7dfa-490d-b3bb-40a1b929a26c",
+      "name": "Summarise Prices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4370,
+        700
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst prices = $('Check Price Rows').all().map(item => item.json);\nreturn [{ json: { lane: 'prices', load_id: prices[0].load_id, loaded_at: prices[0].loaded_at,\n  rows: prices.length, tickers: [...new Set(prices.map(row => row.ticker))],\n  aapl_rows: prices.filter(row => row.ticker === 'AAPL').length,\n  zero_volume: prices.filter(row => row.volume === 0).length,\n  anomalies: prices.filter(row => row.ohlc_anomaly).map(row => [row.ticker, row.date]) } }];\n"
+      }
+    },
+    {
+      "id": "c76df0a7-4dd1-4f40-b44a-554e288d2cf7",
+      "name": "Stop for Maintenance",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        4150,
+        900
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "Price maintenance prune in progress; ingestion aborted before inserting price rows."
+      }
+    },
+    {
+      "id": "220b5f24-d31c-4ad6-93bd-937db6178c78",
+      "name": "Probe News Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        4700,
+        360
+      ],
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Check Fresh Keys and Lock').first().json.news_key }}"
+        },
+        "prompt": "={{ $json.query }}",
+        "topK": 5,
+        "includeDocumentMetadata": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b4e91535-0484-4e08-88ad-75c49019d174",
+      "name": "Embed news queries",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4700,
+        530
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {
+          "dimensions": 512,
+          "batchSize": 512
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "1df9b51f-756b-4ec4-bf8c-409c100e36af",
+      "name": "Fault: Hide Sentinel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4850,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $('Probe News Store').all()\n  .filter(({ json }) => json.document?.metadata?.chunk_id !== 'N0000')\n  .map(({ json, pairedItem }) => ({\n    json: {\n      ...json,\n      probe_query_index: (Array.isArray(pairedItem) ? pairedItem[0] : pairedItem)?.item,\n    },\n  }));"
+      },
+      "disabled": true
+    },
+    {
+      "id": "ae10e0ac-5ab6-4277-bbc3-c851260441bf",
+      "name": "Filing Probe Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5200,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $('Check Filing Chunks').all();\nreturn [\"GOOGL-p029-c01\",\"TSLA-p125-c02\"].map(chunk_id => {\n  const item = items.find(({ json }) => json.metadata.chunk_id === chunk_id);\n  if (!item) throw new Error('Missing E0 sentinel ' + chunk_id);\n  return { json: { chunk_id, query: item.json.probe_text } };\n});"
+      }
+    },
+    {
+      "id": "71b77f79-bc1a-4ab6-b779-d5a71a7f1f1b",
+      "name": "Probe Filings Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        5420,
+        360
+      ],
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Check Fresh Keys and Lock').first().json.filings_key }}"
+        },
+        "prompt": "={{ $json.query }}",
+        "topK": 5,
+        "includeDocumentMetadata": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "d2f17756-795e-459b-a4d9-6ee724f3041c",
+      "name": "Embed filings queries",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        5420,
+        530
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {
+          "dimensions": 512,
+          "batchSize": 512
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "44af09e1-03be-4db6-9504-e8014b91ecd0",
+      "name": "Read ge_prices",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5720,
+        360
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_prices"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "load_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c9e3a077-2ffc-482c-bea7-6ad66e22fa9e",
+      "name": "Check E0",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5940,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst ingest = $('Check Fresh Keys and Lock').first().json;\nconst probe = (store, type, queryNode, probeNode, checkNode) => {\n  const resident = new Map($(checkNode).all().map(({ json }) => [json.metadata.chunk_id, json.metadata]));\n  const hideSentinel = ingest.hide_sentinel && type === 'news';\n  const results = $(hideSentinel ? 'Fault: Hide Sentinel' : probeNode).all();\n  const summary = $(store).first().json;\n  const queries = $(queryNode).all().map(({ json }, index) => {\n    const docs = results.filter(result => {\n      const paired = Array.isArray(result.pairedItem) ? result.pairedItem[0] : result.pairedItem;\n      return (hideSentinel ? result.json.probe_query_index : paired?.item) === index;\n    });\n    const ids = docs.map(({ json: result }) => result.document?.metadata?.chunk_id ?? null);\n    const metadata_ok = docs.every(({ json: result }) => {\n      const document = result.document;\n      const metadata = document?.metadata;\n      const expected = resident.get(metadata?.chunk_id);\n      return expected && metadata.source_type === type && metadata.is_sample === (ingest.data_revision === 'sample') &&\n        document.pageContent?.startsWith('[' + metadata.chunk_id + ' | ') &&\n        Object.entries(expected).every(([key, value]) => metadata[key] === value);\n    });\n    return { sentinel: json.chunk_id, returned_ids: ids, metadata_ok,\n      ok: ids.length === 5 && new Set(ids).size === 5 && ids.includes(json.chunk_id) && metadata_ok };\n  });\n  return { ok: summary.documents_ok && queries.every(query => query.ok), queries };\n};\nconst news = probe('Summarise News', 'news', 'News Probe Queries', 'Probe News Store', 'Check News Rows');\nconst filings = probe('Summarise Filings', 'filing', 'Filing Probe Queries', 'Probe Filings Store', 'Check Filing Chunks');\nconst load_id = String($execution.id);\nconst prices = $input.all().map(({ json }) => json).filter(row => row.load_id === load_id);\nconst tickers = new Set(prices.map(row => row.ticker));\nconst expectedPrices = new Map($('Check Price Rows').all().map(({ json }) => [json.ticker + '|' + json.date, json]));\nconst pairs = new Set(prices.map(row => row.ticker + '|' + row.date));\nconst aapl_count = prices.filter(row => row.ticker === 'AAPL').length;\nconst allFieldsMatch = prices.every(row => {\n  const expected = expectedPrices.get(row.ticker + '|' + row.date);\n  return expected && Object.entries(expected).every(([name, value]) => row[name] === value);\n});\nconst prices_ok = prices.length === 500 && tickers.size === 23 && aapl_count === 26 && pairs.size === prices.length && allFieldsMatch;\nconst failed_checks = [];\nif (!news.ok) failed_checks.push('E0 news');\nif (!filings.ok) failed_checks.push('E0 filings');\nif (!prices_ok) failed_checks.push('E0 prices');\nreturn [{ json: {\n  news_rows_processed: $('Summarise News').first().json.processed,\n  news_rows_dropped: $('Summarise News').first().json.dropped,\n  filings_chunks_processed: $('Summarise Filings').first().json.processed,\n  prices_rows_resident: prices.length, prices_tickers_resident: tickers.size,\n  prices_aapl_resident: aapl_count, probe_news_sample_ok: news.ok, probe_filings_sample_ok: filings.ok,\n  probe_prices_exact_ok: prices_ok, all_probes_ok: failed_checks.length === 0, failed_checks,\n  news_queries: news.queries, filing_queries: filings.queries,\n} }];\n"
+      }
+    },
+    {
+      "id": "e26a52d0-dad4-4edb-bc23-317b687eca28",
+      "name": "Fault: Lock Before Publish",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6140,
+        360
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_maintenance_lock"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prune_execution_id": "={{ 't02b-fixture-before-publish-' + String($execution.id) }}",
+            "started_at": "={{ new Date().toISOString() }}",
+            "expires_at": "={{ new Date(Date.now() + 600000).toISOString() }}",
+            "active": true
+          },
+          "schema": [
+            {
+              "id": "prune_execution_id",
+              "displayName": "prune_execution_id",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "disabled": true,
+      "executeOnce": true
+    },
+    {
+      "id": "2627a2d4-dfde-4540-904e-732636cc8748",
+      "name": "Recheck Lock Before Publish",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6360,
+        360
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_maintenance_lock"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c98b01bc-cb32-40c5-bbab-215e3674cd9f",
+      "name": "Finalize Ingestion Log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6580,
+        360
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ge_ingestion_log"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "execution_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ new Date().toISOString() }}",
+            "state": "={{ $('Recheck Lock Before Publish').all().some(item => item.json.active === true && Date.parse(item.json.expires_at) > Date.now()) ? 'aborted' : ($('Check E0').first().json.all_probes_ok ? 'verified' : 'failed') }}",
+            "ingestion_ok": "={{ !$('Recheck Lock Before Publish').all().some(item => item.json.active === true && Date.parse(item.json.expires_at) > Date.now()) && $('Check E0').first().json.all_probes_ok }}",
+            "news_rows_processed": "={{ $('Check E0').first().json.news_rows_processed }}",
+            "news_rows_dropped": "={{ $('Check E0').first().json.news_rows_dropped }}",
+            "filings_chunks_processed": "={{ $('Check E0').first().json.filings_chunks_processed }}",
+            "prices_rows_resident": "={{ $('Check E0').first().json.prices_rows_resident }}",
+            "prices_tickers_resident": "={{ $('Check E0').first().json.prices_tickers_resident }}",
+            "probe_news_sample_ok": "={{ $('Check E0').first().json.probe_news_sample_ok }}",
+            "probe_filings_sample_ok": "={{ $('Check E0').first().json.probe_filings_sample_ok }}",
+            "probe_prices_exact_ok": "={{ $('Check E0').first().json.probe_prices_exact_ok }}"
+          },
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "news_rows_processed",
+              "displayName": "news_rows_processed",
+              "type": "number",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "news_rows_dropped",
+              "displayName": "news_rows_dropped",
+              "type": "number",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filings_chunks_processed",
+              "displayName": "filings_chunks_processed",
+              "type": "number",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prices_rows_resident",
+              "displayName": "prices_rows_resident",
+              "type": "number",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prices_tickers_resident",
+              "displayName": "prices_tickers_resident",
+              "type": "number",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "probe_news_sample_ok",
+              "displayName": "probe_news_sample_ok",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "probe_filings_sample_ok",
+              "displayName": "probe_filings_sample_ok",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "probe_prices_exact_ok",
+              "displayName": "probe_prices_exact_ok",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ingestion_ok",
+              "displayName": "ingestion_ok",
+              "type": "boolean",
+              "required": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "69278f80-2a08-47d8-ad98-7ffe0ad45df0",
+      "name": "Ingestion Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6800,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst row = $input.first().json;\nif (row.execution_id !== String($execution.id)) throw new Error('Final ingestion log row was not found.');\nconst { id, createdAt, updatedAt, ...log } = row;\nconst verified = row.state === 'verified' && row.ingestion_ok === true;\nconst message = row.state === 'aborted' ? 'Price maintenance prune in progress; ingestion publication aborted.' :\n  'Ingestion checks failed: ' + $('Check E0').first().json.failed_checks.join(', ');\nreturn [{ json: { status: verified ? 'ok' : 'error', ...log, is_sample: row.data_revision === 'sample',\n  ...(!verified ? { message } : {}) } }];\n"
+      }
+    },
+    {
+      "id": "1759c53f-95da-4d24-98f0-59a5e90deeae",
+      "name": "Fault: Drop One Price Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3940,
+        700
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().slice(0, -1);"
+      },
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Run Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Ingestion Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingestion Config": {
+      "main": [
+        [
+          {
+            "node": "Create ge_prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create ge_prices": {
+      "main": [
+        [
+          {
+            "node": "Create ge_ingestion_log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create ge_ingestion_log": {
+      "main": [
+        [
+          {
+            "node": "Create ge_maintenance_lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create ge_maintenance_lock": {
+      "main": [
+        [
+          {
+            "node": "Read Ingestion Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Ingestion Log": {
+      "main": [
+        [
+          {
+            "node": "Read Maintenance Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Maintenance Lock": {
+      "main": [
+        [
+          {
+            "node": "Check Fresh Keys and Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Fresh Keys and Lock": {
+      "main": [
+        [
+          {
+            "node": "Read News JSONL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Filing Chunks JSONL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Price CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read News JSONL": {
+      "main": [
+        [
+          {
+            "node": "Extract News JSONL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Filing Chunks JSONL": {
+      "main": [
+        [
+          {
+            "node": "Extract Filings JSONL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Price CSV": {
+      "main": [
+        [
+          {
+            "node": "Extract Price CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract News JSONL": {
+      "main": [
+        [
+          {
+            "node": "Filter, Tag & Format News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter, Tag & Format News": {
+      "main": [
+        [
+          {
+            "node": "Check News Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check News Rows": {
+      "main": [
+        [
+          {
+            "node": "Fault: Skip Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fault: Skip Batch": {
+      "main": [
+        [
+          {
+            "node": "Insert News Store",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Filings Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert News Store": {
+      "main": [
+        [
+          {
+            "node": "Summarise News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed News Batches": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert News Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News Citation Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert News Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News No-Split Text": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "News Citation Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise News": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Branches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for All Branches": {
+      "main": [
+        [
+          {
+            "node": "News Probe Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News Probe Queries": {
+      "main": [
+        [
+          {
+            "node": "Probe News Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Filings JSONL": {
+      "main": [
+        [
+          {
+            "node": "Filter & Format Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Format Filings": {
+      "main": [
+        [
+          {
+            "node": "Check Filing Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Filing Chunks": {
+      "main": [
+        [
+          {
+            "node": "Fault: Skip Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Filings Store": {
+      "main": [
+        [
+          {
+            "node": "Summarise Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed Filings Batches": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert Filings Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filings Citation Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert Filings Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filings No-Split Text": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Filings Citation Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise Filings": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Branches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extract Price CSV": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate D4 Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Validate D4 Prices": {
+      "main": [
+        [
+          {
+            "node": "Check Price Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Price Rows": {
+      "main": [
+        [
+          {
+            "node": "Register Ingestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Fault: Lock After Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fault: Lock After Register": {
+      "main": [
+        [
+          {
+            "node": "Recheck Lock Before Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck Lock Before Insert": {
+      "main": [
+        [
+          {
+            "node": "Lock Clear?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock Clear?": {
+      "main": [
+        [
+          {
+            "node": "Restore Checked Price Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Aborted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Checked Price Rows": {
+      "main": [
+        [
+          {
+            "node": "Fault: Fail Price Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Aborted": {
+      "main": [
+        [
+          {
+            "node": "Stop for Maintenance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fault: Fail Price Insert": {
+      "main": [
+        [
+          {
+            "node": "Fault: Drop One Price Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Price Rows": {
+      "main": [
+        [
+          {
+            "node": "Summarise Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise Prices": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Branches",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Probe News Store": {
+      "main": [
+        [
+          {
+            "node": "Fault: Hide Sentinel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed news queries": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Probe News Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fault: Hide Sentinel": {
+      "main": [
+        [
+          {
+            "node": "Filing Probe Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filing Probe Queries": {
+      "main": [
+        [
+          {
+            "node": "Probe Filings Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe Filings Store": {
+      "main": [
+        [
+          {
+            "node": "Read ge_prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed filings queries": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Probe Filings Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read ge_prices": {
+      "main": [
+        [
+          {
+            "node": "Check E0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check E0": {
+      "main": [
+        [
+          {
+            "node": "Fault: Lock Before Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fault: Lock Before Publish": {
+      "main": [
+        [
+          {
+            "node": "Recheck Lock Before Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck Lock Before Publish": {
+      "main": [
+        [
+          {
+            "node": "Finalize Ingestion Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Ingestion Log": {
+      "main": [
+        [
+          {
+            "node": "Ingestion Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fault: Drop One Price Row": {
+      "main": [
+        [
+          {
+            "node": "Insert Price Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300,
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "pinData": null,
+  "versionId": "ffb98b92-52b0-4e76-9a61-c84115a1a728",
+  "triggerCount": 0,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "parentFolderId": null,
+  "createdAt": "2026-12-07 03:23:15.915",
+  "updatedAt": "2026-12-07 03:30:57.340",
+  "isArchived": false,
+  "versionCounter": 11,
+  "description": "Temporary T02b copy of the accepted D4 ingestion workflow. Exercises missing batches, failed reloads and maintenance locks using isolated vector keys.",
+  "activeVersionId": null,
+  "nodeGroups": [
+    {
+      "id": "94629a3c-b126-4ad3-a53e-9753021d6891",
+      "name": "Check ingestion readiness",
+      "nodeIds": [
+        "11636376-ff05-48d1-818a-90d0aa5c436f",
+        "5a6ce154-bea1-45a1-8f64-46e745023b08",
+        "12f0436d-a584-44b8-8503-f03ecd263301",
+        "5c44dc7e-01ee-4c00-baaf-6b30b7ddc949",
+        "0da73bed-dbdd-430a-a905-9d68551321f7",
+        "b5b2caeb-4f50-4c7c-a4f9-e5b755808cf7",
+        "e615c4f6-5f4a-4f40-a05b-3933631a2faa"
+      ],
+      "description": "Prepares the destination tables, then reserves fresh storage keys and checks for a maintenance lock."
+    },
+    {
+      "id": "3890388d-0c6a-40cf-8e75-f0b8501b24b7",
+      "name": "Load news citations",
+      "nodeIds": [
+        "86345509-d9a0-435c-ad4e-28466e7e8fa8",
+        "1c47243d-9caf-4335-941b-734051507dd6",
+        "60aded24-a3cd-4c3c-8d56-e13ffb4c132a",
+        "2619beda-6254-4367-87c6-1dceb279795e",
+        "bc60040d-e36b-48dc-b161-73f865aa65aa"
+      ],
+      "description": "Tags retrievable D4 news and preserves the outlet, headline, date and URL on each article."
+    },
+    {
+      "id": "0bed7d24-a63c-4f9c-9161-f255cf596321",
+      "name": "Load filing citations",
+      "nodeIds": [
+        "4baf79fa-3013-4477-9bbc-0318fde89b37",
+        "cefc3d28-fd4c-4415-92e4-a255c824ca56",
+        "984cde30-0702-46c7-a6ab-902f3a96c8b2",
+        "a33d2bf6-14b2-4195-85e9-015f2650f987",
+        "dd9f4334-c7c4-46e6-9b2d-1346e96f4367"
+      ],
+      "description": "Stores body chunks with their Form 10-Q period, PDF page and section."
+    },
+    {
+      "id": "44373b82-a8ed-4867-8b2b-6306588e6cc8",
+      "name": "Append price observations",
+      "nodeIds": [
+        "cfb594c6-f597-4968-b011-541d98715d3b",
+        "899d6d22-8b9e-4ccd-a3eb-b2bbfc988558",
+        "2889972f-608a-4a82-856c-5c2d938b6138",
+        "2f7d9edf-076d-4b12-9954-40edcdb0833e",
+        "21990174-9360-47c7-9154-da389947ca9a",
+        "8b980269-a645-4a9b-bc29-38de8c48b38a",
+        "279d9def-b340-473d-8487-018a4dc51cc7",
+        "def636ed-7693-4a0a-8d35-281799534d52",
+        "3e42530f-a608-4341-9bfd-819ae408ca40",
+        "a4a30b30-7dfa-490d-b3bb-40a1b929a26c",
+        "4f84c9eb-e8a5-445b-9a9a-6e9656269951",
+        "c76df0a7-4dd1-4f40-b44a-554e288d2cf7",
+        "31a45f2e-4a67-4dd8-af87-14f1dd27bad3",
+        "1759c53f-95da-4d24-98f0-59a5e90deeae",
+        "25835645-dab9-4697-8d36-ece282c5abc3"
+      ],
+      "description": "Writes this run’s dated price observations after checking for a maintenance lock."
+    },
+    {
+      "id": "f49307e2-1316-4394-a5ca-0f2fbda0135f",
+      "name": "Verify and publish load",
+      "nodeIds": [
+        "eaa92c2e-b8e3-4d96-9612-eb90a7cdd025",
+        "9ab13cda-8ca7-4fd6-8fbe-30052a7a526d",
+        "220b5f24-d31c-4ad6-93bd-937db6178c78",
+        "b4e91535-0484-4e08-88ad-75c49019d174",
+        "ae10e0ac-5ab6-4277-bbc3-c851260441bf",
+        "71b77f79-bc1a-4ab6-b779-d5a71a7f1f1b",
+        "d2f17756-795e-459b-a4d9-6ee724f3041c",
+        "44af09e1-03be-4db6-9504-e8014b91ecd0",
+        "c9e3a077-2ffc-482c-bea7-6ad66e22fa9e",
+        "2627a2d4-dfde-4540-904e-732636cc8748",
+        "c98b01bc-cb32-40c5-bbab-215e3674cd9f",
+        "69278f80-2a08-47d8-ad98-7ffe0ad45df0",
+        "1df9b51f-756b-4ec4-bf8c-409c100e36af",
+        "e26a52d0-dad4-4edb-bc23-317b687eca28"
+      ],
+      "description": "Checks retrieval across batches and verifies all price rows before switching the active load."
+    },
+    {
+      "id": "0a99203f-4b4a-4bdf-a457-cbb846ebdfb3",
+      "name": "Prepare news citations",
+      "nodeIds": [
+        "19b3a17d-7aa2-4629-95bf-fb303993fa71",
+        "bea3bcf4-660c-4b43-9c1b-719706a89735",
+        "4d634646-a7e6-4d92-bde9-eeb8e75c7361",
+        "efe28750-4413-408f-9ed2-f2f927f5d655"
+      ],
+      "description": "Validates and tags D4 news before the optional missing-batch fault."
+    },
+    {
+      "id": "5a5b3708-a64a-4ace-b37c-a1f89725c23e",
+      "name": "Prepare filing citations",
+      "nodeIds": [
+        "473b6c5c-335d-4c4e-884a-917c9dc3d8d1",
+        "19322922-74b2-4735-9778-72527e1fd2f5",
+        "4cfed4ae-4f24-4a98-85a6-7594f650e9ac",
+        "60c212e3-414b-4a7b-b9e4-391d64681c80"
+      ],
+      "description": "Validates SEC filing chunks before the optional missing-batch fault."
+    }
+  ],
+  "sourceWorkflowId": null
+}
