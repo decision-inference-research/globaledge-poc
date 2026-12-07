@@ -1,0 +1,172 @@
+[
+  {
+    "document": {
+      "pageContent": "chunk_id: AMZN-p037-c01\ncitation: Amazon.com, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part I, Item 1: Financial Statements, PDF p. 37 (printed p. 8)\nembed_text: Earnings Per Share\nBasic earnings per share is calculated using our weighted-average outstanding common shares. Diluted earnings per share is calculated using our\nweighted-average outstanding common shares including the dilutive effect of stock awards as determined under the treasury stock method. In periods when we\nhave a net loss, stock awards are excluded from our calculation of earnings per share as their inclusion would have an antidilutive effect.\nThe following table shows the calculation of diluted shares (in millions):\nThree Months Ended\nMarch 31,\n2025 2026\nShares used in computation of basic earnings per share 10,603 10,743\nTotal dilutive effect of outstanding stock awards 190 131\nShares used in computation of diluted earnings per share 10,793 10,874\n\nOther Income (Expense), Net\nOther income (expense), net is as follows (in millions):\nThree Months Ended\nMarch 31,\n2025 2026\nMarketable equity securities valuation gains (losses), net $ (138) $ (889)\nEquity warrant valuation gains (losses), net (378) (398)\nReclassification adjustments for gains (losses) on available-for-sale debt securities, net 3,263 4,479\nUpward adjustments relating to equity investments in private companies 37 12,328\nForeign currency gains (losses), net (2) 160\nOther, net (33) (33)\nTotal other income (expense), net $ 2,749 $ 15,647",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 80,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 26
+          }
+        }
+      }
+    },
+    "score": 0.49369617187582293
+  },
+  {
+    "document": {
+      "pageContent": "news_id: N0436\ncitation: The Times of India, \"US Stock Market: Investors turn to corporate earnings for clues on future market direction\", published 2026-04-20 04:02 UTC, https://economictimes.indiatimes.com/markets/us-stocks/news/us-stock-market-investors-turn-to-corporate-earnings-for-clues-on-future-market-direction/articleshow/130382044.cms\nembed_text: US Stock Market: Investors turn to corporate earnings for clues on future market direction\n\nUS equities enter a crucial week as heavy earnings flow tests the strength of the recent rally. Strong corporate results may sustain bullish sentiment, but elevated oil prices, geopolitical risks, and interest rate uncertainty continue to pose challenges, eve…\n\nInvestors are heading into a pivotal week for U.S. equities, with a dense schedule of corporate earnings expected to test the durability of the markets recent surge. The U.S. stock market has staged",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 426,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 7
+          }
+        }
+      }
+    },
+    "score": 0.490925462978903
+  },
+  {
+    "document": {
+      "pageContent": "news_id: N0022\ncitation: 24/7 Wall St., \"Magnificent Seven Back, Lead Market Higher\", published 2026-04-21 13:42 UTC, https://247wallst.com/investing/2026/04/21/magnificent-seven-back-lead-market-higher/\nembed_text: Magnificent Seven Back, Lead Market Higher\n\nThe Magnificent Seven helped drive the market sideways this year. At one point, not a single stock traded at a higher price than the S&P 500 during 2026. All...\n\n<ul><li>The Megatechs Still Drive The Market\n</li><li>Perception Turns Positive\n</li><li>Private Company Values Higher\n</li><li>The analyst who called NVIDIA in 2010 just named his top 10 AI stock",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 23,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 10
+          }
+        }
+      }
+    },
+    "score": 0.4889723428462039
+  },
+  {
+    "document": {
+      "pageContent": "chunk_id: AMZN-p048-c01\ncitation: Amazon.com, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part I, Item 1: Financial Statements, PDF p. 48 (printed p. 19)\nembed_text: Scheduled vesting for outstanding restricted stock units as of March 31, 2026, is as follows (in millions):\nNine Months Ended\nDecember 31, Year Ended December 31,\n2026 2027 2028 2029 2030 Thereafter Total\nScheduled vesting — restricted stock units 83.0 67.3 31.3 11.5 1.2 0.8 195.1\n\nAs of March 31, 2026, there was $14.4 billion of net unrecognized compensation cost related to unvested stock-based compensation arrangements. This\ncompensation is recognized on an accelerated basis with more than half of the compensation expected to be expensed in the next twelve months, and has a\nremaining weighted-average recognition period of one year.\n\nChanges in Stockholders’ Equity\nThe following table shows changes in stockholders’ equity (in millions):\nThree Months Ended\nMarch 31,\n2025 2026\nTotal beginning stockholders’ equity $ 285,970 $ 411,065\n\nBeginning common stock 111 112\nStock-based compensation and issuance of employee benefit plan stock — 1\nEnding common stock 111 113\n\nBeginning and ending treasury stock (7,837) (7,837)\n\nBeginning additional paid-in capital 120,864 140,024\nStock-based compensation and issuance of employee benefit plan stock 3,650 3,955\nEnding additional paid-in capital 124,514 143,979\n\nBeginning accumulated other comprehensive income (loss) (34) 28,230\nOther comprehensive income (loss) (880) (3,362)\nEnding accumulated other comprehensive income (loss) (914) 24,868",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 116,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 32
+          }
+        }
+      }
+    },
+    "score": 0.474395044765928
+  },
+  {
+    "document": {
+      "pageContent": "chunk_id: AMZN-p047-c02\ncitation: Amazon.com, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part I, Item 1: Financial Statements, PDF p. 47 (printed p. 18)\nembed_text: addition, we had $9.4 billion of unused letters of credit as of March 31, 2026.\n\nNote 6 — STOCKHOLDERS’ EQUITY\nStock Repurchase Activity\nIn March 2022, the Board of Directors authorized a program to repurchase up to $10.0 billion of our common stock, with no fixed expiration. There were\nno repurchases of our common stock during the three months ended March 31, 2025 or 2026. As of March 31, 2026, we have $6.1 billion remaining under the\nrepurchase program.\n\nStock Award Plans\nEmployees vest in restricted stock unit awards over the corresponding service term, generally between two and five years. The majority of outstanding\nrestricted stock unit awards are granted at the date of hire or in Q2 as part of the annual compensation review and primarily vest quarterly in the relevant\ncompensation year.\n\nStock Award Activity\nCommon shares outstanding plus shares underlying outstanding stock awards totaled 11.0 billion and 10.9 billion as of December 31, 2025 and\nMarch 31, 2026. These totals include all vested and unvested stock awards outstanding, including those awards we estimate will be forfeited. Stock-based\ncompensation expense is as follows (in millions):\nThree Months Ended\nMarch 31,\n2025 2026\nCost of sales $ 148 $ 171\nFulfillment 497 601\nTechnology and infrastructure 2,060 2,286\nSales and marketing 653 663\nGeneral and administrative 331 311\nTotal stock-based compensation expense $ 3,689 $ 4,032",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 114,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 28
+          }
+        }
+      }
+    },
+    "score": 0.4734799121705916
+  },
+  {
+    "document": {
+      "pageContent": "news_id: N0112\ncitation: Economictimes.com, \"Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a negative start; Asian shares trade mixed\", published 2026-04-22 01:51 UTC, https://m.economictimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-trent-hcl-tech-share-price-22-april-2026/liveblog/130429954.cms\nembed_text: Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a negative start; Asian shares trade mixed\n\nSensex Today | Nifty 50 | Stock Market Live Updates: Markets delivered a solid performance on Tuesday, with the Nifty rising nearly 1%. The rally was driven by improving global sentiment, robust Q4 earnings, softer crude prices, and a notable decline in volat…\n\nDomestic equity markets ended on a firm footing on Tuesday, extending their winning streak to a third straight session, with broad-based buying interest led by financial services and FMCG stocks.The",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 113,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 7
+          }
+        }
+      }
+    },
+    "score": 0.4726226566349563
+  },
+  {
+    "document": {
+      "pageContent": "chunk_id: AMZN-p060-c04\ncitation: Amazon.com, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part I, Item 2: Management's Discussion and Analysis of Financial Condition and Results of Operations, PDF p. 60 (printed p. 31)\nembed_text: Other Income (Expense), Net\nOther income (expense), net was $2.7 billion and $15.6 billion during Q1 2025 and Q1 2026. The primary components of other income (expense), net are\nrelated to equity securities valuations and adjustments, equity warrant valuations, foreign currency, and reclassification adjustments for gains (losses) on\navailable-for-sale debt securities. The net gain of $2.7 billion in Q1 2025 is primarily from the reclassification adjustment for the gain on available-for-sale debt\nsecurities from the portion of our convertible notes investments in Anthropic that were converted to nonvoting preferred stock during Q1 2025. The net gain of\n$15.6 billion in Q1 2026 is primarily from an upward adjustment for observable changes in price relating to our nonvoting preferred stock in",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 161,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 8
+          }
+        }
+      }
+    },
+    "score": 0.47057859257796397
+  },
+  {
+    "document": {
+      "pageContent": "news_id: N0175\ncitation: MarketBeat, \"These 3 Fintech Stocks Offer High Risk/Reward Potential\", published 2026-04-20 13:35 UTC, https://www.marketbeat.com/stock-ideas/these-3-fintech-stocks-offer-high-risk-reward-potential/?utm_source=yahoofinance&amp;utm_medium=yahoofinance\nembed_text: These 3 Fintech Stocks Offer High Risk/Reward Potential\n\nFintech may no longer be the hottest corner of the market, but opportunities exist so long as investors can tolerate the accompanying risk.\n\nA smartphone displays holographic icons including stacked coins, an upward arrow, a house, a percentage sign, and a green checkmark.\n<ul><li>Fintech stocks have been hammered recently, but smaller n",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 175,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 8
+          }
+        }
+      }
+    },
+    "score": 0.4688286458129848
+  },
+  {
+    "document": {
+      "pageContent": "news_id: N0313\ncitation: Investor's Business Daily, \"36 S&P 500 Stocks Blew Away Tim Cook's Apple With Less Fanfare\", published 2026-04-22 12:00 UTC, https://www.investors.com/etfs-and-funds/sectors/sp-500-stocks-blew-away-tim-cooks-apple-with-less-fanfare/\nembed_text: 36 S&P 500 Stocks Blew Away Tim Cook's Apple With Less Fanfare\n\nThe 1,881% gain of Apple shares with Tim Cook as CEO might look stellar at first glance. But the stock was far from No. 1.\n\nInformation in Investors Business Daily is for informational and educational purposes only and should not be construed as an offer, recommendation, solicitation, or rating to buy or sell securities.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 309,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 7
+          }
+        }
+      }
+    },
+    "score": 0.467444318296781
+  },
+  {
+    "document": {
+      "pageContent": "chunk_id: AMZN-p041-c04\ncitation: Amazon.com, Inc. Form 10-Q (Q1 2026, period ended 2026-03-31), Part I, Item 1: Financial Statements, PDF p. 41 (printed p. 12)\nembed_text: relate to nonvoting preferred stock in Anthropic and preferred stock in OpenAI, had a carrying value of $16.2 billion and $48.1 billion, with adjustments for\nobservable changes in prices or impairments representing Level 3 fair value measurements recognized in “Other income (expense), net” on our consolidated\nstatements of operations.\nAs of December 31, 2025 and March 31, 2026, equity investments accounted for under the equity-method of accounting, including investments for\nwhich we have elected the fair value option, had a carrying value of $659 million and $923 million.\nWe hold equity warrants giving us the right to acquire stock of other companies. As of December 31, 2025 and March 31, 2026, these warrants had a fair\nvalue of $2.7 billion and $2.4 billion, with gains and losses recognized in “Other income (expense), net” on our consolidated statements of operations. These\nwarrants are classified as Level 2 and 3 assets.\nThese non-marketable investments are included within “Other assets” on our consolidated balance sheets.\nCertain of our investments, including our investments in Anthropic and OpenAI, represent a variable interest in an entity for which we do not consolidate\nbecause we are not the primary beneficiary. Our maximum exposure to loss is generally limited to the current carrying values of these investments and any\nfuture funding commitments.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 98,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 14
+          }
+        }
+      }
+    },
+    "score": 0.4667167604363416
+  }
+]

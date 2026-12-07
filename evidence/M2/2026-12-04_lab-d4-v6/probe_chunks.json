@@ -1,0 +1,172 @@
+[
+  {
+    "document": {
+      "pageContent": "price_id: P0158\nticker: AAPL\ndate: 2026-01-30\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-01-30, stock_price_details.csv row 158\nembed_text: On this record, Date is 2026-01-30, ticker is AAPL, name is Apple (NASDAQ), Open is 254.9314433110553, High is 261.6551472598355, Low is 251.94423313215475, Close is 259.2374267578125, Volume is 92443400.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 159,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7375080805464007
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0406\nticker: AAPL\ndate: 2025-10-24\ncitation: Apple (NASDAQ) (AAPL) daily price, 2025-10-24, stock_price_details.csv row 406\nembed_text: On this record, Date is 2025-10-24, ticker is AAPL, name is Apple (NASDAQ), Open is 260.69313376057823, High is 263.62754335723145, Low is 258.68694768993146, Close is 262.3200378417969, Volume is 38253700.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 407,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7372950652257603
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0054\nticker: AAPL\ndate: 2026-04-20\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-04-20, stock_price_details.csv row 54\nembed_text: On this record, Date is 2026-04-20, ticker is AAPL, name is Apple (NASDAQ), Open is 270.3299865722656, High is 274.2799987792969, Low is 270.2900085449219, Close is 273.04998779296875, Volume is 36590200.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 55,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7351185762140406
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0392\nticker: AAPL\ndate: 2025-11-24\ncitation: Apple (NASDAQ) (AAPL) daily price, 2025-11-24, stock_price_details.csv row 392\nembed_text: On this record, Date is 2025-11-24, ticker is AAPL, name is Apple (NASDAQ), Open is 270.64675212306133, High is 276.7410558404627, Low is 270.64675212306133, Close is 275.6620788574219, Volume is 65585800.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 393,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7347663172750633
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0452\nticker: AAPL\ndate: 2026-01-28\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-01-28, stock_price_details.csv row 452\nembed_text: On this record, Date is 2026-01-28, ticker is AAPL, name is Apple (NASDAQ), Open is 257.409147241713, High is 258.61800761819165, Low is 254.2720830679268, Close is 256.2002868652344, Volume is 41288000.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 453,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7343618642145782
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0232\nticker: AAPL\ndate: 2026-01-13\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-01-13, stock_price_details.csv row 232\nembed_text: On this record, Date is 2026-01-13, ticker is AAPL, name is Apple (NASDAQ), Open is 258.4781303943212, High is 261.56523797230057, Low is 258.148452318208, Close is 260.8059387207031, Volume is 45730800.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 233,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7336432140041521
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0141\nticker: AAPL\ndate: 2026-02-02\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-02-02, stock_price_details.csv row 141\nembed_text: On this record, Date is 2026-02-02, ticker is AAPL, name is Apple (NASDAQ), Open is 259.7869174093499, High is 270.2371306501278, Low is 258.9676766447768, Close is 269.7575988769531, Volume is 73913400.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 142,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7328855189064227
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0311\nticker: AAPL\ndate: 2026-04-08\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-04-08, stock_price_details.csv row 311\nembed_text: On this record, Date is 2026-04-08, ticker is AAPL, name is Apple (NASDAQ), Open is 258.45001220703125, High is 259.75, Low is 256.5299987792969, Close is 258.8999938964844, Volume is 41032800.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 312,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7312238821423249
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0393\nticker: AAPL\ndate: 2026-01-05\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-01-05, stock_price_details.csv row 393\nembed_text: On this record, Date is 2026-01-05, ticker is AAPL, name is Apple (NASDAQ), Open is 270.38700744645297, High is 271.25618925068443, Low is 265.89121426121545, Close is 267.0101623535156, Volume is 45647200.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 394,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7309135877518178
+  },
+  {
+    "document": {
+      "pageContent": "price_id: P0021\nticker: AAPL\ndate: 2026-04-09\ncitation: Apple (NASDAQ) (AAPL) daily price, 2026-04-09, stock_price_details.csv row 21\nembed_text: On this record, Date is 2026-04-09, ticker is AAPL, name is Apple (NASDAQ), Open is 259.0, High is 261.1199951171875, Low is 256.07000732421875, Close is 260.489990234375, Volume is 28121600.0.",
+      "metadata": {
+        "source": "blob",
+        "blobType": "text/csv",
+        "line": 22,
+        "loc": {
+          "lines": {
+            "from": 1,
+            "to": 5
+          }
+        }
+      }
+    },
+    "score": 0.7304580843234199
+  }
+]
