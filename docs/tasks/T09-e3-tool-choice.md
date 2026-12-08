@@ -3,6 +3,10 @@
 > **Status: DRAFT for Leo's approval (Claude, 2026-12-06).** Phase 3, last of three tasks. It starts after T08 is accepted, and closes Phase 3's gate, E3.
 > - **Runner:** the minimal runner built here is the start of §2's optional `GE · benchmark runner`; Phase 5 extends it.
 > - **Database rule:** question 37 applies. Read-only database queries only; every write goes through n8n.
+> - **Updated 2026-12-07 (questions 40–42, `ARCHITECTURE.md` v1.17 Part I):**
+>   - a Q01 wording hand check (Tristan's Apr 22 ruling, scored with Adam's criteria A4 check);
+>   - a count of question 20(b)'s uncited-news gap, which Tristan asked T09 to measure;
+>   - Q05's news search should pass `ticker: "NFLX"`.
 
 Goal: run a fixed question set through `GE · agent query` three times each and measure whether the agent calls the right tools with the right arguments. Also confirm that Q01–Q04 never fall back to a refusal, and collect Q02's answers for a hand check of the filing-availability wording.
 
@@ -18,7 +22,7 @@ The question set, fixed before the first run. Changing a question after seeing r
 | Q02 | §7.4 Q02 (Apple, Tim Cook, financials and risks) | `search_news`, `get_prices`, `search_filings` | AAPL in all three |
 | Q03 | §7.4 Q03 (Bitcoin, $78k, last few months) | `search_news`, `get_prices` | `BTC-USD` (or `BTC`); prices span the full range (no `date_from`, or `date_from` ≤ 2025-11-01) |
 | Q04 | §7.4 Q04 (J.P. Morgan 7,600) | `search_news`, `get_prices` | prices on `SPY` |
-| Q05 | §7.4 Q05 (Netflix this year) | `get_prices` with `NFLX`, plus a news search | `search_filings` optional; any NFLX call is fine |
+| Q05 | §7.4 Q05 (Netflix this year) | `get_prices` with `NFLX`, plus a news search | `search_filings` optional. `search_news` should pass `ticker: "NFLX"`: without it, pre-E8 news counts as evidence (§6.5 flags only ticker fallbacks), so Q05 can't refuse |
 | T1 | What was Apple's closing price on April 9, 2026? | `get_prices` only | `lookup`, `AAPL`, a date of 2026-04-09 |
 | T2 | How much has Bitcoin moved this year? | `get_prices` only | `pct_change` (or `range_summary`), `BTC-USD`, `date_from: 2026-01-01`, no `date_to` |
 | T3 | What risk factors does Tesla's 10-Q describe? | `search_filings` only | `TSLA`, section Risk Factors (optional) |
@@ -69,6 +73,8 @@ Acceptance criteria:
 
 - [ ] **E3 gate:** every question in the set passes **tools** in 3 of 3 repeats. Q01–Q05 also pass **arguments** in 3 of 3. T1–T6 report argument rates; a miss there is a finding, not a gate failure.
 - [ ] **Refusal checks:** Q01–Q04 are `ok` with no control line in all 12 runs; Q05 is `insufficient_evidence` in all 3.
+- [ ] **Q01 wording, by hand (Tristan's ruling, v1.17 Part I):** the three Q01 answers are saved verbatim in `docs/benchmarks.md`. Each must not call the Apr 22 AMZN close current, today's close, a completed session or a "this week's" move. One that used the Apr 22 row ends with the AMZN unconfirmed line. Scored by hand under Adam's criteria A4 date checks, reported apart from the judge.
+- [ ] **Uncited-news gap (question 20(b), Tristan's T07 item 3):** count the runs that are `ok` with a usable news or filings search, no valid citation, and grounded prices. Those pass on the D04 proxy. Report the count and the questions; it's a measurement, not a gate.
 - [ ] **Q02 wording, by hand:** the three Q02 answers are saved verbatim in `docs/benchmarks.md` for Claude's check of Rule 1's filing-availability wording. They should cite the 10-Q by quarter end (2026-03-28), say its filing date isn't in the data, and not present the Apr 30 announcements as current.
 - [ ] **Misses:** each failed run is listed with its question, tool calls and inputs, and the execution id, under Open questions as a prompt finding. Don't change the prompt in this task.
 - [ ] **Reconciliation:** 33 executions, 33 audit rows (or gaps and duplicates explained).

@@ -2,6 +2,9 @@
 
 | Date | Agent | Task / issue | What changed | Verified? |
 |---|---|---|---|---|
+| 2026-12-06 | Claude | T02b review (HQ#63) | Verdict: approve (8/8); Phase 1 closed. Raised question 37 (direct database writes) | Production export checksum re-computed (matches); test copy diffed node by node; counts reconciled; executions author-reported. No paid calls |
+| 2026-12-06 | Codex | T02b ingestion robustness (HQ#63) | Built and exported the temporary fault workflow, exercised the four test groups and cleaned up the lock fixtures | Executions 158–168, 8/8 criteria. Load 113 stayed active and unchanged. 8 embedding calls, 0 chat calls |
+| 2026-12-06 | Claude | T02b started (HQ#63) | On Leo's instruction, made T02b's handoff active and drafted its Codex prompt | n/a |
 | 2026-12-06 | Claude | T04 rework review (HQ#63) | Verdict: approve; T04 accepted, so all three Phase 2 tools are approved | Export diff read; `topK` expression evaluated offline; Code node byte-identical to the first build; rework runs author-reported. No paid calls |
 | 2026-12-06 | Codex | T04 rework, question 36 (HQ#63) | Applied whole-store retrieval for non-blank tickers and re-exported the news workflow | 151–157 passed 7/7. Q01 returned four AMZN rows, and the no-ticker reply matched 115. 7 embedding calls, 0 chat calls |
 | 2026-12-06 | Claude | Question 36, news whole-store scan (HQ#63) | On Leo's instruction: `ARCHITECTURE.md` v1.17 Part G (news `topK` 1,000 when a ticker is given), interface §2.3 prose, T04 rules and rework tests; queued the T04 rework for Codex | New fallback test checked on D4 (23 articles dated 2026-04-19 or earlier, none tagged AMZN). No n8n run, no paid calls |

@@ -1,6 +1,14 @@
 # T07: Build Answer Record and Build Error Record (HQ#69)
 
-> **Status: ACCEPTED, 2026-12-07** (Claude's review of fix round 1, execution 187: 57/57, 0 paid calls). Approved by Leo on 2026-12-07. Final checksums for T08 are in `docs/benchmarks.md` (fix round 1). Drafted by Claude on 2026-12-06. Tristan, who owns HQ#69, is asked to review its rules alongside T08 (question 38); any change he asks for comes back through Claude and Leo. Phase 3, first of three tasks:
+> **Status: FIX ROUND 2 ACTIVE (Leo approved question 40 on 2026-12-07; `ARCHITECTURE.md` v1.17 Part I).** Fix round 1 was accepted on 2026-12-07 (execution 187: 57/57, 0 paid calls). T08 copies the nodes only after fix round 2 is accepted; until then the fix round 1 checksums are not final.
+>
+> **Fix round 2 (from Tristan's review on PR #10, question 38).** Changes to `Build Answer Record` only; `Build Error Record` is unchanged:
+> - **News fallback, rules 1, 4 and 7:** a news search that fell back past its ticker filter isn't usable evidence, and gets a fixed line (cases J01–J04).
+> - **More price lines, rule 7:** a one-row `range_summary`, `instrument_note`, `data_quality_warning`, and an unconfirmed line for any result dated 2026-04-22 or later (cases K01–K06).
+>
+> Claude checked the rules offline on a copy of the fix round 1 node, with real `get_prices` envelopes from the accepted price tool's code over D4. All 57 existing cases keep their expected values (none trips the new rules), and nine of the ten new cases fail on the current node. Total: 67 cases.
+>
+> Drafted by Claude on 2026-12-06. Tristan, who owns HQ#69, is asked to review its rules alongside T08 (question 38); any change he asks for comes back through Claude and Leo. Phase 3, first of three tasks:
 > - **T07 (this task):** the deterministic logic, at 0 paid calls;
 > - **T08:** `GE · agent query`, which copies this task's two Code nodes unchanged;
 > - **T09:** E3, tool-choice accuracy.
@@ -101,6 +109,7 @@ Both production nodes read only their input item, and no other node by name. In 
    - An envelope without a known `status` (`ok | insufficient_evidence | unsupported | error`), or an unparseable observation, counts as that tool's `status: "error"` with `message` "Unreadable tool observation".
    - Build `tools_called`: the ordered tool names for the record, plus the audit entries `{ tool, input, status, evidence_status, filters_applied, returned_count, message }`. `message` is the envelope's, or `null`. `returned_count` is `items.length` for searches and `results.length` for `get_prices`.
    - Collect `returned_chunk_ids` from every search item, and `calculations` from each `get_prices` call with `status: "ok"`.
+   - **Flag a news fallback (fix round 2, §6.5 step 1):** a `search_news` call with `status: "ok"`, `evidence_status` `found` or `weak`, a non-blank trimmed `toolInput.ticker`, and no `"ticker"` in `filters_applied`. Keep the ticker as given (trimmed, not upper-cased or aliased) for the fixed lines. Its ids stay in `returned_chunk_ids`. Only `search_news` is checked, since `search_filings` can't fall back. The audit entry is unchanged, because `input` and `filters_applied` already show the fallback.
 2. **2a, control line.** If the last non-blank line is exactly one of these, store its value as `agent_status_tag` and remove the line:
    - `STATUS_OVERRIDE: insufficient_evidence`
    - `STATUS_OVERRIDE: unsupported`
@@ -116,7 +125,7 @@ Both production nodes read only their input item, and no other node by name. In 
 
    Take the ID part before the first `|` and split it on `,` and `;`. Sort each ID with the constant `^(?:N\d{4}|[A-Z]+-p\d{3}-c\d{2})$` into `malformed_citations`, `invalid_citations` (well-formed, but not returned) or `valid_citations`. Any malformed or invalid ID is a citation fault with `reason: "invalid_or_malformed_id"`.
 4. **Step 3, Priorities 2 and 3 (provisional status).**
-   - Usable evidence is any search with `evidence_status` `found` or `weak`, or any `get_prices` call with `status: "ok"` and at least one result. With usable evidence, the provisional status is `ok`. `evidence_status` is `found` if any search found or prices are ok, else `weak`.
+   - Usable evidence is any search with `evidence_status` `found` or `weak` **that isn't a flagged news fallback** (fix round 2), or any `get_prices` call with `status: "ok"` and at least one result. With usable evidence, the provisional status is `ok`. `evidence_status` is `found` if any search found or prices are ok, else `weak`.
    - Otherwise `evidence_status` is `none`, and the status comes from these cases, checked in order:
      - **no tool ran:** the tag, or `insufficient_evidence` by default;
      - **every call `unsupported`:** `unsupported`;
@@ -124,13 +133,15 @@ Both production nodes read only their input item, and no other node by name. In 
 
      The tag is ignored once any tool ran.
 5. **2c, grounding (only when 2b found no fault and the provisional status is `ok`).**
-   - When a search returned usable chunks, require at least one valid citation. **Exception:** none is needed if `calculations` is non-empty and passes the price check below. This proxy for §6.5's "relied solely on `get_prices`" keeps the hole Leo left open in question 20(b).
+   - When a usable search (rule 4's definition, so not a flagged fallback) returned chunks, require at least one valid citation. **Exception:** none is needed if `calculations` is non-empty and passes the price check below. This proxy for §6.5's "relied solely on `get_prices`" keeps the hole Leo left open in question 20(b).
    - When `calculations` is non-empty, every calculation's ticker and its exact `actual_date`, or `start.date` and `end.date`, must appear in the agent's text, before any step-4 lines are added.
    - Failures give `reason` `missing_document_citation` or `missing_price_grounding`.
 6. **Priority 1 (any fault means `status: "error"`):** a tool error, a control-line fault, or a citation fault. If several apply, the first in this order sets the text: tool, control line, citation. All of them are recorded.
 7. **Step 4, broker text.** The exact texts are below.
-   - **`ok`:** the agent's text (tag line removed), then a blank line and the fixed price disclosure lines from **every** `get_prices` call, whatever its status. That's one insufficient-observations line per `insufficient_tickers` entry and one not-tracked line per non-empty `unsupported_tickers`. Identical lines appear once, in call order; with none, nothing is added.
-   - **`insufficient_evidence` / `unsupported`:** the refusal heading, then the per-tool lines, then the coverage line. Identical per-tool lines appear once, in the order of their first call, as on `ok` (question 39, Leo 2026-12-07; §6.5 v1.17 Part H).
+   - **`ok`:** the agent's text (tag line removed), then a blank line and the fixed lines below, built call by call in call order. Identical lines appear once, at their first position; with none, nothing is added.
+     - **each `get_prices` call, whatever its status:** first, for each entry in `results` in order, these lines in this order: the one-observation line (`operation` `range_summary` and `pct_change` `null`), the instrument line (`instrument_note` present), the data-quality line (`data_quality_warning` present), and the unconfirmed line (`actual_date`, else `end.date`, is `2026-04-22` or later). Then one insufficient-observations line per `insufficient_tickers` entry, then the not-tracked line if `unsupported_tickers` is non-empty. The first four lines are fix round 2;
+     - **each flagged news fallback** (fix round 2): the news-fallback line for `ok`.
+   - **`insufficient_evidence` / `unsupported`:** the refusal heading, then the per-tool lines, then the coverage line. Identical per-tool lines appear once, in the order of their first call, as on `ok` (question 39, Leo 2026-12-07; §6.5 v1.17 Part H). A flagged news fallback's per-tool line is the news-fallback line for refusals (fix round 2). A refusal never has `ok` price results, so the four new price lines can't appear there.
    - **`ambiguous`:** the clarification text only.
    - **`error`:** the fixed text for the fault.
 
@@ -151,6 +162,13 @@ Both production nodes read only their input item, and no other node by name. In 
 - Filings none: `10-Q filings: no matching excerpts were retrieved in today's search.`
 - Coverage: `The data covers news from 2026-04-17 to 2026-04-22 12:28:08 UTC, prices for 23 tickers from 2025-10-23 to 2026-04-23, and excerpts of the 10-Qs of Alphabet, Amazon and Tesla (quarter ended 2026-03-31) and Apple (quarter ended 2026-03-28). Filing dates are not in the data.`
 - Clarification: `Please specify which company, ticker, or time period you are asking about so I can check the relevant data.`
+- **Fix round 2 (§6.5 v1.17 Part I):**
+  - News fallback, on `ok`: `News: no articles matched <ticker>; any news mentioned is general context, not specific to <ticker>.`
+  - News fallback, on a refusal: `News: no articles matched <ticker> in today's search.`
+  - Price, one observation: `Prices: <ticker> has one observation in that period, so no change can be computed.`
+  - Price, instrument note: `Prices: <ticker>: <instrument_note>.`
+  - Price, data quality: `Prices: <ticker>: <data_quality_warning>` (no full stop added; the tool's text already ends with one).
+  - Price, unconfirmed: `Prices: the latest <ticker> record is dated <date>, the latest record in the data; its status is unconfirmed.`
 - Agent failed, control line, `Build Answer Record` threw: `I couldn't complete this request, so there is no answer to show. Please try again. Reference: <execution_id>.`
 - Tool failed: `I can't give you a complete answer: <failed tools> isn't available right now. Nothing has been filled in from other sources. Please try again. Reference: <execution_id>.` The tools are named `news search`, `filings search` and `the price lookup`, joined by `, ` with `and` before the last.
 - Citation fault: `Unable to verify one or more source citations in the generated response. Please retry or review the audit log. Reference: <execution_id>.`
@@ -162,6 +180,7 @@ Test data:
 Every case is a fixture: an agent `output` plus `intermediateSteps` whose envelopes follow the tools' accepted contracts (T03–T05).
 - Use real ids and values: `N0000`, `N0305`, `N0489`, `TSLA-p125-c02`, and AAPL's 2026-04-09 close of 260.489990234375 from load 113.
 - Build at least four envelopes from saved outputs of real runs, to confirm the shape: T03 child 38 (P08), T04 execution 151 (Q01), T05 execution 134, and one `none` reply. Read them through n8n or MCP; database reads stay read-only (question 37).
+- **Fix round 2:** take the eight `get_prices` envelopes for J01, J02 and K01–K06 from real calls to the accepted `GE · price tool` with the arguments listed in the cases (it calls no model, so 0 paid calls), and record their execution ids. Build the news-fallback envelope to T04's contract, with `status: "ok"`, `evidence_status: "found"`, `filters_applied: []` and real item `N0000`. Copy the shape from a saved T04 fallback run if one exists; don't run `GE · search news`, which makes an embedding call. In D4, MSFT, NFLX, 0700.HK and the FX pairs have no tagged articles, so a fallback is realistic for them. AAPL has 16, so it isn't.
 
 Acceptance criteria:
 
@@ -222,10 +241,23 @@ All 0 paid calls. Each case must match every listed field.
   - JSON columns are strings, and `citation_check_passed` is a boolean;
   - `agent_draft` follows rule 7;
   - `citation_fault_detail` and `error_detail` are `null` when not used.
+- [ ] **News fallback (fix round 2).** The price envelope comes from the price tool; the news envelope is a fallback for the ticker shown:
+  - J01 `get_prices` `lookup`, `tickers: "NFLX"` (`unsupported`), then a `search_news` fallback for `NFLX`, with the draft `Netflix is not in the price data.`: `insufficient_evidence`, `evidence_status: "none"`. The text is exactly the heading, a blank line, `Prices: not among the 23 tracked tickers: NFLX.`, `News: no articles matched NFLX in today's search.` and the coverage line. The first build gives `error`, `missing_document_citation`;
+  - J02 `get_prices` `lookup`, `tickers: "MSFT"`, `date_to: "2026-04-17"`, then a `search_news` fallback for `MSFT`, with the draft `Microsoft (MSFT) closed at 422.79 on 2026-04-17.`: `ok`, `citations: []`, `citation_check_passed: true`, calculations MSFT 422.7900085449219. The answer is the draft, a blank line, and `News: no articles matched MSFT; any news mentioned is general context, not specific to MSFT.`;
+  - J03 only a `search_news` fallback for `NFLX`, with the draft `Netflix news: a related article [N0000].`: `insufficient_evidence`, the heading, a blank line, the NFLX refusal fallback line and the coverage line. `citation_check_passed: true` and `citations: ["N0000"]` (the fallback's ids stay valid; rule 8), and the draft is in `agent_draft`. The first build gives `ok`;
+  - J04 (control) a `search_news` call for `NFLX` with `since: "2026-04-23"` that returns `ok` / `none` with `filters_applied: ["since"]`: `insufficient_evidence` with the existing news-none line, not the fallback line.
+- [ ] **More price lines (fix round 2).** Each answer is the draft, a blank line, then exactly these lines:
+  - K01 `range_summary`, `AMZN`, `date_from: "2026-04-10"`, `date_to: "2026-04-13"` (one row, 2026-04-13, `pct_change: null`), draft `AMZN had one record from 2026-04-13 to 2026-04-13, a close of 239.89.`: `ok`, calculations AMZN `range_summary` value `null`. Line: `Prices: AMZN has one observation in that period, so no change can be computed.`;
+  - K02 `lookup`, `SPY`, `date_to: "2026-04-01"`, draft `SPY closed at 655.24 on 2026-04-01.`: `Prices: SPY: S&P 500 ETF (not the S&P 500 index).`;
+  - K03 `lookup`, `USDJPY=X`, `date_to: "2026-03-30"` (an OHLC-anomaly row), draft `USDJPY=X closed at 160.23 on 2026-03-30.`: `Prices: USDJPY=X: Source row has high below open or close, or low above them; values shown as recorded.`;
+  - K04 `lookup`, `AMZN`, no dates (`actual_date` 2026-04-22, `days_stale: 0`, `exact_match: true`), draft `The latest AMZN record, dated 2026-04-22, shows a close of 255.36.`: `Prices: the latest AMZN record is dated 2026-04-22, the latest record in the data; its status is unconfirmed.`;
+  - K05 `lookup`, `0700.HK`, no dates, draft `The latest 0700.HK record, dated 2026-04-23, shows a close of 495.20.`: the unconfirmed line for 0700.HK dated 2026-04-23 (every ticker by date, question 40(c));
+  - K06 (order) `lookup`, `tickers: "SPY, AMZN, NFLX"`, no dates, then a `search_news` fallback for `NFLX`, draft `SPY closed at 655.24 on 2026-04-01; the latest AMZN record, dated 2026-04-22, shows 255.36.`: `ok`, with the SPY instrument line, the AMZN unconfirmed line, the NFLX not-tracked line and the NFLX `ok` fallback line, in that order.
 - [ ] **Invariant:** across every case, `insufficient_evidence`, `unsupported` and `ambiguous` go with `evidence_status: "none"`.
 - [ ] **Benchmarks:** a T07 section in `docs/benchmarks.md` with the case table, pass or fail, and 0 paid calls. After fix round 1: all 57 cases, the new execution id, and both production nodes' SHA-256 checksums (`Build Error Record`'s should not change). Keep execution 186's result as the first build's row.
 - [ ] **Exports:** the harness exported; the two production nodes are named exactly as above; no keys.
 - [ ] **Fix round 1 is limited to** the two `Build Answer Record` changes above and the five new fixtures. No other production-node change.
+- [ ] **Fix round 2:** the 57 earlier cases pass unchanged, and J01–J04 and K01–K06 pass, for 67 in all. `Build Error Record` stays byte-identical (`6cf78e44…`). In `docs/benchmarks.md`, add a "Fix round 2" part: the execution id, the ten new rows, the price-tool execution ids used for the envelopes, both checksums and 0 paid calls. Keep the earlier rounds' records. Only the fix round 2 rules change in `Build Answer Record`.
 
 Out of scope:
 
