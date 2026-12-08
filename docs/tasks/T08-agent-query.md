@@ -1,7 +1,7 @@
 # T08: GE · agent query (HQ#66, HQ#69, HQ#75)
 
 > **Status: DRAFT (Claude, 2026-12-06), revised for Tristan's review (Leo answered questions 40–42 "as recommended", 2026-12-07; `ARCHITECTURE.md` v1.17 Part I).** It waits for three things:
-> - T07 fix round 2 to be accepted, because T08 copies its nodes;
+> - ~~T07 fix round 2 to be accepted~~: done 2026-12-07 (execution 196). Copy `Build Answer Record` `a823e1a3…` and `Build Error Record` `6cf78e44…`;
 > - Tristan's check of the compiled `agent-prompt-v1.6` (Appendices A and B below);
 > - then Leo's approval.
 >

@@ -1,6 +1,6 @@
 # T07: Build Answer Record and Build Error Record (HQ#69)
 
-> **Status: FIX ROUND 2 ACTIVE (Leo approved question 40 on 2026-12-07; `ARCHITECTURE.md` v1.17 Part I).** Fix round 1 was accepted on 2026-12-07 (execution 187: 57/57, 0 paid calls). T08 copies the nodes only after fix round 2 is accepted; until then the fix round 1 checksums are not final.
+> **Status: ACCEPTED, 2026-12-07, after fix round 2** (Claude's review of execution 196: 67/67, 0 paid calls; Leo approved question 40; `ARCHITECTURE.md` v1.17 Part I). Fix round 1 (execution 187, 57/57) is superseded. The final checksums for T08 are in `docs/benchmarks.md` (fix round 2): `Build Answer Record` `a823e1a3…`, `Build Error Record` `6cf78e44…`.
 >
 > **Fix round 2 (from Tristan's review on PR #10, question 38).** Changes to `Build Answer Record` only; `Build Error Record` is unchanged:
 > - **News fallback, rules 1, 4 and 7:** a news search that fell back past its ticker filter isn't usable evidence, and gets a fixed line (cases J01–J04).

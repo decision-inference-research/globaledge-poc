@@ -2,6 +2,8 @@
 
 | Date | Agent | Task / issue | What changed | Verified? |
 |---|---|---|---|---|
+| 2026-12-06 | Claude | Phase 1 gate wording | Corrected "T02b closes Phase 1": §9's Phase 1 gate also includes the prune task's tests (newest-two retention, delayed prune, overlapping ingestion) | Checked against `ARCHITECTURE.md` §9 Phase 1 row |
+| 2026-12-06 | Claude | Question 37 (process) | Recorded Leo's answer: agents read n8n's database read-only; every write goes through n8n. Suggested an `AGENTS.md` line for Leo | n/a (decision recorded) |
 | 2026-12-06 | Claude | T02b review (HQ#63) | Verdict: approve (8/8); Phase 1 closed. Raised question 37 (direct database writes) | Production export checksum re-computed (matches); test copy diffed node by node; counts reconciled; executions author-reported. No paid calls |
 | 2026-12-06 | Codex | T02b ingestion robustness (HQ#63) | Built and exported the temporary fault workflow, exercised the four test groups and cleaned up the lock fixtures | Executions 158–168, 8/8 criteria. Load 113 stayed active and unchanged. 8 embedding calls, 0 chat calls |
 | 2026-12-06 | Claude | T02b started (HQ#63) | On Leo's instruction, made T02b's handoff active and drafted its Codex prompt | n/a |

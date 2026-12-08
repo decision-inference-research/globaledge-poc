@@ -5,12 +5,12 @@ Read before you start, update before you finish. The rules and handoff formats a
 ## Current state
 <!-- Overwrite this section on every update. -->
 
-Updated: 2026-12-07 by Claude (**Leo answered questions 40–42 "as recommended"; Tristan's review is applied.** `ARCHITECTURE.md` v1.17 Part I covers the news fallback, four price lines, the Apr 22 ruling and `agent-prompt-v1.6`. **T07 fix round 2 is ready for Codex** (ten new cases, 67 in all, 0 paid calls); Claude checked its rules offline first. **T08** is revised to `agent-prompt-v1.6` with three new live checks. It waits for fix round 2, Tristan's check of v1.6 and Leo's approval. v1.6 will probably pass the 1,800-token prompt budget. **T09** adds a Q01 hand check and a count of question 20(b)'s gap. The reply to Tristan is drafted, not posted. **PR #10** is at `b0cc539`; only **Chris** is still to confirm. Nothing since `b0cc539` is committed)
+Updated: 2026-12-07 by Claude (**T07 accepted after fix round 2.** Execution 196 passed 67/67 in 736 ms at 0 paid calls. Claude checked it read-only on the instance and re-ran it offline. Its eight price envelopes are identical to real `GE · price tool` runs 188–195, and the price tool itself is unchanged. **Both production nodes are final for T08:** `Build Answer Record` `a823e1a3…`, `Build Error Record` `6cf78e44…`. **T08** (`agent-prompt-v1.6`) now waits only for **Tristan's check of v1.6** (asked on PR #10, [`7505774732`](https://github.com/decision-inference-research/globaledge-poc/pull/10#issuecomment-7505774732)) and Leo's approval. **PR #10** is at `86370d9`; only **Chris** is still to confirm. T09 remains a draft)
 
 - **Phase 0:** T01 is closed. PR #8 merged on 2026-12-07 04:04 UTC (`58b66b9`) with the spec, exports and canvases. The sanitized execution archive `evidence/phase-0/` (`befb190`, in PR #10) meets Richard's PR #8 cleanup condition, so T01's two workflows can be deleted once PR #10 merges and Leo OKs it.
 - **Phase 1:** T02 execution 113 verified the D4 load. T02b executions 158–167 verified the reload and ingestion guards. T02c C1–C10 passed. Dry run 181 found 3,499 eligible rows. Prune 182 removed exactly those rows and retained the 500 rows of load `113`. The 10 ingestion log rows matched before and after. Both prune locks are inactive. Price lookup 183 returned AAPL’s exact 2026-04-09 close from load `113`. The prune workflow is back in dry-run mode.
 - **Phase 2:** T04 searches all 489 news chunks for non-blank tickers and uses the 15-item pool for blank tickers. Q01 execution 151 returned all four AMZN articles. Execution 154 matched the five no-ticker results from 115. T05 passed 18/18 (134–149). T03's screenshots are captured, and the temporary harness is listed for deletion. T06 remains gated on HQ#68 and question 15.
-- **Phase 3:** T07 fix round 1 was accepted (execution 187, 57/57, 0 paid calls). **Fix round 2 is with Codex** (Tristan's review, question 40): ten cases, J01–J04 and K01–K06. The fix round 1 checksums are no longer final for T08. [Case results and checksums](docs/benchmarks.md#fix-round-1) · [Editor canvas](docs/t07-answer-record-tests-canvas.jpg). T08 is revised to `agent-prompt-v1.6`; it waits for fix round 2, Tristan's check of v1.6 and Leo's approval. T09 is still a draft (Q01 hand check and question 20(b) count added).
+- **Phase 3:** **T07 accepted** (Claude, 2026-12-07) after fix round 2: execution 196, 67/67, 736 ms, 0 paid calls. Earlier rounds 186 (52/52) and 187 (57/57) stay on record. The canvas is unchanged. [Round-two case results and checksums](docs/benchmarks.md#fix-round-2) · [Editor canvas](docs/t07-answer-record-tests-canvas.jpg). Final checksums for T08: `Build Answer Record` `a823e1a3…`, `Build Error Record` `6cf78e44…`. T08 waits for Tristan's check of `agent-prompt-v1.6` and Leo's approval. T09 is still a draft.
 - **Primary n8n:** Docker `3.4.0` on loopback port 5679. MCP reached this instance. The secondary instance remains on port 5678.
 - **Paid key in use:** yes, `OpenAI account` (professor's key). T02c used 0 paid calls. T02b used 8 embedding calls, all in execution 167. The T04 rework used 7 embedding calls, after 12 in the first build. T05 used 9, T02 used 10 and T01 used 28. Embeddings use `text-embedding-3-small` at 512 dimensions. T01 also used 6 `gpt-6-luna` chat calls. The chat endpoint uses Responses API, omits temperature, uses 0 retries and has no built-in tools. The Phase 4 judge target remains `gpt-6.2-astra` (verify temperature support before Phase 4).
 - **Vector stores loaded:** T02 execution 113 verified `ge_poc_news_v1` (489 chunks) and `ge_poc_filings_v1` (345 chunks). T04 execution 151 and T05 execution 149 confirmed their respective keys. Increment `key_version` before re-ingesting after a restart and point both search workflows at the new verified keys.
@@ -31,11 +31,11 @@ Updated: 2026-12-07 by Claude (**Leo answered questions 40–42 "as recommended"
 | GE · search filings (HQ#63) | `CtjTZRy5cmfOpzZd` | HQ#63 | 2026-12-06 | 134–149 | Draft | `n8n/ge-search-filings.json` |
 | GE · prune price loads (HQ#63) | `JddbvxPkNbHA3gn8` | HQ#63 | 2026-12-06 | 181 dry, 182 real | Manual draft, dry run | `n8n/ge-prune-price-loads.json` |
 | GE · prune price loads tests (HQ#63, temporary) | `BThxCHxJS0TvUtEl` | HQ#63 | 2026-12-06 | 169–179 cases, 180 cleanup | No | `n8n/ge-prune-price-loads-tests.json` |
-| GE · answer record tests (HQ#69, temporary) | `AkIOqCt2yzrF3vxb` | HQ#69 | 2026-12-07 | 186 (52/52); fix round 187 (57/57) | No | `n8n/ge-answer-record-tests.json` |
+| GE · answer record tests (HQ#69, temporary) | `AkIOqCt2yzrF3vxb` | HQ#69 | 2026-12-07 | 186 (52/52); 187 (57/57); 196 (67/67) | No | `n8n/ge-answer-record-tests.json` |
 
 ### Blockers
 
-- **PR #10 (`HQ#63`, `HQ#70`, `HQ#74`): open** since 2026-12-07 04:50 UTC, head `b0cc539` (Richard's review request was at `d4afe14`; later commits added Phase 3 specs, T07's build and v1.17 Part H), mergeable with `main`.
+- **PR #10 (`HQ#63`, `HQ#70`, `HQ#74`): open** since 2026-12-07 04:50 UTC, head `86370d9` (Richard's review request was at `d4afe14`; later commits added Phase 3 specs, T07's build and v1.17 Parts H and I), mergeable with `main`.
   - **Adam** approved the HQ#74 interface changes from his side ([`7472834991`](https://github.com/decision-inference-research/globaledge-poc/pull/10#issuecomment-7472834991)): the D4 ids match his M2 `record_id`, the additive `get_prices` fields keep what criteria v0.4 relies on, and the whole-store scan matches his lab runs. Body-only filing chunks mean one Q02 trap (`AAPL-p064-c01`, Apple's table of contents) can no longer be retrieved. His approval doesn't cover the Phase 3 drafts.
   - **Richard** accepted the price-tool evidence (42/42, execution 114; no rerun needed) and asked **Chris** (D4 ids through ingestion; `price_unit` isn't in `ge_prices`) and **Tristan** (the agent and answer record consume D4 ids; price-field handling; `filters_applied`) to confirm ([`7496529189`](https://github.com/decision-inference-research/globaledge-poc/pull/10#issuecomment-7496529189)). Once both do, he merges it as Phase 1–2 component work. That doesn't approve the Phase 3 drafts or certify a course-lab run.
   - **Tristan** reviewed on 2026-12-08 02:36 UTC ([`7503703904`](https://github.com/decision-inference-research/globaledge-poc/pull/10#issuecomment-7503703904)). He confirms what Richard asked him: the D4 ids are handled throughout, the additive price fields are fine, and `filters_applied` is right on the tool side. He also asks for architecture text changes (§5.4 line 428, §6.3 Rule 1, the Q01 and Q03 rows; question 42). Richard decides whether those must land before the merge. **Chris** hasn't confirmed yet.
@@ -97,46 +97,57 @@ Updated: 2026-12-07 by Claude (**Leo answered questions 40–42 "as recommended"
 ## Handoff
 <!-- Overwrite with the format for your role from AGENTS.md. -->
 
-From: Claude   To: Codex   Date: 2026-12-07
-Task: docs/tasks/T07-answer-record.md (HQ#69), fix round 2 (Leo approved question 40, 2026-12-07; `ARCHITECTURE.md` v1.17 Part I). **Active: build now**
-Build: `Build Answer Record` in `GE · answer record tests (HQ#69, temporary)` (`AkIOqCt2yzrF3vxb`) gets the news-fallback flag and the four price lines; add cases J01–J04 and K01–K06 (67 in all). Re-export, re-run, new checksums
-Watch out for:
-- **Copy the fixed texts and the line order in rule 7 exactly.** Per call, in call order: each result's lines, then the insufficient lines, then the not-tracked line. A flagged news call adds its line where it falls. Identical lines appear once
-- **Flag only `search_news`.** It's flagged when it's `ok` and `found` or `weak`, has a non-blank trimmed `ticker` input, and lacks `"ticker"` in `filters_applied`. Use the ticker as given in the lines. The audit entry doesn't change
-- **Price envelopes from real `GE · price tool` calls** (0 paid calls; record the execution ids). Don't run `GE · search news`, which makes an embedding call
-- **Keep the 57 earlier expectations.** None trips the new rules (Claude checked). `Build Error Record` stays `6cf78e44…`
-- **Claude's offline check is not your evidence:** all ten new cases give the spec's texts on Claude's copy, and nine of them differ on the fix round 1 node (J04 is the control)
-
 From: Claude   To: Leo   Date: 2026-12-07
-Task: questions 40–42 applied (Tristan's PR #10 review, Adam's reply)
-Done:
-- **`ARCHITECTURE.md` v1.17 Part I** (Claude, on your instruction): §5.2 (the fallback isn't evidence), §5.4 (line 428's ruling, the anchor, `days_stale` vs news), §6.3 Rules 1, 3, 4 and 6 (`agent-prompt-v1.6`), §6.4 (two description additions), §6.5 steps 1, 3 and 4, §7.4 Q01 and Q03, the author line, and a §11 row. Gemini or Richard may review the row
-- **T07:** fix round 2 spec (rules 1, 4, 5 and 7, six fixed texts, ten cases with exact expected texts, the test-data source); Codex prompt below
-- **T08:** Appendix A → `agent-prompt-v1.6` (A1–A5 plus Claude's wider date line), Appendix B additions, `Start Run`'s `prompt_version`, three live checks (Q01 wording, latest AMZN close, Netflix news), the Q05 argument record, and the prompt-size note
-- **T09:** a Q01 wording hand check, a count of question 20(b)'s uncited-news gap, and Q05's news search expecting `ticker: "NFLX"`
-Checked: fix round 2 prototyped on a copy of the accepted node, with real `get_prices` envelopes from the price tool's code over D4 and news tags from the ingestion tagger:
-- the 57 earlier cases pass unchanged, and the 23 probes don't change;
-- the ten new cases give the spec's texts. On the current node, J01 (NFLX price plus news) gives `error` and J03 (fallback news only) gives `ok`.
-Watch:
-- **Prompt size:** by characters ÷ 4, v1.6's prompt and descriptions are about 1,770 tokens before the schemas (+380), so they will probably pass the 1,800 budget. T08 measures; you and Tristan decide any trim
-- **Q05 still depends on the agent passing `ticker: "NFLX"`** to `search_news`. Without it, pre-E8 news counts as evidence and Q05 can't refuse. Raised with Tristan (HQ#67) in the reply; T08 and T09 record the arguments
-To send:
-- **Codex:** `/private/tmp/claude-501/s/708952598587/scratchpad/codex-t07-fix2-prompt.md`
-- **Tristan** (a PR #10 reply, **not posted**; it replaces the earlier date-format draft and asks him to check v1.6): `/private/tmp/claude-501/s/708952598587/scratchpad/tristan-review-reply.md`. Post it after these files are pushed, so its references resolve
-Ready to commit: `docs/ARCHITECTURE.md`, `docs/tasks/T07-answer-record.md`, `docs/tasks/T08-agent-query.md`, `docs/tasks/T09-e3-tool-choice.md`, `STATUS.md`, `docs/status-archive.md` (Codex's fix round 2 files come later). Keep `docs/hq62-data-handoff-draft.md` out
+Task: T07 (HQ#69), fix round 2 (Codex, execution 196)
+Verdict: **approve. T07 is accepted.** All 17 acceptance groups are met. Both production nodes are final, so T08 copies them once Tristan has checked `agent-prompt-v1.6` and you approve T08
+Checked:
+- **Execution 196 on the instance** (read-only, question 37; queries below):
+  - `success`, manual, 736 ms;
+  - the workflow was saved at 04:25:11 UTC, 14 s before the run, with no later version;
+  - `Fixture Cases` sent 65 items and 2 error items;
+  - `Test Report` run 1 is **67/67, complete** (run 0 is 65/67 waiting for I05 and I06, by design).
+- **Price envelopes:**
+  - executions 188–195 of `GE · price tool` all succeeded, with exactly the spec's arguments (the trigger pinned for those manual runs only);
+  - each fixture's `get_prices` envelope is **identical** to its execution's output, and its `toolInput` equals the trigger.
+- **`GE · price tool` unchanged:** last saved on 2026-12-06 05:13, one version, no saved pin data.
+- **Code:** export, instance and execution 196's own copy match. The checksums match `docs/benchmarks.md`:
+  - `Build Answer Record` `a823e1a3d75ee1b076607bcb0edabd675ad5007cb415ba18dcd83c360fcaf707`;
+  - `Build Error Record` `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b`, unchanged.
+- **Diff against fix round 1:**
+  - `Build Answer Record` changes only the fallback flag, usable evidence, the price-result lines, `okLines` and the refusal fallback line. Codex wrote it independently of Claude's prototype;
+  - the two give **identical records and audit rows on all 65 success-path fixtures**. The only differences are edge guards no tool output reaches: a non-string `ticker` isn't flagged, and an empty note string would still print;
+  - `Fixture Cases` only adds lines (391, none removed). The other nodes, the sticky note and the connections are unchanged.
+- **Offline re-run** of the export: 67/67.
+  - Read J01, J02, J03 and K06 in full; each matches the spec character for character, including K06's order (SPY note, AMZN unconfirmed, NFLX not-tracked, NFLX fallback);
+  - the news fallbacks are `ok` / `found` with `filters_applied: []` and real `N0000`; J04 is the date-filtered `none`;
+  - Claude's 23 earlier probes don't change.
+Issues: none
+Ready to commit: `n8n/ge-answer-record-tests.json`, `docs/benchmarks.md`, `docs/tasks/T07-answer-record.md` (status: accepted), `docs/tasks/T08-agent-query.md` (T07's checksums in its waiting list), `STATUS.md`, `docs/status-archive.md`. Keep `docs/hq62-data-handoff-draft.md` out
+Still open for T08:
+- **Tristan's check of `agent-prompt-v1.6`** (asked on PR #10), including the prompt size and Q05's dependence on the agent passing `ticker: "NFLX"`;
+- then your approval of T08
 For deletion after T08 copies both nodes: `GE · answer record tests (HQ#69, temporary)` (`AkIOqCt2yzrF3vxb`). Still pending:
 - the T02c harness and its three empty tables;
 - T02b's copy (`38WRWfauXSUeUOmH`);
 - T03's harness (`muFwoCCq3oPVdFVL`);
 - T01's two workflows, once PR #10 merges and you approve
 Still open from T02c: one expanded canvas of the "Acquire, inspect and prune" group
-Database reads: none. No paid calls; Claude ran no n8n workflow
+Database reads (read-only, inside the 3.4.0 container, question 37):
+- `execution_entity`: id, workflowId, status, mode, finished, startedAt and stoppedAt for 187–196;
+- `workflow_entity`: name, updatedAt, versionId, active, pinData and nodes of `AkIOqCt2yzrF3vxb` and `AhrFodJ6ev7Tpby8` (code hashes only);
+- `workflow_history`: the last three versions of each;
+- `execution_data` for 196 (the saved code's hashes, the `Fixture Cases` counts, the `Test Report` totals) and for 188–195 (each trigger input and the `Compute Deterministic Price Metrics` output).
+
+No database writes. A temporary file of those eight outputs was written to the container's `/tmp`, copied out, then deleted
+No paid calls; Claude ran no n8n workflow
 
 ## Log
 <!-- Newest first, one line each. When this passes ~20 lines, move the oldest to docs/status-archive.md. -->
 
 | Date | Agent | Task / issue | What changed | Verified? |
 |---|---|---|---|---|
+| 2026-12-07 | Claude | T07 fix round 2 review (HQ#69) | Verdict: approve; T07 accepted (17/17). Both production nodes final for T08 | Execution 196 checked read-only (success, 736 ms, report 67/67); price envelopes identical to price-tool runs 188–195; price tool unchanged; Codex's node matches Claude's prototype on all 65 success-path fixtures; offline re-run 67/67, probes unchanged. No paid calls |
+| 2026-12-07 | Codex | T07 fix round 2 (HQ#69) | Added the ticker fallback and price disclosures, built ten cases, and exported the verified harness | Execution 196, 67/67 in 736 ms. Eight real price-tool fixtures. 0 paid calls |
 | 2026-12-07 | Claude | Questions 40–42 applied, v1.17 Part I (HQ#66, #67, #69) | On Leo's answer "as recommended": wrote `ARCHITECTURE.md` v1.17 Part I; T07 fix round 2 spec and Codex handoff; T08 → `agent-prompt-v1.6` with three live checks; T09 Q01 hand check and 20(b) count; drafted the reply to Tristan (not posted) | Fix round 2 prototyped offline: 57 earlier cases unchanged, ten new cases as specified (real price-tool envelopes over D4). Prompt growth measured (~380 tokens). No n8n run, no paid calls |
 | 2026-12-07 | Claude | Adam's PR #10 comment, question 42(c) (HQ#76) | Recorded Adam's reply (2026-12-08 03:43 UTC): no regex; the Apr 22 checks go into criteria v0.4's manual A4 date checks and are scored by hand in T09. Noted the T09 follow-up and the scope link to question 40(c) | Criteria v0.4 read on `origin/main` (section 2's OPEN note, section 4's A4 checks); T09's Q02 hand check read. No n8n run, no paid calls |
 | 2026-12-07 | Claude | Tristan's review, questions 40–42 (HQ#66, #67, #69) | Recorded Tristan's PR #10 review (2026-12-08 02:36 UTC) as question 38's answer; raised questions 40 (T07 rules), 41 (prompt and tool descriptions) and 42 (Apr 22 ruling); held T07's nodes and T08 pending them; drafted the date-format reply (not posted) | Tristan's tool claims checked against the `search_news` and `get_prices` exports and D4: all hold. Date-format cases probed on the accepted node. No n8n run, no paid calls |
@@ -155,5 +166,3 @@ Database reads: none. No paid calls; Claude ran no n8n workflow
 | 2026-12-06 | Codex | T02c price load prune (HQ#63) | Built and exported both workflows, pruned seven eligible loads, restored dry-run mode and emptied the isolated fixture tables | C1–C10 passed. Dry run 181, real prune 182, AAPL read 183. 3,999 → 500 prices, all load 113. 0 paid calls |
 | 2026-12-06 | Claude | T02c approved (HQ#63) | Recorded Leo's approval of T02c; wrote its Codex handoff (active) and drafted the Codex prompt | n/a (approval recorded) |
 | 2026-12-06 | Claude | T02c prune task spec (HQ#63) | On Leo's instruction, drafted `docs/tasks/T02c-prune-price-loads.md`: `GE · prune price loads` (§4.4 steps 1–5, `dry_run` flag), ten cases C1–C10 on separate test tables through n8n only (question 37), then a production dry run and one real prune (expected 3,999 → 500 rows, load `113` kept) | Expected production state taken from T02b's end state (`docs/benchmarks.md`); not re-read on n8n |
-| 2026-12-06 | Claude | Phase 1 gate wording | Corrected "T02b closes Phase 1": §9's Phase 1 gate also includes the prune task's tests (newest-two retention, delayed prune, overlapping ingestion) | Checked against `ARCHITECTURE.md` §9 Phase 1 row |
-| 2026-12-06 | Claude | Question 37 (process) | Recorded Leo's answer: agents read n8n's database read-only; every write goes through n8n. Suggested an `AGENTS.md` line for Leo | n/a (decision recorded) |

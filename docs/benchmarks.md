@@ -617,3 +617,29 @@ SHA-256 of UTF-8 `parameters.jsCode` in the [fix round export](../n8n/ge-answer-
 |---|---|
 | `Build Answer Record` | `a20494d04fe52a2637942e58c26f65b036250fe9dd04858e4f6fb49aae338242` |
 | `Build Error Record` | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |
+
+### Fix round 2
+
+Verified on primary n8n `3.4.0`, [execution 196](http://127.0.0.1:5679/workflow/AkIOqCt2yzrF3vxb/executions/196). The complete report passed **67/67 cases in 736 ms with 0 paid calls**. All 57 earlier fixtures and expectations were preserved. The harness has no Agent, model, or retrieval nodes. Its fixture run context records Agent node version `3.1`.
+
+The eight price envelopes came from saved executions of `GE · price tool (HQ#70)`. MCP pinned only the trigger inputs, and the price tool read the active load and computed each response. The synthetic fallback fixture combines the envelope shape from T04 execution `155` with the real `N0000` item from execution `154`. J04 uses the date-filtered `none` envelope from T04 execution `125` for its synthetic input.
+
+| Case | Expected status | Actual status | Result | Price-tool execution | Observed |
+|---|---|---|---|---:|---|
+| J01 | `insufficient_evidence` | `insufficient_evidence` | Pass | `188` | Refused with the price gap first and the ticker-specific news line second. |
+| J02 | `ok` | `ok` | Pass | `189` | Kept the grounded MSFT price and disclosed that any news was general context. |
+| J03 | `insufficient_evidence` | `insufficient_evidence` | Pass | — | Refused while preserving `N0000` as a valid citation and retaining the draft in the audit. |
+| J04 | `insufficient_evidence` | `insufficient_evidence` | Pass | — | Kept the existing no-matching-news line for `ok` / `none` after a date filter. |
+| K01 | `ok` | `ok` | Pass | `190` | Kept the null AMZN change and disclosed the single observation. |
+| K02 | `ok` | `ok` | Pass | `192` | Disclosed that SPY is the S&P 500 ETF. |
+| K03 | `ok` | `ok` | Pass | `195` | Included the source-row anomaly warning verbatim. |
+| K04 | `ok` | `ok` | Pass | `191` | Marked the April 22 AMZN record unconfirmed. |
+| K05 | `ok` | `ok` | Pass | `193` | Marked the April 23 0700.HK record unconfirmed. |
+| K06 | `ok` | `ok` | Pass | `194` | Kept the order of the SPY, AMZN, NFLX and fallback lines. |
+
+SHA-256 of UTF-8 `parameters.jsCode` in the [round-two workflow export](../n8n/ge-answer-record-tests.json).
+
+| Production node | SHA-256 |
+|---|---|
+| `Build Answer Record` | `a823e1a3d75ee1b076607bcb0edabd675ad5007cb415ba18dcd83c360fcaf707` |
+| `Build Error Record` | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |
