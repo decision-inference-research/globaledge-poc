@@ -526,3 +526,94 @@ MCP built and ran the temporary copy. Execution 113 supplied vector-free probe p
 | 183 | Price tool · AAPL exact lookup on 2026-04-09 | 500 → 500 | 10 → 10 | 2 → 2. Both locks inactive. | Pass. Selected verified load `113` and returned close `260.489990234375` with `exact_match: true` and `is_sample: false`. | 70 |
 
 The dry run started 34 minutes after the newest load was written. Immediately before the real prune, n8n had zero new, running or waiting executions. The ordered SHA-256 aggregate for the 10 ingestion log rows matched before the dry run, after the dry run and after the real prune (`99139807e46cc3404b74320c0d1cd36360dcf2d8708edf71f896554d6dff37c2`). The 500 ordered price rows for load `113` also matched at all three reads (`284c9d13e851f6c43d22b5a5fcd56107fc51e383d12cd8b4390e06204d6a96be`). The two inactive lock rows record executions 181 and 182. The saved production workflow and its export have `dry_run: true`. [Production export](../n8n/ge-prune-price-loads.json) · [Test export](../n8n/ge-prune-price-loads-tests.json) · [Production canvas](t02c-prune-price-loads-canvas.jpg)
+
+## T07 answer and error records · 2026-12-07
+
+Verified on primary n8n `3.4.0`, [GE · answer record tests (HQ#69, temporary), execution 186](http://127.0.0.1:5679/workflow/AkIOqCt2yzrF3vxb/executions/186). The complete `Test Report` item recorded **52/52 passed, 814 ms wall time, 0 paid calls**. Model, retrieval `top_k` and chunk size are not applicable. The fixture context carries Agent node version `3.1` for audit-field checks. The workflow has no Agent or tool nodes.
+
+The editor canvas shows all six runnable nodes, the two fixture branches and the workflow guide. [T07 editor canvas](t07-answer-record-tests-canvas.jpg).
+
+Fixture envelopes came from saved n8n outputs. Price executions 31, 36–39 and 41 supplied lookup, unsupported and insufficient-observation cases. News executions 123, 132, 151, 152 and 154 supplied `none`, empty-store error and retrieved results. Filing executions 134, 135 and 140 supplied found, unsupported and `none` results. G04 reuses the date-filtered `none` envelope for its synthetic Netflix fixture. The headline, price and filing IDs are the saved values. Synthetic prompts and results are fixture-only.
+
+The four full audit assertions covered all 20 columns in A01, F01, H03 and I01. I05 and I06 exercised the input-only error builder. The temporary n8n error route keeps their fixture context under `details` because a native error item replaces the JSON with its error message. The error builder also reads the flat input shape and uses `error_stage: "answer_record"` for the Build Answer Record exception path. `iteration_count` is the number of steps plus one, an upper bound when a turn calls multiple tools. D04 exercises the approved §6.5 price-grounding proxy.
+
+| Case | Expected status | Actual status | Result |
+|---|---|---|---|
+| A01 | `ok` | `ok` | Pass |
+| A02 | `ok` | `ok` | Pass |
+| A03 | `ok` | `ok` | Pass |
+| A04 | `ok` | `ok` | Pass |
+| B01 | `error` | `error` | Pass |
+| B02 | `error` | `error` | Pass |
+| B03 | `error` | `error` | Pass |
+| B04 | `error` | `error` | Pass |
+| B05 | `error` | `error` | Pass |
+| B06 | `error` | `error` | Pass |
+| B07 | `error` | `error` | Pass |
+| B08 | `error` | `error` | Pass |
+| B09 | `error` | `error` | Pass |
+| B10 | `error` | `error` | Pass |
+| B11 | `error` | `error` | Pass |
+| B12 | `error` | `error` | Pass |
+| B13 | `error` | `error` | Pass |
+| C01 | `error` | `error` | Pass |
+| D01 | `ok` | `ok` | Pass |
+| D02 | `error` | `error` | Pass |
+| D03 | `error` | `error` | Pass |
+| D04 | `ok` | `ok` | Pass |
+| E01 | `ok` | `ok` | Pass |
+| E02 | `ok` | `ok` | Pass |
+| F01 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| F02 | `ok` | `ok` | Pass |
+| F03 | `ok` | `ok` | Pass |
+| F04 | `ok` | `ok` | Pass |
+| F05 | `ok` | `ok` | Pass |
+| G01 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| G02 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| G03 | `unsupported` | `unsupported` | Pass |
+| G04 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| G05 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| H01 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| H02 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| H03 | `ambiguous` | `ambiguous` | Pass |
+| H04 | `ok` | `ok` | Pass |
+| H05 | `error` | `error` | Pass |
+| H06 | `error` | `error` | Pass |
+| H07 | `error` | `error` | Pass |
+| H08 | `error` | `error` | Pass |
+| H09 | `error` | `error` | Pass |
+| H10 | `error` | `error` | Pass |
+| H11 | `error` | `error` | Pass |
+| H12 | `insufficient_evidence` | `insufficient_evidence` | Pass |
+| I01 | `error` | `error` | Pass |
+| I02 | `error` | `error` | Pass |
+| I03 | `error` | `error` | Pass |
+| I04 | `error` | `error` | Pass |
+| I05 | `error` | `error` | Pass |
+| I06 | `error` | `error` | Pass |
+
+SHA-256 of UTF-8 `parameters.jsCode` in the [MCP-verified workflow export](../n8n/ge-answer-record-tests.json).
+
+| Production node | SHA-256 |
+|---|---|
+| `Build Answer Record` | `9b8a5a5e4ea4b64627659789b6a3fc10b2685b1f1180be4cb188ee5035b11806` |
+| `Build Error Record` | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |
+
+### Fix round 1
+
+Verified on primary n8n `3.4.0`, [execution 187](http://127.0.0.1:5679/workflow/AkIOqCt2yzrF3vxb/executions/187). The complete report passed **57/57 cases in 771 ms with 0 paid calls**. All 52 baseline expectations were preserved. The harness has no model or retrieval nodes. The fixture run context still records Agent node version `3.1`.
+
+| Case | Expected status | Actual status | Result | Observed |
+|---|---|---|---|---|
+| A05 | `ok` | `ok` | Pass | Counted `N0000` after a URL and kept the answer. |
+| C02 | `error` | `error` | Pass | Rejected `N0499` after a URL in square brackets and retained `N0000`. |
+| C03 | `error` | `error` | Pass | Rejected `N0499` after a URL in `【…】` and retained `N0000`. |
+| G06 | `insufficient_evidence` | `insufficient_evidence` | Pass | Emitted the news line once. The audit retained both searches. |
+| G07 | `unsupported` | `unsupported` | Pass | Emitted the NFLX line once before the filing coverage line. The audit retained all three calls. |
+
+SHA-256 of UTF-8 `parameters.jsCode` in the [fix round export](../n8n/ge-answer-record-tests.json).
+
+| Production node | SHA-256 |
+|---|---|
+| `Build Answer Record` | `a20494d04fe52a2637942e58c26f65b036250fe9dd04858e4f6fb49aae338242` |
+| `Build Error Record` | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |

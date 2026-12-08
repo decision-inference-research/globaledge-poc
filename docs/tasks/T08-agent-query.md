@@ -5,6 +5,7 @@
 > - **Judge:** Phase 4 isn't built, so `Start Judge` calls a temporary stub, and the judge path is tested by counting the stub's runs.
 > - **Database rule:** question 37 applies. Read-only database queries only; every write goes through n8n.
 > - **Updated 2026-12-07 (Leo's OK):** the Chat Trigger settings Tamicia's broker page needs (PR #11, HQ#83): a public chat, allowed origins, and one call test from the page's origin.
+> - **Updated 2026-12-07, run-context wiring (Leo's OK; found in Claude's T07 review):** the AI Agent 3.1 node outputs only `output` and `intermediateSteps` (Phase 0 executions 7 and 25), and an error output is expected to carry little beyond `error` (the Max Iterations test records exactly what it carries). T07's nodes read only their input item, so without help they would get no `execution_id`, question or run config. The broker would see "Reference: ." and the audit row would lose those fields. Three Set nodes now re-attach `Start Run`'s fields: `Attach Run Context`, `Attach Agent Error Context` and `Mark Answer Record Error`. A new wiring check covers them. None of this touches Appendix A or B.
 
 Goal: build `GE · agent query`, the broker-facing workflow. A question goes to the AI Agent, which calls the three accepted tools; the answer then passes the citation and status gate, is recorded in `ge_audit_log`, and comes back as the sole reply. Prove the error paths and the judge routing on a test copy, and run a small set of live questions.
 
@@ -36,12 +37,15 @@ Nodes expected:
 |---|---|---|
 | `When Broker Asks` | chatTrigger | Response mode **`When Last Node Finishes`** (`lastNode`), never streaming; set it explicitly. For the broker page: Make Chat Publicly Available **on**; mode **Embedded Chat** (the page posts to `/webhook/<id>/chat`); Authentication **None** (the instance is loopback only); Allowed Origins (CORS) **`http://localhost:3000, http://127.0.0.1:3000`**. Record the exact option names n8n `3.4` shows |
 | `When Called by Runner` | executeWorkflowTrigger 1.1 | Input `chatInput` (string), for T09 and Phase 5. Both triggers feed `Start Run` |
-| `Start Run` | set | `chatInput`, `execution_id` (`$execution.id`), `started_at` (now), and the run config: `prompt_version: "agent-prompt-v1.5"`, `agent_node: "3.1"`, `top_k: 5`, `data_revision: "live"`, `tool_mode: "subworkflow_primary"`, `memory_keys` (`ge_poc_news_v1` / `ge_poc_filings_v1`, the keys the search tools read), `chat_model: "gpt-6-luna (temperature omitted)"`, `embedding_model: "text-embedding-3-small / 512"` |
-| `Answer with Tools` | agent 3.1 | System prompt: the appendix, verbatim. Max Iterations 5; Return Intermediate Steps **on**; no memory; **On Error: Continue (using error output)** |
+| `Start Run` | set | The seven context fields, in T07's input shape: `chatInput`; `execution_id` (`$execution.id`); `started_at` (now); `run_config`, an object `{ prompt_version: "agent-prompt-v1.5", agent_node: "3.1", top_k: 5, data_revision: "live", tool_mode: "subworkflow_primary" }`; `memory_keys`, an object `{ news: "ge_poc_news_v1", filings: "ge_poc_filings_v1" }` (the keys the search tools read); `chat_model: "gpt-6-luna (temperature omitted)"`; `embedding_model: "text-embedding-3-small / 512"` |
+| `Answer with Tools` | agent 3.1 | System prompt: the appendix, verbatim. Max Iterations 5; Return Intermediate Steps **on**; no memory; **On Error: Continue (using error output)**. Success → `Attach Run Context`; error → `Attach Agent Error Context` |
+| `Attach Run Context` | set | Include Other Input Fields **on**, so the agent's `output` and `intermediateSteps` stay. Adds `Start Run`'s seven fields, one assignment each, from `$('Start Run').first().json` (one question per execution); `run_config` and `memory_keys` as objects → `Build Answer Record` |
+| `Attach Agent Error Context` | set | The same seven fields, Include Other Input Fields **on**, so `error` and any `intermediateSteps` the error output carries stay. Doesn't set `intermediateSteps` → `Build Error Record` |
 | `gpt-6-luna` | lmChatOpenAi 1.3, sub-node | `OpenAI account`; **temperature omitted**; Responses API on; retries 0; no built-in tools (all as in T01) |
 | `search_news`, `search_filings`, `get_prices` | toolWorkflow 2.2, sub-nodes | Call `GE · search news`, `GE · search filings` and `GE · price tool` (all accepted). The tool names and descriptions are in the appendix. Every argument is filled with `$fromAI(name, description, 'string', '')`; `tickers` is a string the price tool parses (T03) |
-| `Build Answer Record` | code, per item | **Byte for byte T07's node.** Its error output goes to `Build Error Record` |
-| `Build Error Record` | code, per item | **Byte for byte T07's node.** It is fed by the agent's error output and by `Build Answer Record`'s error output |
+| `Build Answer Record` | code, per item | **Byte for byte T07's node.** On Error: Continue (using error output); error → `Mark Answer Record Error` |
+| `Mark Answer Record Error` | set | Include Other Input Fields **on** (keeps `error`). Adds `error_stage: "answer_record"`, which T07's `Build Error Record` reads to set `stage`. Also adds the seven context fields plus `output` and `intermediateSteps`, all from `$('Attach Run Context').first().json`, so the row keeps the draft as `raw_answer` and the tool calls → `Build Error Record` |
+| `Build Error Record` | code, per item | **Byte for byte T07's node.** Fed by `Attach Agent Error Context` and `Mark Answer Record Error` |
 | `Write Audit Row` | dataTable insert into `ge_audit_log` | Maps the `audit_row` fields; Retry On Fail, 3 tries, 200 ms apart; **On Error: Continue (using error output)** |
 | `Skip Judge?` | if | `status` is `error` or `ambiguous` → `Return Broker Answer`; otherwise → `Start Judge` |
 | `Start Judge` | executeWorkflow | Calls `GE · judge stub (HQ#76, temporary)` with wait for completion **off** and On Error: Continue, then **serially** → `Return Broker Answer`. Phase 4 points it at the real judge |
@@ -55,7 +59,7 @@ Plus one sticky note: purpose, input, output, the issues, the tables written and
 - **The audit table:** create `ge_audit_log` once, with the 20 §3.3 Table 2 columns, through n8n (a one-off create-if-not-exists in the test copy, not on every query).
 - **The judge stub:** `GE · judge stub (HQ#76, temporary)`, a sub-workflow that records the `execution_id` it was given and returns. No model.
 - **The test copy:** `GE · agent query tests (HQ#66, temporary)`, exported to `n8n/ge-agent-query-tests.json`. It is the production workflow plus `Fault: …` switches:
-  - pin the agent's output to T07 fixtures (0 paid calls);
+  - pin the agent's output to T07 fixtures (0 paid calls). Pin only `output` and `intermediateSteps`, the agent's real output shape, so the run proves the context comes from `Start Run`;
   - point one tool at `GE · tool error stub (temporary)`, which returns `{ "status": "error", "message": "stub failure", "items": [] }`, or at `GE · tool throw stub (temporary)`, which throws;
   - make `Build Answer Record` throw;
   - point `Write Audit Row` at a missing table;
@@ -66,8 +70,10 @@ Production is changed only by the build itself.
 **Build notes**
 
 - `intermediateSteps` must reach `Build Answer Record` in T01's verified shape: `{ action: { tool, toolInput, … }, observation }`, with `observation` a JSON string of envelopes. Check it on the first live run and record it.
+- The three context Set nodes exist because T07's nodes read only their input. Don't make either Code node read `Start Run` by name; they stay byte-identical to T07's. If the agent's output or an error output turns out to carry more fields than expected, record it, and keep the Set nodes.
 - Keep the system prompt plus the three tool descriptions and schemas under about 1,800 tokens (§8.1). Measure them, and record the count.
 - Check the Chat Trigger's response mode in the saved workflow, since n8n's default can be streaming. Check it again after making the chat public: §6.2 notes streaming is the default when the trigger is made available in chat.
+- Port 3000 on Leo's Mac is taken by Open WebUI (`0.0.0.0:3000`, seen 2026-12-07). The broker-page test below only sends an `Origin` header, so it doesn't need the port. But if the page itself is run in a browser, it needs another port, and that origin must be added to Allowed Origins. Record the origin used.
 - The production chat URL only answers while the workflow is published. Publish it for the broker-page test, and record the URL (`http://127.0.0.1:5679/webhook/<webhookId>/chat`) in the handoff for Tamicia.
 - Save both successful and failed executions for this workflow (§7.1); the saved execution is the backfill record if an audit write fails.
 - Build through MCP. List every database read; no database writes.
@@ -83,6 +89,7 @@ Acceptance criteria:
 **Wiring (pinned agent output, 0 paid calls; on the test copy unless marked):**
 
 - [ ] **One reply node:** for each of `ok`, `insufficient_evidence`, `ambiguous`, citation fault, tool error, agent error, `Build Answer Record` threw, and audit failure, `Return Broker Answer` is the last node and the only one with output to the trigger. No draft text reaches `output` on a non-`ok` path.
+- [ ] **Run context reaches every record:** on the pinned `ok` run, the `Build Answer Record` throw, and the Max Iterations run below, the audit row's `execution_id` equals the n8n execution id. `question`, `run_config`, `memory_keys`, `chat_model` and `embedding_model` match `Start Run`, and `agent_latency_ms` is above 0. Error texts end `Reference: <that execution id>.`, never `Reference: .`. The throw's row also has the draft as `raw_answer` and the pinned tool calls in `tools_called`.
 - [ ] **Judge routing:** `ok` and `insufficient_evidence` runs start the stub once each, and the reply doesn't wait for it. `error` and `ambiguous` runs never start it (count the stub's executions).
 - [ ] **Audit row:** every run writes exactly one `ge_audit_log` row matching its record (read back through n8n), except the audit-failure run.
 - [ ] **Audit failure:** with `Write Audit Row` pointed at a missing table, the run makes 3 tries, then the reply is the "couldn't be recorded" text, no row is written, and the judge doesn't start.
@@ -92,7 +99,7 @@ Acceptance criteria:
   - a `Build Answer Record` throw gives the agent-failed text with `stage: "answer_record"`.
 
   Each writes one `error` row and doesn't start the judge. *(The two tool stubs need the live agent to call them, about 2 paid chat calls each.)*
-- [ ] **Max Iterations = 1** (paid; a question that needs two tools): an `error` row with `stage: "agent"`; record whether the error output carries the steps.
+- [ ] **Max Iterations = 1** (paid; a question that needs two tools): an `error` row with `stage: "agent"`. Record exactly which fields the agent's error output carries (`error` only, or also the steps), and confirm the row's context fields came through `Attach Agent Error Context`.
 - [ ] **Chat Trigger** is in `lastNode` mode in the saved production workflow, not streaming.
 
 **Live questions (production workflow, paid):** each gives the listed `status`, one audit row, and the right judge routing.
@@ -116,7 +123,7 @@ Acceptance criteria:
 - [ ] **Prompt size:** the measured token count of the system prompt and tool schemas.
 - [ ] **Benchmarks:** a T08 section in `docs/benchmarks.md`, one row per execution, with paid calls counted.
 - [ ] **Canvas:** a screenshot of the production workflow, readable at slide size, with no collapsed groups and no crossing wires.
-- [ ] **Exports:** production, the test copy and the three stubs exported. `Build Answer Record` and `Build Error Record` are byte-identical to T07's (show a checksum). No keys.
+- [ ] **Exports:** production, the test copy and the three stubs exported. `Build Answer Record` and `Build Error Record` are byte-identical to T07's accepted fix-round nodes (show both checksums against T07's benchmarks section). No keys.
 
 Out of scope:
 

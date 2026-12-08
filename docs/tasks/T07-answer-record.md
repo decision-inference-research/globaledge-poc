@@ -1,11 +1,17 @@
 # T07: Build Answer Record and Build Error Record (HQ#69)
 
-> **Status: APPROVED by Leo, 2026-12-07; active for Codex.** Drafted by Claude on 2026-12-06. Tristan, who owns HQ#69, is asked to review its rules alongside T08 (question 38); any change he asks for comes back through Claude and Leo. Phase 3, first of three tasks:
+> **Status: ACCEPTED, 2026-12-07** (Claude's review of fix round 1, execution 187: 57/57, 0 paid calls). Approved by Leo on 2026-12-07. Final checksums for T08 are in `docs/benchmarks.md` (fix round 1). Drafted by Claude on 2026-12-06. Tristan, who owns HQ#69, is asked to review its rules alongside T08 (question 38); any change he asks for comes back through Claude and Leo. Phase 3, first of three tasks:
 > - **T07 (this task):** the deterministic logic, at 0 paid calls;
 > - **T08:** `GE · agent query`, which copies this task's two Code nodes unchanged;
 > - **T09:** E3, tool-choice accuracy.
 >
 > This task builds and tests the two Code nodes in a harness, with no agent and no model calls. Every case feeds a fixed agent `output` and a fixed `intermediateSteps`.
+>
+> **Fix round 1 (2026-12-07, from Claude's review of execution 186; Leo approved).** Two changes to `Build Answer Record` only; `Build Error Record` is unchanged:
+> - **Build fix, rule 3:** a URL ends before `[`, `]`, `【` and `】`, so a citation written right after a URL is still checked (cases A05, C02, C03).
+> - **Question 39, rule 7:** refusal text keeps identical per-tool lines once, in call order (cases G06, G07). Leo's decision; now in §6.5 step 4 as v1.17 Part H (§11).
+>
+> The 52 existing cases keep their expected values. Total: 57 cases.
 
 Goal: implement §6.5's `Build Answer Record` and §6.5 step 4's `Build Error Record` as two n8n Code nodes, and prove every citation, status, control-line, broker-text and audit-row rule on built inputs.
 
@@ -106,6 +112,8 @@ Both production nodes read only their input item, and no other node by name. In 
    - anything inside `【…】`;
    - unbracketed `news:` / `filing:` / `filings:` with no space after the colon.
 
+   §6.5 exempts only the unbracketed `news:` / `filing:` form inside URLs. For that exemption, a URL ends at whitespace or at any of `<`, `>`, `"`, `[`, `]`, `【` and `】`. So a bracketed marker written right after a URL, as in `https://example.com/a[N0499]`, is still a marker (fix round 1).
+
    Take the ID part before the first `|` and split it on `,` and `;`. Sort each ID with the constant `^(?:N\d{4}|[A-Z]+-p\d{3}-c\d{2})$` into `malformed_citations`, `invalid_citations` (well-formed, but not returned) or `valid_citations`. Any malformed or invalid ID is a citation fault with `reason: "invalid_or_malformed_id"`.
 4. **Step 3, Priorities 2 and 3 (provisional status).**
    - Usable evidence is any search with `evidence_status` `found` or `weak`, or any `get_prices` call with `status: "ok"` and at least one result. With usable evidence, the provisional status is `ok`. `evidence_status` is `found` if any search found or prices are ok, else `weak`.
@@ -122,7 +130,7 @@ Both production nodes read only their input item, and no other node by name. In 
 6. **Priority 1 (any fault means `status: "error"`):** a tool error, a control-line fault, or a citation fault. If several apply, the first in this order sets the text: tool, control line, citation. All of them are recorded.
 7. **Step 4, broker text.** The exact texts are below.
    - **`ok`:** the agent's text (tag line removed), then a blank line and the fixed price disclosure lines from **every** `get_prices` call, whatever its status. That's one insufficient-observations line per `insufficient_tickers` entry and one not-tracked line per non-empty `unsupported_tickers`. Identical lines appear once, in call order; with none, nothing is added.
-   - **`insufficient_evidence` / `unsupported`:** the refusal heading, then the per-tool lines, then the coverage line.
+   - **`insufficient_evidence` / `unsupported`:** the refusal heading, then the per-tool lines, then the coverage line. Identical per-tool lines appear once, in the order of their first call, as on `ok` (question 39, Leo 2026-12-07; §6.5 v1.17 Part H).
    - **`ambiguous`:** the clarification text only.
    - **`error`:** the fixed text for the fault.
 
@@ -147,7 +155,7 @@ Both production nodes read only their input item, and no other node by name. In 
 - Tool failed: `I can't give you a complete answer: <failed tools> isn't available right now. Nothing has been filled in from other sources. Please try again. Reference: <execution_id>.` The tools are named `news search`, `filings search` and `the price lookup`, joined by `, ` with `and` before the last.
 - Citation fault: `Unable to verify one or more source citations in the generated response. Please retry or review the audit log. Reference: <execution_id>.`
 
-Lines are joined with a newline, and the refusal heading is followed by a blank line. Report any wording difference from §6.5 rather than choosing yourself.
+Lines are joined with a newline, and the refusal heading is followed by a blank line. Report any wording difference from §6.5 rather than choosing yourself. Question 39's dedupe of refusal lines (rule 7) is now in §6.5 itself (v1.17 Part H).
 
 Test data:
 
@@ -163,12 +171,16 @@ All 0 paid calls. Each case must match every listed field.
   - A01 `[N0000]` (returned);
   - A02 `[TSLA-p125-c02]`;
   - A03 full copied headers for both sources: `[N0000 | DW (English) | "…" | 2026-04-21T11:17:00Z | https://…]` and `[TSLA-p125-c02 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 125]`, both returned;
-  - A04 `[N0000]` together with `[price-to-earnings]`, `[news-driven]`, `[News: Apple CEO Transition](https://example.com/a)`, `[Source: Reuters](https://example.com/b)`, `[N/A]`, `[TSLA]` and `[sic]`. `citations` is `["N0000"]` only.
+  - A04 `[N0000]` together with `[price-to-earnings]`, `[news-driven]`, `[News: Apple CEO Transition](https://example.com/a)`, `[Source: Reuters](https://example.com/b)`, `[N/A]`, `[TSLA]` and `[sic]`. `citations` is `["N0000"]` only;
+  - A05 (fix round 1) search `found` returning `N0000`, and the only citation glued to a URL: `Apple named a new CEO, see https://example.com/a[N0000]`. Gives `ok`, `citations: ["N0000"]`. The first build gave `error`, `missing_document_citation`.
 - [ ] **Malformed citations** (each beside a valid `[N0000]`; `status: "error"`, citation-fault text, `reason: "invalid_or_malformed_id"`, the bad id in `malformed_citations`, `citations: ["N0000"]`):
   - B01 `[news:1]`, B02 `[filing:112:1]`, B03 `[N00]`, B04 `[n0000]`, B05 `[TSLA-p125]`, B06 `[AAPL-p88-c4]`, B07 `[news:abc]`, B08 `[1]`, B09 `[price:TSLA]`, B10 `[source:1]`;
   - B11 an unbracketed `news:1`, B12 an unbracketed `filing:112:1`;
   - B13 `[N0000abc]`.
-- [ ] **Fabricated citation:** C01 `[N0499]` (well-formed, not returned) gives `error`, `invalid_citations: ["N0499"]`, and `raw_answer` holding the draft.
+- [ ] **Fabricated citation:**
+  - C01 `[N0499]` (well-formed, not returned) gives `error`, `invalid_citations: ["N0499"]`, and `raw_answer` holding the draft;
+  - C02 (fix round 1) `Apple named a new CEO [N0000], see https://example.com/a[N0499]`, search returning `N0000`: the same result as C01, with `citations: ["N0000"]`;
+  - C03 (fix round 1) as C02, with `【N0499】` glued to the URL instead. The first build gave `ok` for both.
 - [ ] **Grounding:**
   - D01 a price-only answer naming `AAPL` and `2026-04-09` gives `ok`, `citation_check_passed: true`, `citations: []`;
   - D02 the same answer without `2026-04-09` gives `error`, `missing_price_grounding`;
@@ -188,7 +200,9 @@ All 0 paid calls. Each case must match every listed field.
   - G02 `get_prices` `unsupported` plus `search_filings` `ok`/`none` gives `insufficient_evidence`;
   - G03 `get_prices` `unsupported` plus `search_filings` `unsupported` gives `unsupported`, with both lines;
   - G04 (Q05): `get_prices ["NFLX"]` `unsupported`, `search_news` `ok`/`none` and `search_filings` `unsupported` give `insufficient_evidence`. The audit `tools_called` holds per-call `unsupported` and each `message`, and the `none` call's `message`;
-  - G05 `search_news` `ok`/`none` only gives `insufficient_evidence`.
+  - G05 `search_news` `ok`/`none` only gives `insufficient_evidence`;
+  - G06 (question 39) two `search_news` calls, both `ok`/`none`: `insufficient_evidence`. The text is exactly the heading, a blank line, the news-none line **once**, and the coverage line. The audit `tools_called` still has both calls;
+  - G07 (question 39) `get_prices ["NFLX"]` `unsupported`, then `search_filings` `unsupported`, then `get_prices ["NFLX"]` `unsupported` again: `unsupported`. The text is exactly the heading, a blank line, the NFLX not-tracked line once, the filings-not-covered line, and the coverage line. The audit `tools_called` has all three calls.
 - [ ] **Control line:**
   - H01 no tool, with the tag `insufficient_evidence` (a "filed this week" question): `insufficient_evidence`, the heading and coverage line only, `agent_status_tag` set, the draft in `agent_draft` without the tag line;
   - H02 no tool, no tag (an answer from memory): `insufficient_evidence`, the draft kept;
@@ -209,8 +223,9 @@ All 0 paid calls. Each case must match every listed field.
   - `agent_draft` follows rule 7;
   - `citation_fault_detail` and `error_detail` are `null` when not used.
 - [ ] **Invariant:** across every case, `insufficient_evidence`, `unsupported` and `ambiguous` go with `evidence_status: "none"`.
-- [ ] **Benchmarks:** a T07 section in `docs/benchmarks.md` with the case table, pass or fail, and 0 paid calls.
+- [ ] **Benchmarks:** a T07 section in `docs/benchmarks.md` with the case table, pass or fail, and 0 paid calls. After fix round 1: all 57 cases, the new execution id, and both production nodes' SHA-256 checksums (`Build Error Record`'s should not change). Keep execution 186's result as the first build's row.
 - [ ] **Exports:** the harness exported; the two production nodes are named exactly as above; no keys.
+- [ ] **Fix round 1 is limited to** the two `Build Answer Record` changes above and the five new fixtures. No other production-node change.
 
 Out of scope:
 

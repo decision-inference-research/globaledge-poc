@@ -5,16 +5,17 @@ Read before you start, update before you finish. The rules and handoff formats a
 ## Current state
 <!-- Overwrite this section on every update. -->
 
-Updated: 2026-12-07 by Claude (**PR #10 is open** (`d4afe14`, pushed): Phases 1–2, architecture v1.17 frozen, specs T02–T09 and the Phase 0 archive. Adam approved its HQ#74 interface changes; Richard accepted the price-tool evidence and will merge it as Phase 1–2 component work once **Chris and Tristan** confirm their parts. **Phase 3: T07 approved by Leo and active for Codex** (answer-record logic, 0 paid calls). **T08 waits for Tristan's review** (question 38), then Leo's approval; it now includes the Chat Trigger settings Tamicia's broker page (PR #11, HQ#83) needs. T09 is still a draft. Adam's PRs #3, #6, #7 and #9 merged to `main` today; PR #10 still merges cleanly)
+Updated: 2026-12-07 by Claude (**T07 accepted.** Claude approved fix round 1: execution 187 passed 57/57 in 771 ms at 0 paid calls, checked read-only on the instance and re-run offline. `Build Answer Record` now has exactly the two approved changes, and `Build Error Record` is unchanged. Their checksums are final for T08. **T08** waits for Tristan's review (question 38) and Leo's approval; its spec already re-attaches the run context. **Ready to commit:** T07's build, T07 and T08 specs, and `ARCHITECTURE.md` Part H (the Handoff lists them). **PR #10 remains open** at `543c664`: Adam approved his part and Richard accepted the price evidence; Chris and Tristan still have to confirm. T09 remains a draft)
 
 - **Phase 0:** T01 is closed. PR #8 merged on 2026-12-07 04:04 UTC (`58b66b9`) with the spec, exports and canvases. The sanitized execution archive `evidence/phase-0/` (`befb190`, in PR #10) meets Richard's PR #8 cleanup condition, so T01's two workflows can be deleted once PR #10 merges and Leo OKs it.
 - **Phase 1:** T02 execution 113 verified the D4 load. T02b executions 158–167 verified the reload and ingestion guards. T02c C1–C10 passed. Dry run 181 found 3,499 eligible rows. Prune 182 removed exactly those rows and retained the 500 rows of load `113`. The 10 ingestion log rows matched before and after. Both prune locks are inactive. Price lookup 183 returned AAPL’s exact 2026-04-09 close from load `113`. The prune workflow is back in dry-run mode.
 - **Phase 2:** T04 searches all 489 news chunks for non-blank tickers and uses the 15-item pool for blank tickers. Q01 execution 151 returned all four AMZN articles. Execution 154 matched the five no-ticker results from 115. T05 passed 18/18 (134–149). T03's screenshots are captured, and the temporary harness is listed for deletion. T06 remains gated on HQ#68 and question 15.
+- **Phase 3:** **T07 accepted** (Claude, 2026-12-07). Fix round 1, execution 187: 57/57 (the 52 first-build cases plus A05, C02, C03, G06 and G07), 771 ms, 0 paid calls. The first build's execution 186 stays on record. The canvas is unchanged, so the existing screenshot stands. [Case results and checksums](docs/benchmarks.md#fix-round-1) · [Editor canvas](docs/t07-answer-record-tests-canvas.jpg). Final checksums for T08: `Build Answer Record` `a20494d0…`, `Build Error Record` `6cf78e44…`. T08 waits for Tristan (question 38) and Leo's approval. T09 is still a draft.
 - **Primary n8n:** Docker `3.4.0` on loopback port 5679. MCP reached this instance. The secondary instance remains on port 5678.
 - **Paid key in use:** yes, `OpenAI account` (professor's key). T02c used 0 paid calls. T02b used 8 embedding calls, all in execution 167. The T04 rework used 7 embedding calls, after 12 in the first build. T05 used 9, T02 used 10 and T01 used 28. Embeddings use `text-embedding-3-small` at 512 dimensions. T01 also used 6 `gpt-6-luna` chat calls. The chat endpoint uses Responses API, omits temperature, uses 0 retries and has no built-in tools. The Phase 4 judge target remains `gpt-6.2-astra` (verify temperature support before Phase 4).
 - **Vector stores loaded:** T02 execution 113 verified `ge_poc_news_v1` (489 chunks) and `ge_poc_filings_v1` (345 chunks). T04 execution 151 and T05 execution 149 confirmed their respective keys. Increment `key_version` before re-ingesting after a restart and point both search workflows at the new verified keys.
-- **Design baseline:** `ARCHITECTURE.md` v1.17, frozen 2026-12-06, in PR #10 at `d4afe14`. `main` now also has Adam's criteria and `judge-prompt-v0.4` (PR #3); the architecture mostly cites v0.3, to check when Phase 4 starts.
-- **HQ issue labels** for HQ#70, #73, #74 and #75 haven't changed since 2026-11-12 (backlog or ready). Suggested for Leo: #73 → Acceptance Verification; #70 and #74 → PR Review; #75 → In Progress when T07 starts.
+- **Design baseline:** `ARCHITECTURE.md` v1.17, frozen 2026-12-06, in PR #10 at `d4afe14`. Part H (refusal lines once each, question 39) was added on 2026-12-07 under the freeze rule and isn't committed yet. `main` now also has Adam's criteria and `judge-prompt-v0.4` (PR #3); the architecture mostly cites v0.3, to check when Phase 4 starts.
+- **HQ issue labels** for HQ#70, #73, #74 and #75 haven't changed since 2026-11-12 (backlog or ready). Suggested for Leo: #73 → Acceptance Verification; #70 and #74 → PR Review; #75 → In Progress (T07, its first task, is accepted).
 
 ### Workflows
 
@@ -30,10 +31,11 @@ Updated: 2026-12-07 by Claude (**PR #10 is open** (`d4afe14`, pushed): Phases 1�
 | GE · search filings (HQ#63) | `CtjTZRy5cmfOpzZd` | HQ#63 | 2026-12-06 | 134–149 | Draft | `n8n/ge-search-filings.json` |
 | GE · prune price loads (HQ#63) | `JddbvxPkNbHA3gn8` | HQ#63 | 2026-12-06 | 181 dry, 182 real | Manual draft, dry run | `n8n/ge-prune-price-loads.json` |
 | GE · prune price loads tests (HQ#63, temporary) | `BThxCHxJS0TvUtEl` | HQ#63 | 2026-12-06 | 169–179 cases, 180 cleanup | No | `n8n/ge-prune-price-loads-tests.json` |
+| GE · answer record tests (HQ#69, temporary) | `AkIOqCt2yzrF3vxb` | HQ#69 | 2026-12-07 | 186 (52/52); fix round 187 (57/57) | No | `n8n/ge-answer-record-tests.json` |
 
 ### Blockers
 
-- **PR #10 (`HQ#63`, `HQ#70`, `HQ#74`): open** since 2026-12-07 04:50 UTC, head `d4afe14`, mergeable with `main`.
+- **PR #10 (`HQ#63`, `HQ#70`, `HQ#74`): open** since 2026-12-07 04:50 UTC, head `543c664` (Richard's review request was at `d4afe14`; the later commit changed only specs and STATUS), mergeable with `main`.
   - **Adam** approved the HQ#74 interface changes from his side ([`7472834991`](https://github.com/decision-inference-research/globaledge-poc/pull/10#issuecomment-7472834991)): the D4 ids match his M2 `record_id`, the additive `get_prices` fields keep what criteria v0.4 relies on, and the whole-store scan matches his lab runs. Body-only filing chunks mean one Q02 trap (`AAPL-p064-c01`, Apple's table of contents) can no longer be retrieved. His approval doesn't cover the Phase 3 drafts.
   - **Richard** accepted the price-tool evidence (42/42, execution 114; no rerun needed) and asked **Chris** (D4 ids through ingestion; `price_unit` isn't in `ge_prices`) and **Tristan** (the agent and answer record consume D4 ids; price-field handling; `filters_applied`) to confirm ([`7496529189`](https://github.com/decision-inference-research/globaledge-poc/pull/10#issuecomment-7496529189)). Once both do, he merges it as Phase 1–2 component work. That doesn't approve the Phase 3 drafts or certify a course-lab run.
 - **PR #11 (`HQ#83`, Tamicia): open.** The broker page, in demo mode with labelled sample answers. Richard asked for two page fixes ([`7495893532`](https://github.com/decision-inference-research/globaledge-poc/pull/11#issuecomment-7495893532)). It needs from Leo the Chat Trigger URL, CORS for `http://localhost:3000`, and the reply shape. T08 now covers all three. On her side, the page's source labels know only the old `news:` / `filing:` ids, so D4 ids show as raw text.
@@ -86,49 +88,72 @@ Updated: 2026-12-07 by Claude (**PR #10 is open** (`d4afe14`, pushed): Phases 1�
 | 36 | Codex | 2026-12-06 | **T04 Q01 coverage.** In execution 117, the required query returned `N0489` at rank 1. All three required multi-entity alternatives (`N0269`, `N0424`, `N0433`) were outside the approved 15-item pool. Should Q01 keep this measured miss for E2, or should its acceptance query or retrieval design change? The query and pool were held as specified. | spec (T04 Q01) / design (§5.2) | *Claude, 2026-12-06 (review):* **Recommended: give news the same whole-store scan as filings when a ticker is given** (`topK` = `full_store_k` 1,000, above 489; else the 15-item pool). Every tagged article in the date window then reaches the ticker filter, ranked by score, and Q01 returns all four AMZN rows (`N0489`, `N0433`, `N0269`, `N0424`). It is the T01 execution 18 fix again. Cost: about 1 MB of execution data and well under a second per ticker call (T05's whole-store median is 324.5 ms), and a small rebuild (T04's `topK` expression plus re-running Q01, Q02, Q04 and the fallbacks, about 5 paid calls). It reverses question 31(d), so it's a §5.2 design change: Gemini, or Claude on your instruction as with Part F. The other options: keep the pool and record Q01's miss for E2 (no rebuild, but a known recall gap on a required question), or a larger fixed pool (arbitrary). Not recommended: rewording Q01's query to pass **Leo, 2026-12-06: whole store.** Applied by Claude on Leo's instruction: `ARCHITECTURE.md` v1.17 Part G (§2 table, §5.2, §9 Phase 2, §11), interface §2.3's prose sentence, and T04 (pool rule, `Search Config` `full_store_k`, rework tests). Codex re-runs only the ticker tests (about 7 paid calls) **Codex:** implemented and verified in 151–157. Q01 returned all four AMZN articles, and the no-ticker regression matched execution 115. |
 | 37 | Claude | 2026-12-06 | **May agents write to n8n's SQLite database directly?** In T02b, Codex inserted two `ge_maintenance_lock` fixtures, deleted four, and set run 158's `ge_ingestion_log` row to `aborted` through guarded SQLite transactions, outside n8n (disclosed in its handoff). In T02–T05 it also read the database directly, aggregates only. Reads are low-risk. Writes bypass n8n's Data Table layer, so a schema or cache detail could leave the tables inconsistent, and nothing in n8n records the change. **Recommended:** allow read-only queries (aggregates, no vectors, listed in the handoff, as now), but make every write go through n8n: a Data Table node in a temporary workflow, or MCP. Spec wording such as "insert by hand" should then mean a manual n8n step. Applies to the prune task next | process | **Leo, 2026-12-06: read-only.** Agents may run read-only queries on n8n's database (aggregates, no vectors, each listed in the handoff). Every write, including test fixtures and manual fixes such as marking a stale log row `aborted`, goes through n8n: a Data Table node in a temporary workflow, or MCP. This is a standing rule for every task from now on, the prune task first. Suggested line for `AGENTS.md` (Leo's file), under n8n instances → Rules: *"Database access: agents may read n8n's SQLite database for aggregate evidence only, never vectors, and list each query in the handoff. They never write to it; every write goes through n8n (MCP or a Data Table node in a temporary workflow)."* |
 | 38 | Claude | 2026-12-07 | **Who builds and reviews Tristan's parts of T07 and T08?** HQ#66 (routing), #67 (tool selection) and #69 (answer composition and citations) are Tristan's tasks. T07's record logic and T08's prompt (Appendix A) and tool descriptions (Appendix B) implement them inside Leo's workflow, and HQ#75 lists #67 and #69 as completion gates. The HQ board says story accountability doesn't transfer specialist task ownership. Richard's PR #10 request asks Tristan only about D4 ids and price fields. **Recommended:** ask Tristan to review T07's rules and T08's Appendices A and B before Codex builds T08, and to say whether he'll accept #67 and #69 on that build. T07 can go first meanwhile: it's deterministic, 0 paid calls, and copied unchanged into T08 | process | **Leo, 2026-12-07: go with the recommendation.** T07 approved and active. Tristan is asked to review T07's rules and T08's Appendices A and B, and to say whether he'll accept #67 and #69 on that build; T08 waits for his review. Any change he asks for goes through Claude and Leo |
+| 39 | Claude | 2026-12-07 | **Refusal lines repeat when a tool returns the same result twice (found in the T07 review).** §6.5 step 4 says identical price lines appear once on `ok` answers, but it says nothing about refusals, and T07's build follows the text. Two `search_news` calls that both return `none` show the broker *"News: no matching articles were retrieved in today's search."* twice (a probe on the exported node). With Max Iterations 5, an agent that retries a search with a second query will produce this on live refusals. **Recommended:** apply the `ok` rule to refusals too (identical lines once, in call order), in the same Codex round as T07's URL fix. Under the freeze this needs your OK and a §11 decision-log row (Gemini). **Optional, same row:** when two tools fail, the tool-failed text reads *"news search and the price lookup isn't available"* (case I03); it should say "aren't" for two or more. Codex kept §6.5's wording, as T07 asked | design (§6.5 step 4) / spec (T07) | **Leo, 2026-12-07: yes, dedupe.** Refusal text keeps identical per-tool lines once, in call order, as `ok` already does. Done in T07's fix round (T07 rules 3 and 7, cases G06 and G07). The optional "aren't" wording wasn't part of the answer, so §6.5's wording stays. §11 row added as v1.17 Part H (Claude, on Leo's instruction, 2026-12-07) |
 
 ## Handoff
 <!-- Overwrite with the format for your role from AGENTS.md. -->
 
-From: Claude   To: Codex   Date: 2026-12-07
-Task: docs/tasks/T07-answer-record.md (HQ#69) … **active: build now**
-Build: one temporary harness, `GE · answer record tests (HQ#69, temporary)`, exported to `n8n/ge-answer-record-tests.json`. It holds the two production Code nodes, `Build Answer Record` and `Build Error Record`, which T08 will copy byte for byte
-Watch out for:
-- **0 paid calls.** No agent and no model: every case is a fixture (an agent `output` plus `intermediateSteps`).
-- **Rule order:** step 1 → 2a → 2b → step 3 (Priorities 2–3) → 2c → Priority 1 → step 4, as the spec lists them. Copy the fixed texts character for character.
-- **Input only:** both production nodes read only their input item, never another node by name.
-- **Citations:** ids must match `^(?:N\d{4}|[A-Z]+-p\d{3}-c\d{2})$`. Bracketed text that isn't an id-shaped citation (case A04) is not a citation; malformed ids are faults (B01–B13).
-- **Real envelope shapes:** build at least four fixtures from saved runs (T03 child 38, T04 execution 151, T05 execution 134, one `none` reply), read through n8n or MCP. Question 37: database reads only, each listed in your handoff.
-- **If a §6.5 rule can't be implemented as written,** stop and report it under Open questions. Don't change `ARCHITECTURE.md`, the interface or the tool workflows.
-- **Tristan may ask for changes** to T07's rules (question 38). They reach you only through Claude and Leo.
-- **Leave alone:** every production workflow and the temporary workflows listed for deletion. No commits, pushes or branch switches.
-
----
-
 From: Claude   To: Leo   Date: 2026-12-07
-Task: T07, T08, T09 (HQ#66, #69, #75, #76): Phase 3 specs, and a GitHub sync
-Verdict: **ready for your approval.** T08 updated today for the broker page (PR #11). Codex order once approved: T07, then T08 after T07 is accepted, then T09
+Task: T07 (HQ#69), fix round 1 (Codex, execution 187)
+Verdict: **approve. T07 is accepted.** All 14 acceptance groups are met, including the fix-round scope line. Both production nodes are final, so T08 can copy them once Tristan's review (question 38) and your approval of T08 are done
 Checked:
-- **T08 against PR #11's `parseResponse`** (`frontend/src/lib/market-assistant.ts` at `e3657b2`): the page reads `output` or `answer`, `status`, `citations` (strings), `calculations` (`ticker`, `operation`, `value`, `unit`), `tools_called` (strings) and `evidence_status`. T08's `Return Broker Answer` emits `output` plus the §4 record, which matches. Added to T08: public Embedded Chat, Authentication None (loopback only), allowed origins `http://localhost:3000` and `http://127.0.0.1:3000`, a response-mode re-check after making it public, publishing for the production URL, and one CORS preflight plus `POST` test using the Price only question (no extra paid calls)
-- **Architecture:** §6.2 requires `lastNode` and §1.3 loopback only; neither rules out a public chat on a loopback instance, so this is a build setting, not a design change
-- **GitHub on 2026-12-07:** PR #10 comments (Adam, Richard), PR #11 and Richard's review comment, Adam's four merges to `main` (no overlap with PR #10; `git merge-tree` clean), HQ#56, #62–#70, #73–#77, #82, #83
-Issues:
-- process: question 38 (Tristan's tasks inside T07 and T08)
-- design, not blocking: question 28, with a recommendation to leave it under the freeze
-- frontend (Tamicia's side): source labels for D4 ids
-Ready to commit: `STATUS.md`, `docs/status-archive.md`, `docs/tasks/T08-agent-query.md`
-For deletion (carried from T02c, still pending): `GE · prune price loads tests (HQ#63, temporary)` and the empty tables `ge_t02c_prices`, `ge_t02c_ingestion_log`, `ge_t02c_maintenance_lock`; T02b's copy (`38WRWfauXSUeUOmH`); T03's harness (`muFwoCCq3oPVdFVL`); T01's two Phase 0 workflows once PR #10 merges and you approve
+- **Execution 187 on the instance** (read-only, question 37; queries below):
+  - `success`, manual, 771 ms;
+  - the workflow was saved at 02:26:16 UTC, 16 s before the run, with no later version;
+  - `Fixture Cases` sent 55 items and 2 error items;
+  - `Test Report` run 1 is **57/57, complete**. Run 0 is 55/57 waiting for I05 and I06, by design.
+- **Code: export, instance and the execution's own copy match.** Both SHA-256s match `docs/benchmarks.md`:
+  - `Build Answer Record` `a20494d04fe52a2637942e58c26f65b036250fe9dd04858e4f6fb49aae338242`;
+  - `Build Error Record` `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b`, unchanged from the first build.
+- **Diff against the first build:**
+  - `Build Answer Record` differs only in the two approved lines (the URL class and the refusal-line `Set`). It's byte-identical to the change Claude tested before the round;
+  - `Compare to Expected`, `Test Report`, the trigger, the sticky note and the connections are unchanged. So the canvas screenshot still stands;
+  - `Fixture Cases` only adds A05, C02, C03, G06 and G07: 32 lines added, none removed or changed. The 52 first-build expectations are untouched.
+- **Offline re-run of the export** (Node.js, the same shim as the first review): 57/57. Read the new cases' outputs in full:
+  - G06 shows the news-none line once, and its audit keeps both calls;
+  - G07 shows the NFLX line once, before the filings line, and its audit keeps all three calls;
+  - C02 and C03 show the citation-fault text, with `N0499` in `invalid_citations` and `citations: ["N0000"]`;
+  - A05 is `ok` with `["N0000"]`.
+
+  Claude's 23 earlier probes give the same results as the tested patch.
+- **Benchmarks:** the fix-round section has the execution, the five rows and both checksums; execution 186's record is kept. No keys in the export
+Issues: none
+Ready to commit:
+- T07's build: `n8n/ge-answer-record-tests.json`, `docs/t07-answer-record-tests-canvas.jpg`, `docs/benchmarks.md`;
+- specs: `docs/tasks/T07-answer-record.md` (fix round 1, now accepted) and `docs/tasks/T08-agent-query.md` (run-context wiring; still a draft for Tristan);
+- design: `docs/ARCHITECTURE.md` (v1.17 Part H, question 39);
+- `STATUS.md`, `docs/status-archive.md`.
+
+Keep `docs/hq62-data-handoff-draft.md` out of the commit (uncommitted draft, as before)
+Still open for T08:
+- Tristan's review (question 38). The Appendix A note on writing dates exactly as `get_prices` returns them (`YYYY-MM-DD`, both dates for `latest_n`) is **not sent**; it's in the T07 review notes and Codex's handoff;
+- Open WebUI holds port 3000, which matters only if the broker page is run in a browser (T08 build notes)
+For deletion after T08 copies both nodes: `GE · answer record tests (HQ#69, temporary)` (`AkIOqCt2yzrF3vxb`). Still pending:
+- the T02c harness and its three empty tables;
+- T02b's copy (`38WRWfauXSUeUOmH`);
+- T03's harness (`muFwoCCq3oPVdFVL`);
+- T01's two workflows, once PR #10 merges and you approve
 Still open from T02c: one expanded canvas of the "Acquire, inspect and prune" group
-No n8n run by Claude, no paid calls
+Database reads (read-only, inside the 3.4.0 container, question 37):
+- `execution_entity`: id, workflowId, status, mode, finished, startedAt and stoppedAt for 186–187;
+- `workflow_entity`: updatedAt, versionId and nodes of `AkIOqCt2yzrF3vxb` (code hashes only);
+- `workflow_history`: versionId and createdAt of its last three versions;
+- `execution_data` for 187: the saved workflow's code hashes, the `Fixture Cases` output counts and the `Test Report` totals.
 
----
-
+No database writes. One query script was copied into the container's `/tmp` by mistake and then deleted; the queries ran inline
+No paid calls; Claude ran no n8n workflow
 
 ## Log
 <!-- Newest first, one line each. When this passes ~20 lines, move the oldest to docs/status-archive.md. -->
 
 | Date | Agent | Task / issue | What changed | Verified? |
 |---|---|---|---|---|
+| 2026-12-07 | Claude | T07 fix round 1 review (HQ#69) | Verdict: approve; T07 accepted (14/14). Both production nodes final for T08 | Execution 187 checked read-only (success, 771 ms, report 57/57); export = instance = execution copy (checksums match); diff vs first build is the two approved lines plus five added cases; offline re-run 57/57, probes unchanged. No paid calls |
+| 2026-12-07 | Codex | T07 fix round 1 (HQ#69) | Checked URL-adjacent citation markers, deduplicated refusal lines, and exported the verified harness with five new cases | Execution 187, 57/57 in 771 ms. 0 paid calls |
+| 2026-12-07 | Claude | Question 39, `ARCHITECTURE.md` v1.17 Part H (HQ#69) | On Leo's instruction, added Part H: refusal lines once each, in call order (one sentence in §6.5 step 4, the author line, and the §11 row). Pointed T07 and Q39 at it | n/a (decision recorded; the same change T07 fix round 1 tests) |
+| 2026-12-07 | Claude | T07 fix round 1, question 39, T08 wiring (HQ#69, HQ#75) | Recorded Leo's answer to question 39 (dedupe refusal lines). Updated T07 for fix round 1 (URL fix, dedupe, cases A05, C02, C03, G06, G07) and wrote its Codex handoff and prompt. Fixed T08's run-context wiring (three Set nodes, a new check). Drafted the §11 row for question 39 | The exact change tested offline on a copy of the exported node: 52/52 still pass, the five new cases fail before and pass after, and only the URL and repeated-line probes change. No n8n run, no paid calls |
+| 2026-12-07 | Claude | T07 review (HQ#69) | Verdict: changes needed, one build fix (a citation right after a URL escapes the check); 13/13 criteria met. Raised question 39 (repeated refusal lines). Found a T08 spec defect: the agent node drops `Start Run`'s fields | Execution 186 checked read-only on the instance (success, 814 ms, report 52/52); export matches the saved workflow; exported code re-run offline, 52/52 plus 23 probes. No paid calls |
+| 2026-12-07 | Codex | T07 answer and error records (HQ#69) | Built and exported the fixture harness, captured the editor canvas and recorded checksums for T08. | Execution 186, 52/52 in 814 ms. 0 paid calls |
 | 2026-12-07 | Claude | T07 approved, question 38 (HQ#69, HQ#75) | Recorded Leo's decision: T07 approved and active for Codex; T08 waits for Tristan's review of T07's rules and T08's Appendices A and B. Wrote T07's Codex handoff and drafted the Codex prompt and the note to Tristan | n/a (decision recorded) |
 | 2026-12-07 | Claude | T08 update (HQ#75, HQ#83), GitHub sync | On Leo's instruction: added the broker page's Chat Trigger settings and a CORS call test to T08; synced Current state, Blockers and Handoff with PR #10's comments, PR #11 and Adam's merges; raised question 38 (Tristan's tasks in T07/T08); recommended closing question 28 under the freeze | T08 reply shape checked against PR #11's `parseResponse` at `e3657b2`; PR #10 merge with `main` checked by `git merge-tree`. No n8n run, no paid calls |
 | 2026-12-06 | Claude | Architecture freeze | Recorded Leo's decision: `ARCHITECTURE.md` frozen at v1.17 (Parts A–G). Only fixes for defects found in testing, each with Leo's OK and a decision-log row. Added the §11 row and a header note | n/a (decision recorded) |
@@ -143,9 +168,3 @@ No n8n run by Claude, no paid calls
 | 2026-12-06 | Claude | T02b review (HQ#63) | Verdict: approve (8/8); Phase 1 closed. Raised question 37 (direct database writes) | Production export checksum re-computed (matches); test copy diffed node by node; counts reconciled; executions author-reported. No paid calls |
 | 2026-12-06 | Codex | T02b ingestion robustness (HQ#63) | Built and exported the temporary fault workflow, exercised the four test groups and cleaned up the lock fixtures | Executions 158–168, 8/8 criteria. Load 113 stayed active and unchanged. 8 embedding calls, 0 chat calls |
 | 2026-12-06 | Claude | T02b started (HQ#63) | On Leo's instruction, made T02b's handoff active and drafted its Codex prompt | n/a |
-| 2026-12-06 | Claude | T04 rework review (HQ#63) | Verdict: approve; T04 accepted, so all three Phase 2 tools are approved | Export diff read; `topK` expression evaluated offline; Code node byte-identical to the first build; rework runs author-reported. No paid calls |
-| 2026-12-06 | Codex | T04 rework, question 36 (HQ#63) | Applied whole-store retrieval for non-blank tickers and re-exported the news workflow | 151–157 passed 7/7. Q01 returned four AMZN rows, and the no-ticker reply matched 115. 7 embedding calls, 0 chat calls |
-| 2026-12-06 | Claude | Question 36, news whole-store scan (HQ#63) | On Leo's instruction: `ARCHITECTURE.md` v1.17 Part G (news `topK` 1,000 when a ticker is given), interface §2.3 prose, T04 rules and rework tests; queued the T04 rework for Codex | New fallback test checked on D4 (23 articles dated 2026-04-19 or earlier, none tagged AMZN). No n8n run, no paid calls |
-| 2026-12-06 | Claude | T04, T05 review (HQ#63) | Verdict: T05 approved (18/18); T04 build approved, acceptance blocked on question 36 (design: 15-item news pool), with a recommendation recorded; question 34 closed (T03 screenshots) | Exports read; both Code nodes re-run offline on built inputs, 19/19 branches as specified; executions author-reported. No paid calls |
-| 2026-12-06 | Codex | T04, T05 (HQ#63) and T03 canvases (HQ#70) | Built and exported both search workflows, recorded the Q01 pool miss and captured all four canvases | T04 17/18 (115–133, 150), T05 18/18 (134–149). Both production keys restored. 21 embedding calls and 0 chat calls |
-| 2026-12-06 | Claude | T02 review (HQ#63) | Verdict: approve the T02 core (16/16). Made T04 and T05 active | Export read; lane code re-run offline on D4, 24/24 against the spec; Check E0, log and lock logic read. Executions author-reported. No paid calls |
