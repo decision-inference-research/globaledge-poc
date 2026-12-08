@@ -1,9 +1,10 @@
 # T08: GE · agent query (HQ#66, HQ#69, HQ#75)
 
-> **Status: DRAFT (Claude, 2026-12-06), revised for Tristan's review (Leo answered questions 40–42 "as recommended", 2026-12-07; `ARCHITECTURE.md` v1.17 Part I).** It waits for three things:
-> - ~~T07 fix round 2 to be accepted~~: done 2026-12-07 (execution 196). Copy `Build Answer Record` `a823e1a3…` and `Build Error Record` `6cf78e44…`;
-> - Tristan's check of the compiled `agent-prompt-v1.6` (Appendices A and B below);
-> - then Leo's approval.
+> **Status: APPROVED by Leo, 2026-12-08 (question 44); active for Codex.** Drafted by Claude on 2026-12-06 and revised for Tristan's review (questions 40–42, `ARCHITECTURE.md` v1.17 Part I).
+> - **T07 is accepted** (execution 196). Copy `Build Answer Record` `a823e1a3…` and `Build Error Record` `6cf78e44…`.
+> - **Tristan's check** of the compiled `agent-prompt-v1.6` (Appendices A and B) runs in parallel. If he changes a line, re-paste Appendix A and re-run only the live questions it affects.
+> - **Deadline (question 46):** the deck is due Dec 9, and its five demonstrations come from this task. Work in the order under "Priority for Dec 9" below.
+> - **Pre-calibration (question 45, v1.17 Part J):** the score cutoffs are still `null`, so label every live run in the benchmarks "pre-calibration: score cutoffs not set, so every non-empty search counts as found".
 >
 > **Applied 2026-12-07:**
 > - Appendix A is now `agent-prompt-v1.6`: Tristan's A1–A5, with Claude's wider date line in rule 4;
@@ -79,6 +80,11 @@ Plus one sticky note: purpose, input, output, the issues, the tables written and
 
 Production is changed only by the build itself.
 
+**Priority for Dec 9 (question 46).** Hand off in stages, so the deck can start before everything is done:
+1. **Build:** production, the test copy, the audit table and the stubs. Then the 0-paid wiring checks: one reply node, run context, judge routing, audit row, audit failure, the `Build Answer Record` throw, and `lastNode` mode.
+2. **Q01–Q05 live, once each,** with the Q01 wording check and the five demonstrations saved (below). **Hand off to Claude here** with the production canvas, even if later steps are still running.
+3. **The other live questions,** the two tool-fault stubs, Max Iterations 1 and the broker-page call; then latency and prompt size.
+
 **Build notes**
 
 - `intermediateSteps` must reach `Build Answer Record` in T01's verified shape: `{ action: { tool, toolInput, … }, observation }`, with `observation` a JSON string of envelopes. Check it on the first live run and record it.
@@ -117,6 +123,12 @@ Acceptance criteria:
 **Live questions (production workflow, paid):** each gives the listed `status`, one audit row, and the right judge routing.
 
 - [ ] **Q01–Q05,** once each. Q01–Q04 are `ok` with no control line. Q05 is `insufficient_evidence`, with per-call `unsupported` in `tools_called`. Its news line is the news-none line or, if `search_news` fell back past `NFLX`, the fallback line (T07 J01). Record the `search_news` arguments: without `ticker`, pre-E8 news counts as evidence (§6.5 flags only ticker fallbacks), so Q05 can't refuse. That would be a finding for Tristan (HQ#67), not a build fix. Repeats are in T09.
+- [ ] **Five demonstrations for the deck:** for each of Q01–Q05, save in `docs/benchmarks.md`:
+  - the question and the broker-facing `answer`, verbatim;
+  - `status`, `evidence_status`, `citations`, the tool calls with their arguments, and `agent_latency_ms`;
+  - the execution id and the pre-calibration label.
+
+  Also take one readable screenshot per question of the reply (the chat panel or the execution's output) as `docs/t08-q0N-answer.jpg`.
 - [ ] **Q01 wording, by hand (Tristan's ruling; Adam's criteria A4 check):** save Q01's answer verbatim. It must not call the Apr 22 AMZN close current, today's close, a completed session or a "this week's" move. If it used the Apr 22 row, it ends with `Prices: the latest AMZN record is dated 2026-04-22, the latest record in the data; its status is unconfirmed.`
 - [ ] **Latest AMZN close:** "What is Amazon's latest closing price?" gives `ok`, the answer naming AMZN and 2026-04-22 and ending with the AMZN unconfirmed line.
 - [ ] **Netflix news:** "What's the latest news on Netflix?" is never presented as Netflix-specific news. With `search_news` given `NFLX`, it's `insufficient_evidence` with `News: no articles matched NFLX in today's search.` (plus the not-tracked line if it also called `get_prices`). Record the tool calls.

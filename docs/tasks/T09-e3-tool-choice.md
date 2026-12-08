@@ -79,7 +79,7 @@ Acceptance criteria:
 - [ ] **Misses:** each failed run is listed with its question, tool calls and inputs, and the execution id, under Open questions as a prompt finding. Don't change the prompt in this task.
 - [ ] **Reconciliation:** 33 executions, 33 audit rows (or gaps and duplicates explained).
 - [ ] **Latency (an early look at E5):** `agent_latency_ms` median, P95 and maximum, overall and per question, with turns and tool calls. Flag runs over 10 s.
-- [ ] **Benchmarks:** a T09 section in `docs/benchmarks.md`: one row per run, the per-question rates, the gate result, and paid calls counted. All runs are labelled pre-E8, since the score cutoffs are still `null`.
+- [ ] **Benchmarks:** a T09 section in `docs/benchmarks.md`: one row per run, the per-question rates, the gate result, and paid calls counted. All runs are labelled "pre-calibration: score cutoffs not set, so every non-empty search counts as found" (question 45, v1.17 Part J).
 - [ ] **Canvas and export:** the runner's canvas screenshot, readable at slide size; the runner exported; no keys.
 
 Out of scope:

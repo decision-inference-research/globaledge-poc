@@ -2,6 +2,8 @@
 
 | Date | Agent | Task / issue | What changed | Verified? |
 |---|---|---|---|---|
+| 2026-12-06 | Claude | T02c approved (HQ#63) | Recorded Leo's approval of T02c; wrote its Codex handoff (active) and drafted the Codex prompt | n/a (approval recorded) |
+| 2026-12-06 | Claude | T02c prune task spec (HQ#63) | On Leo's instruction, drafted `docs/tasks/T02c-prune-price-loads.md`: `GE · prune price loads` (§4.4 steps 1–5, `dry_run` flag), ten cases C1–C10 on separate test tables through n8n only (question 37), then a production dry run and one real prune (expected 3,999 → 500 rows, load `113` kept) | Expected production state taken from T02b's end state (`docs/benchmarks.md`); not re-read on n8n |
 | 2026-12-06 | Claude | Phase 1 gate wording | Corrected "T02b closes Phase 1": §9's Phase 1 gate also includes the prune task's tests (newest-two retention, delayed prune, overlapping ingestion) | Checked against `ARCHITECTURE.md` §9 Phase 1 row |
 | 2026-12-06 | Claude | Question 37 (process) | Recorded Leo's answer: agents read n8n's database read-only; every write goes through n8n. Suggested an `AGENTS.md` line for Leo | n/a (decision recorded) |
 | 2026-12-06 | Claude | T02b review (HQ#63) | Verdict: approve (8/8); Phase 1 closed. Raised question 37 (direct database writes) | Production export checksum re-computed (matches); test copy diffed node by node; counts reconciled; executions author-reported. No paid calls |
