@@ -1,0 +1,545 @@
+{
+ "source": "Agent tool results (what search_news and search_filings returned to the agent, the list the citation gate checks). Read-only from Leo's local n8n 3.4, workflow xsGNuI0sFXRLKXJD, agent-prompt-v1.7, top_k 5, pre-calibration. get_prices calls omitted (not retrieval).",
+ "runs": [
+  {
+   "execution_id": 294,
+   "question_id": "Q01",
+   "note": "first attempt, withheld by the citation gate (missing_price_grounding)",
+   "status": "error",
+   "evidence_status": "found",
+   "cited": [
+    "N0489"
+   ],
+   "searches": [
+    {
+     "step": 1,
+     "tool": "search_news",
+     "input": {
+      "query": "Amazon sentiment, market reaction, positive or negative developments and analyst commentary",
+      "ticker": "AMZN",
+      "since": "2026-04-20"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "since",
+      "ticker"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "N0489",
+       "score": 0.533,
+       "ticker": "AMZN",
+       "published_at": "2026-04-20T15:30:48Z",
+       "cited": true
+      },
+      {
+       "rank": 2,
+       "chunk_id": "N0269",
+       "score": 0.4344,
+       "ticker": null,
+       "published_at": "2026-04-22T08:22:17Z",
+       "cited": false
+      },
+      {
+       "rank": 3,
+       "chunk_id": "N0424",
+       "score": 0.3912,
+       "ticker": null,
+       "published_at": "2026-04-22T07:05:00Z",
+       "cited": false
+      },
+      {
+       "rank": 4,
+       "chunk_id": "N0433",
+       "score": 0.377,
+       "ticker": null,
+       "published_at": "2026-04-21T06:41:33Z",
+       "cited": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "execution_id": 299,
+   "question_id": "Q02",
+   "status": "ok",
+   "evidence_status": "found",
+   "cited": [
+    "N0000",
+    "N0268",
+    "AAPL-p065-c01",
+    "AAPL-p067-c01",
+    "AAPL-p069-c01",
+    "AAPL-p088-c02",
+    "AAPL-p088-c03",
+    "AAPL-p085-c02",
+    "AAPL-p085-c05",
+    "AAPL-p085-c01"
+   ],
+   "searches": [
+    {
+     "step": 1,
+     "tool": "search_news",
+     "input": {
+      "query": "Apple Tim Cook stepping down CEO succession transition announcement",
+      "ticker": "AAPL",
+      "since": "2026-04-17",
+      "until": "2026-04-22"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "since",
+      "until",
+      "ticker"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "N0268",
+       "score": 0.7148,
+       "ticker": "AAPL",
+       "published_at": "2026-04-21T18:56:51Z",
+       "cited": true
+      },
+      {
+       "rank": 2,
+       "chunk_id": "N0000",
+       "score": 0.6883,
+       "ticker": "AAPL",
+       "published_at": "2026-04-21T11:17:00Z",
+       "cited": true
+      },
+      {
+       "rank": 3,
+       "chunk_id": "N0110",
+       "score": 0.6155,
+       "ticker": "AAPL",
+       "published_at": "2026-04-22T09:15:04Z",
+       "cited": false
+      },
+      {
+       "rank": 4,
+       "chunk_id": "N0035",
+       "score": 0.5688,
+       "ticker": "AAPL",
+       "published_at": "2026-04-21T10:54:58Z",
+       "cited": false
+      },
+      {
+       "rank": 5,
+       "chunk_id": "N0036",
+       "score": 0.5588,
+       "ticker": "AAPL",
+       "published_at": "2026-04-22T09:50:02Z",
+       "cited": false
+      }
+     ]
+    },
+    {
+     "step": 2,
+     "tool": "search_filings",
+     "input": {
+      "ticker": "AAPL",
+      "section": "Risk Factors",
+      "query": "Apple risk factors material risks business, competition, supply chain, China, tariffs, regulation, cybersecurity, product demand and other uncertainties"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "ticker",
+      "section"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "AAPL-p085-c01",
+       "score": 0.7204,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 85,
+       "cited": true
+      },
+      {
+       "rank": 2,
+       "chunk_id": "AAPL-p088-c02",
+       "score": 0.6662,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 88,
+       "cited": true
+      },
+      {
+       "rank": 3,
+       "chunk_id": "AAPL-p088-c03",
+       "score": 0.6653,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 88,
+       "cited": true
+      },
+      {
+       "rank": 4,
+       "chunk_id": "AAPL-p085-c02",
+       "score": 0.6635,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 85,
+       "cited": true
+      },
+      {
+       "rank": 5,
+       "chunk_id": "AAPL-p085-c05",
+       "score": 0.6554,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 85,
+       "cited": true
+      }
+     ]
+    },
+    {
+     "step": 3,
+     "tool": "search_filings",
+     "input": {
+      "ticker": "AAPL",
+      "section": "Financial Statements",
+      "query": "Apple quarter ended March 28 2026 financial results revenue net income cash operating cash flow debt and balance sheet"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "ticker",
+      "section"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "AAPL-p070-c02",
+       "score": 0.7051,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 70,
+       "cited": false
+      },
+      {
+       "rank": 2,
+       "chunk_id": "AAPL-p067-c01",
+       "score": 0.6899,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 67,
+       "cited": true
+      },
+      {
+       "rank": 3,
+       "chunk_id": "AAPL-p069-c01",
+       "score": 0.6889,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 69,
+       "cited": true
+      },
+      {
+       "rank": 4,
+       "chunk_id": "AAPL-p065-c01",
+       "score": 0.6832,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 65,
+       "cited": true
+      },
+      {
+       "rank": 5,
+       "chunk_id": "AAPL-p069-c02",
+       "score": 0.6754,
+       "ticker": "AAPL",
+       "filing_period_end": "2026-03-28",
+       "filing_page_pdf": 69,
+       "cited": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "execution_id": 306,
+   "question_id": "Q03",
+   "status": "ok",
+   "evidence_status": "found",
+   "cited": [
+    "N0002",
+    "N0286",
+    "N0384",
+    "N0202"
+   ],
+   "searches": [
+    {
+     "step": 3,
+     "tool": "search_news",
+     "input": {
+      "query": "Bitcoin rally crossed $78,000 drivers current rally institutional flows macro catalysts analyst commentary",
+      "ticker": "BTC-USD",
+      "since": "2026-04-17",
+      "until": "2026-04-22"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "since",
+      "until",
+      "ticker"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "N0286",
+       "score": 0.6314,
+       "ticker": "BTC-USD",
+       "published_at": "2026-04-21T16:40:31Z",
+       "cited": true
+      },
+      {
+       "rank": 2,
+       "chunk_id": "N0202",
+       "score": 0.5932,
+       "ticker": "BTC-USD",
+       "published_at": "2026-04-20T23:30:18Z",
+       "cited": true
+      },
+      {
+       "rank": 3,
+       "chunk_id": "N0002",
+       "score": 0.5856,
+       "ticker": "BTC-USD",
+       "published_at": "2026-04-22T10:31:32Z",
+       "cited": true
+      },
+      {
+       "rank": 4,
+       "chunk_id": "N0042",
+       "score": 0.5775,
+       "ticker": "BTC-USD",
+       "published_at": "2026-04-21T19:39:50Z",
+       "cited": false
+      },
+      {
+       "rank": 5,
+       "chunk_id": "N0384",
+       "score": 0.5642,
+       "ticker": "BTC-USD",
+       "published_at": "2026-04-22T05:30:49Z",
+       "cited": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "execution_id": 311,
+   "question_id": "Q04",
+   "status": "ok",
+   "evidence_status": "found",
+   "cited": [
+    "N0305",
+    "N0321"
+   ],
+   "searches": [
+    {
+     "step": 2,
+     "tool": "search_news",
+     "input": {
+      "query": "J.P. Morgan S&P 500 target 7,600 AI earnings outlook analyst call",
+      "ticker": "SPY",
+      "since": "2026-04-17",
+      "until": "2026-04-22"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "since",
+      "until",
+      "ticker"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "N0305",
+       "score": 0.8105,
+       "ticker": null,
+       "published_at": "2026-04-21T07:23:40Z",
+       "cited": true
+      },
+      {
+       "rank": 2,
+       "chunk_id": "N0321",
+       "score": 0.747,
+       "ticker": null,
+       "published_at": "2026-04-21T16:23:51Z",
+       "cited": true
+      },
+      {
+       "rank": 3,
+       "chunk_id": "N0372",
+       "score": 0.6398,
+       "ticker": null,
+       "published_at": "2026-04-22T09:15:50Z",
+       "cited": false
+      },
+      {
+       "rank": 4,
+       "chunk_id": "N0470",
+       "score": 0.5907,
+       "ticker": null,
+       "published_at": "2026-04-21T12:52:41Z",
+       "cited": false
+      },
+      {
+       "rank": 5,
+       "chunk_id": "N0022",
+       "score": 0.5501,
+       "ticker": "SPY",
+       "published_at": "2026-04-21T13:42:38Z",
+       "cited": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "execution_id": 316,
+   "question_id": "Q05",
+   "status": "insufficient_evidence",
+   "evidence_status": "none",
+   "cited": [],
+   "searches": [
+    {
+     "step": 2,
+     "tool": "search_news",
+     "input": {
+      "query": "Netflix stock news sentiment developments analyst commentary",
+      "ticker": "NFLX",
+      "since": "2026-01-01"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "since"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "N0408",
+       "score": 0.5157,
+       "ticker": null,
+       "published_at": "2026-04-22T01:02:29Z",
+       "cited": false
+      },
+      {
+       "rank": 2,
+       "chunk_id": "N0251",
+       "score": 0.5097,
+       "ticker": null,
+       "published_at": "2026-04-21T12:15:23Z",
+       "cited": false
+      },
+      {
+       "rank": 3,
+       "chunk_id": "N0435",
+       "score": 0.5092,
+       "ticker": null,
+       "published_at": "2026-04-22T11:58:41Z",
+       "cited": false
+      },
+      {
+       "rank": 4,
+       "chunk_id": "N0391",
+       "score": 0.496,
+       "ticker": null,
+       "published_at": "2026-04-22T03:13:19Z",
+       "cited": false
+      },
+      {
+       "rank": 5,
+       "chunk_id": "N0228",
+       "score": 0.4934,
+       "ticker": null,
+       "published_at": "2026-04-22T09:15:24Z",
+       "cited": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "execution_id": 320,
+   "question_id": "Q01",
+   "note": "repeat; the demo shown in the deck",
+   "status": "ok",
+   "evidence_status": "found",
+   "cited": [
+    "N0489"
+   ],
+   "searches": [
+    {
+     "step": 1,
+     "tool": "search_news",
+     "input": {
+      "query": "Amazon sentiment this week, developments and analyst commentary",
+      "ticker": "AMZN",
+      "since": "2026-04-20"
+     },
+     "status": "ok",
+     "evidence_status": "found",
+     "filters_applied": [
+      "since",
+      "ticker"
+     ],
+     "returned": [
+      {
+       "rank": 1,
+       "chunk_id": "N0489",
+       "score": 0.5457,
+       "ticker": "AMZN",
+       "published_at": "2026-04-20T15:30:48Z",
+       "cited": true
+      },
+      {
+       "rank": 2,
+       "chunk_id": "N0269",
+       "score": 0.4904,
+       "ticker": null,
+       "published_at": "2026-04-22T08:22:17Z",
+       "cited": false
+      },
+      {
+       "rank": 3,
+       "chunk_id": "N0424",
+       "score": 0.4377,
+       "ticker": null,
+       "published_at": "2026-04-22T07:05:00Z",
+       "cited": false
+      },
+      {
+       "rank": 4,
+       "chunk_id": "N0433",
+       "score": 0.4168,
+       "ticker": null,
+       "published_at": "2026-04-21T06:41:33Z",
+       "cited": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "posted_by": "LMingCY",
+  "where": "decision-inference-research/globaledge-poc PR #12, comment 7540270603",
+  "posted_at": "2026-12-09T04:23Z",
+  "copied": "verbatim JSON block from the comment, this key added"
+ }
+}
