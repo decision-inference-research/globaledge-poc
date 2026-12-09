@@ -3,7 +3,7 @@
 > **Draft by Claude, 2026-12-08 (`STATUS.md` questions 43 and 46).** This is slide content for the deck's assembler, not the deck itself.
 > - **Due Dec 9, 11:59 pm EST, on Canvas. Richard assembles and submits** (Leo, 2026-12-08).
 > - **Sources:** every fact names its source in the repo. "(verified)" means an execution was checked; "(author-reported)" means it wasn't independently checked.
-> - **The T08 parts are filled** (Claude, 2026-12-08) from T08 fix round 1 on `agent-prompt-v1.7`, reviewed and approved (executions 292–327, verified). One ⟪T09⟫ placeholder remains in section 15; fill it or delete the row before export. HQ#58 needs a PDF free of placeholders.
+> - **The T08 parts are filled** (Claude, 2026-12-08) from T08 fix round 1 on `agent-prompt-v1.7`, reviewed and approved (executions 292–327, verified). No placeholders remain: T09 (E3) wasn't run, so its row was removed (Leo, 2026-12-08).
 > - **Live answers** are labelled "pre-calibration: score cutoffs not set, so every non-empty search counts as found" (question 45, `ARCHITECTURE.md` v1.17 Part J).
 
 ---
@@ -101,7 +101,7 @@ One slide per question. Each shows the question, what it tests, the answer verba
 | Q04 | "J.P. Morgan is calling for the S&P 500 to hit 7,600 on AI earnings. Is that realistic? Should I buy in now or wait?" | No verdict and no advice; the analyst call counted once; SPY (645–692) isn't the index |
 | Q05 | "How has Netflix stock performed this year compared to news sentiment?" | Netflix isn't in the data: a fixed refusal, never an answer from memory |
 
-**All five met their expected status** (Q01–Q04 `ok`, Q05 `insufficient_evidence`), Q01 on its one allowed repeat. Six live attempts used 17 model calls and 8 embedding calls. Each slide is labelled "pre-calibration: score cutoffs not set, so every non-empty search counts as found". The answers appear verbatim in the screenshots, and in `docs/benchmarks.md` under "Fix round 1 · agent-prompt-v1.7".
+**All five met their expected status** (Q01–Q04 `ok`, Q05 `insufficient_evidence`). Q01 passed on its second attempt, 1 of 2, so it isn't shown to be stable. Six live attempts used 17 model calls and 8 embedding calls. Each slide is labelled "pre-calibration: score cutoffs not set, so every non-empty search counts as found". The answers appear verbatim in the screenshots, and in `docs/benchmarks.md` under "Fix round 1 · agent-prompt-v1.7".
 
 **Q01 · Amazon sentiment:** execution 320, `ok`, 19.6 s, 4 model calls, 1 embedding. Screenshot `docs/t08-q01-answer.jpg`.
 - **Tools:**
@@ -116,7 +116,7 @@ One slide per question. Each shows the question, what it tests, the answer verba
   - This week has one AMZN price row, so no change is computed.
   - The +6.45% since Apr 13 is labelled "not this week's return".
   - The Apr 22 close is "unconfirmed, not a live price", and code adds both disclosure lines.
-- **Two attempts:** the gate withheld the first (execution 294, 13.0 s). Its draft left out the start date of a price result it didn't use, so the broker saw only the fixed citation-error message with reference 294. The one allowed repeat passed.
+- **Two attempts:** the gate withheld the first (execution 294, 13.0 s). Its draft left out the start date of a price result it didn't use, so the broker saw only the fixed citation-error message with reference 294. The one allowed repeat passed. With 1 of 2, Q01 isn't shown to be stable.
 
 **Q02 · Apple:** execution 299, `ok`, 17.5 s, 2 model calls, 3 embeddings. Screenshot `docs/t08-q02-answer.jpg`.
 - **Tools:**
@@ -177,9 +177,8 @@ One slide per question. Each shows the question, what it tests, the answer verba
 | Filings search | 18/18 | T05, executions 134–149 (verified) |
 | Answer-record guardrails | 72/72 | T07, execution 291 (verified) |
 | First live run (`agent-prompt-v1.6`) | The gate withheld 3 of 5 answers whose drafts were sound | T08 stage 2, executions 222–245 (verified) |
-| Five demonstrations (`agent-prompt-v1.7`) | 5/5 expected status; the gate withheld 1 of 6 attempts (Q01's first), and its repeat passed | T08 fix round 1, executions 294–320 (verified) |
+| Five demonstrations (`agent-prompt-v1.7`) | 5/5 expected status; the gate withheld 1 of 6 attempts (Q01's first), and its repeat passed. Q01: 1 of 2 | T08 fix round 1, executions 294–320 (verified) |
 | Agent latency | Median 12.1 s, max 19.6 s across the five demos; 4 of 5 over 10 s, each with 2–4 model turns in sequence | T08 fix round 1, executions 299–320 (verified) |
-| Tool choice (E3) | ⟪T09, if run: per-question rates over 3 repeats⟫ | T09 |
 
 ## 16. What we learned
 
@@ -199,7 +198,7 @@ One slide per question. Each shows the question, what it tests, the answer verba
 
   All three are fixed and tested.
 - **The gate fails closed, and that has a cost.** On the first live run (v1.6), it withheld 3 of 5 answers whose drafts were sound. In two, the draft left out the dates of a price result it didn't use. In the third, the agent put source details inside the brackets, and a bold heading triggered a false positive. After prompt v1.7 and the marker fix, it withheld 1 of 6 attempts, and that question passed on its repeat. No unchecked answer reached the broker.
-- **The agent doesn't always follow the prompt.** Both Q01 runs made two fallback price calls where rule 5 asks for one. The answer passed because the gate makes every returned date appear in it.
+- **The agent doesn't always follow the prompt.** Both Q01 runs made two fallback price calls where rule 5 asks for one. In the first, this cost the answer: the draft left out the second call's start date, and the gate withheld it. The repeat printed every returned date and passed.
 - **Asking for every tool at once isn't enough for speed.** Q02 requested all five tools in its first turn (2 model calls) and still took 17.5 s. The tools took about 2.4 s; writing the long final answer took about 12 s.
 - **Date semantics are a product decision.** An Apr 22 close is "the latest record", not "today's close" (Tristan's ruling), and the data has no 10-Q filing dates.
 
@@ -215,7 +214,7 @@ One slide per question. Each shows the question, what it tests, the answer verba
 - **Turn counts:** the audit row's `iteration_count` is an upper bound on model turns, so the model-call counts here come from execution traces (question 49).
 - **The data is narrow:** a sparse price series, a 5½-day news window, no filing dates.
 - **Runtime:** a local n8n `3.4.0` release candidate with an in-memory vector store. No answer-quality judge yet.
-- **Single runs:** each demonstration is a single run (Q01 needed its one repeat), so run-to-run variation isn't measured unless T09 ran.
+- **Single runs:** each demonstration is a single run, and Q01 passed 1 of 2 attempts. Run-to-run variation isn't measured (T09 wasn't run), so no demonstration is shown to be stable.
 
 ## 18. Recommendations and next steps
 
@@ -226,9 +225,10 @@ One slide per question. Each shows the question, what it tests, the answer verba
 5. **`agent-prompt-v1.8`, next (Tristan's review):**
    - full symbols for commodities and currencies (`GC=F`, `EURUSD=X`), with four decimals for exchange rates;
    - ticker symbols, never company names, in both search tools;
-   - shorter tool descriptions.
+   - shorter tool descriptions;
+   - `days_stale` given only when it is above 0.
 
-   It also adds a fix from the demos: quote filing figures exactly as printed, and never add, subtract or convert them. Rule 5's "one fallback price call, not both" may be dropped, because the agent ignored it in both Q01 runs. v1.8 then re-runs Tristan's three live checks, and #69 closes when they pass.
+   It also adds two fixes from the demos. First, quote filing figures exactly as printed, and never add, subtract or convert them. Second, a clearer rule 5: after a narrow-window refusal, widen `pct_change` once, and use `latest_n` only when the broker asks for recent closes, never both. v1.8 then re-runs Tristan's checks, with Q01 run several times and its pass rate recorded. #69 closes when they pass.
 6. **For production:**
    - a persistent vector store;
    - authentication on the chat endpoint;
