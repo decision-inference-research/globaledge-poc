@@ -16,21 +16,32 @@ sheet is written to a path outside the repo, never inside it.
 
 Usage (from anywhere):
     python -I -B score_design_c_v1.py <repo_dir> <run_dir> [--prefill <out.md>]
-  repo_dir  clone of globaledge-poc with main fetched and the V2 hand-check
-            sheet on disk (only --prefill reads the sheet)
-  run_dir   one JSON file per query, its name starting Q01 to Q05. Each file is
-            (a) a full n8n execution export, (b) an object with output or
-            answer plus intermediateSteps, or (c) a ge_audit_log row. The shape
-            is detected and printed. A file that matches none is reported and
-            skipped.
-  --prefill a path outside repo_dir for a copy of the hand-check sheet with each
-            answer pasted in verbatim and regex hints marked "automatic hint,
-            not a verdict"
+    python -I -B score_design_c_v1.py <repo_dir> --benchmarks <benchmarks.md> --round "<heading>" [--prefill <out.md>]
+  repo_dir     clone of globaledge-poc with main fetched and the V2 hand-check
+               sheet on disk (only --prefill reads the sheet)
+  run_dir      one JSON file per query, its name starting Q01 to Q05. Each file
+               is (a) a full n8n execution export, (b) an object with output or
+               answer plus intermediateSteps, or (c) a ge_audit_log row. The
+               shape is detected and printed. A file that matches none is
+               reported and skipped.
+  --benchmarks shape (d): Leo's docs/benchmarks.md, for example saved with
+               `git show origin/leon/week-2-architectural-design:docs/benchmarks.md`.
+               --round names the "### " heading of the fix-round section, for
+               example "Fix round 1 · agent-prompt-v1.7". Each "#### Qnn ..."
+               block gives the question, the broker reply and the Answer Record
+               JSON. The last block per query is scored, and earlier blocks are
+               listed as earlier attempts with their status and reason. The
+               section holds returned_count but no returned ids, so only the
+               cited level is scored.
+  --prefill    a path outside repo_dir for a copy of the hand-check sheet with
+               each answer pasted in verbatim and regex hints marked "automatic
+               hint, not a verdict"
 Writes Markdown to stdout.
 """
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import os
@@ -50,7 +61,10 @@ SEARCH_TOOLS = ("search_news", "search_filings")
 
 CAVEAT = ("One run per query, author-reported, Design C agent-prompt-v1.7 on Leo's local n8n 3.4, "
           "no judge scores (Phase 4 not built). The lab filled fixed top-10 slots from one store with "
-          "prices embedded. Design C's slots depend on the agent's tool calls, and prices come from a data table.")
+          "prices embedded. Design C's slots depend on the agent's tool calls, and prices come from a data table. "
+          "Design C used top_k 5 and the lab used 10. Leo's label for every live attempt: pre-calibration: score cutoffs "
+          "not set, so every non-empty search counts as found.")
+PRE_CAL_LABEL = "pre-calibration: score cutoffs not set, so every non-empty search counts as found"
 
 # Lab and raw baselines, per query, from docs/models-retrieval/M3/lab-d4-v6-score.md at 89f99dc
 # (its summary table: "v0.2 groups met, Dec 4 D4" and "v0.2 groups met, Dec 1 raw").
@@ -298,6 +312,92 @@ def detect(obj):
     return None
 
 
+# ---- shape (d): a benchmarks.md fix-round section ----
+
+FENCE_OPEN = re.compile(r"^(~{3,}|`{3,})\s*(\w*)\s*$")
+BLOCK_HEAD = re.compile(r"^#### (Q0[1-5])\b(.*?)·\s*execution\s+(\d+)\s*$")
+
+
+def fenced_after(lines, label):
+    """The body of the first fenced block after a line that is exactly **label**."""
+    try:
+        k = next(i for i, l in enumerate(lines) if l.strip() == f"**{label}**")
+    except StopIteration:
+        return None
+    for i in range(k + 1, len(lines)):
+        m = FENCE_OPEN.match(lines[i])
+        if m:
+            marker = m.group(1)
+            body = []
+            for j in range(i + 1, len(lines)):
+                if lines[j].strip() == marker:
+                    return "\n".join(body)
+                body.append(lines[j])
+            return None
+    return None
+
+
+def from_benchmarks(path, round_heading):
+    """Shape (d). Returns (runs per query, earlier attempts per query, section facts).
+    Raises ValueError if the section or a block cannot be read, rather than guessing."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    lines = text.splitlines()
+    try:
+        start = next(i for i, l in enumerate(lines) if l.strip() == f"### {round_heading}")
+    except StopIteration:
+        raise ValueError(f'No "### {round_heading}" heading in {path}')
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^#{1,3} ", lines[i])), len(lines))
+    section = lines[start:end]
+    heads = [i for i, l in enumerate(section) if l.startswith("#### ")]
+    preamble = "\n".join(section[1:heads[0] if heads else len(section)])
+    facts = {"start_line": start + 1, "end_line": end, "top_k": None, "data": None}
+    m = re.search(r"top_k (\d+)", preamble)
+    facts["top_k"] = m.group(1) if m else None
+    m = re.search(r"Retrieval uses (\S+?) with", preamble)
+    facts["data"] = m.group(1) if m else None
+    blocks = []
+    for n, h in enumerate(heads):
+        body = section[h:heads[n + 1] if n + 1 < len(heads) else len(section)]
+        hm = BLOCK_HEAD.match(body[0])
+        if not hm:
+            raise ValueError(f"Block heading not understood, line {start + h + 1}: {body[0]}")
+        q, label, exe = hm.group(1), hm.group(2).strip(), hm.group(3)
+        question = fenced_after(body, "Question")
+        reply = fenced_after(body, "Broker reply")
+        rec_text = fenced_after(body, "Answer Record and telemetry")
+        if question is None or reply is None or rec_text is None:
+            raise ValueError(f"Block {q} execution {exe} lacks a Question, Broker reply or Answer Record fence")
+        record = json.loads(rec_text)
+        pv = re.search(r"`(agent-prompt-v[\d.]+)`", "\n".join(body))
+        blocks.append({"q": q, "label": label, "execution_id": exe, "question": question, "reply": reply,
+                       "record": record, "prompt_version": pv.group(1) if pv else None,
+                       "pre_cal": any(l.strip().startswith(PRE_CAL_LABEL) for l in body)})
+    runs, earlier = {}, {}
+    for q in QUERIES:
+        qb = [b for b in blocks if b["q"] == q]
+        if not qb:
+            continue
+        b = qb[-1]
+        rec = dict(b["record"])
+        rec["answer"] = b["reply"]
+        run = {"shape": "d", "shape_name": "benchmarks.md fix-round section", "record": rec, "audit_row": None,
+               "steps": None, "draft": None, "answer_text": b["reply"], "question": b["question"],
+               "execution_id": b["execution_id"], "ids_available": False,
+               "run_config": {"prompt_version": b["prompt_version"] or "not recorded",
+                              "data_revision": f"{facts['data']} (from the section text)" if facts["data"] else "not recorded",
+                              "top_k": facts["top_k"]},
+               "file": f"benchmarks.md, #### {q}{(' ' + b['label']) if b['label'] else ''} · execution {b['execution_id']}",
+               "notes": ["benchmarks.md holds each call's returned_count but no returned ids and no price results, so the "
+                         "tool-returned level is not available. Cited price rows are reconstructed from D4: a row counts if it "
+                         "lies inside a get_prices call's date window and its ticker and date both appear in the reply."]}
+        if not b["pre_cal"]:
+            run["notes"].append(f'The block does not carry Leo\'s label "{PRE_CAL_LABEL}".')
+        runs[q] = run
+        earlier[q] = qb[:-1]
+    return runs, earlier, blocks, facts
+
+
 # ---- tool calls ----
 
 def first_envelope(observation):
@@ -328,6 +428,7 @@ def calls_from_steps(steps):
 
 
 def calls_from_audit(audit_row):
+    """Audit-entry calls, from an audit row (JSON string) or a benchmarks.md Answer Record (list)."""
     calls = []
     for k, c in enumerate(as_json(audit_row.get("tools_called")) or [], 1):
         calls.append({"n": k, "tool": c.get("tool"), "input": c.get("input") or {}, "env": None, "status": c.get("status"),
@@ -416,8 +517,11 @@ def score_run(q, run, m2, by_key, by_ticker, out):
     post_hoc = {r["record_id"] for r in rows_q if r["label"] == "trap" and "post hoc" in r["reason"]}
     time_traps = [r["record_id"] for r in rows_q if r["time_trap"]]
 
-    calls = calls_from_steps(run["steps"]) if run["steps"] is not None else calls_from_audit(run["audit_row"] or {})
     record = run.get("record") or {}
+    ids_available = run.get("ids_available", True)
+    # Shapes (a) to (c) read calls from steps or the audit row. Shape (d) reads the Answer Record's audit entries.
+    calls = calls_from_steps(run["steps"]) if run["steps"] is not None else \
+        calls_from_audit(run.get("audit_row") or (record if not ids_available else {}))
     answer = record.get("answer") if isinstance(record.get("answer"), str) else run.get("answer_text")
 
     # Tool-returned slots, in call order. Search items are one slot each, price rows one per reported row.
@@ -448,10 +552,20 @@ def score_run(q, run, m2, by_key, by_ticker, out):
             if c["tool"] == "get_prices":
                 tickers, lo, hi, win = window_rows(c, by_ticker, [])
                 c["reported"], c["window"] = [], (tickers, lo, hi, win)
+    rebuilt = []
+    if not ids_available:
+        # Shape (d): no price results, so candidate rows are the window rows of every ok get_prices call.
+        rev = {pid: key for key, pid in by_key.items()}
+        for c in calls:
+            if c["tool"] == "get_prices":
+                tickers, lo, hi, win = window_rows(c, by_ticker, [])
+                c["reported"], c["window"] = [], (tickers, lo, hi, win)
+                if c["status"] == "ok":
+                    rebuilt += [(p, *rev[p]) for p in win]
 
     got = [s[0] for s in slots]
     got_set = set(got)
-    reported_all = [r for c in calls for r in c.get("reported", [])]
+    reported_all = [r for c in calls for r in c.get("reported", [])] + rebuilt
 
     # Cited level.
     citations = record.get("citations") if isinstance(record.get("citations"), list) else None
@@ -490,7 +604,17 @@ def score_run(q, run, m2, by_key, by_ticker, out):
         meta.append("no Answer Record in this file")
     if run.get("audit_row") and "citation_check_passed" in run["audit_row"]:
         meta.append(f"citation_check_passed `{run['audit_row']['citation_check_passed']}`")
+    elif "citation_check_passed" in record:
+        meta.append(f"citation_check_passed `{record['citation_check_passed']}`")
+    if rc.get("top_k"):
+        meta.append(f"top_k `{rc['top_k']}`" + (" (from the section text)" if run["shape"] == "d" else ""))
     out.append("Run: " + ", ".join(meta) + ".")
+    for e in run.get("earlier", []):
+        er = e["record"]
+        cf, ed = as_json(er.get("citation_fault")), as_json(er.get("error_detail"))
+        reason = cf.get("reason") if isinstance(cf, dict) else (ed.get("stage") if isinstance(ed, dict) else None)
+        out.append(f"Earlier attempt, not scored: execution {e['execution_id']} ({e['label'] or 'earlier block'}), status "
+                   f"`{er.get('status')}`, reason `{reason or 'not recorded'}`, citation_check_passed `{er.get('citation_check_passed')}`.")
     if rc.get("prompt_version") and rc.get("prompt_version") != "agent-prompt-v1.7":
         out.append(f"**Prompt version is `{rc.get('prompt_version')}`, not agent-prompt-v1.7.**")
     if run.get("question"):
@@ -523,14 +647,21 @@ def score_run(q, run, m2, by_key, by_ticker, out):
                 "| --- | --- | --- | --- | --- |"]
         for c in price_calls:
             tickers, lo, hi, win = c["window"]
-            rep = "; ".join(f"{t} {d} {pid or 'unmapped'}" for pid, t, d in c["reported"]) or \
-                ("not available (audit row)" if run["steps"] is None else "none")
+            rep = ", ".join(f"{t} {d} {pid or 'unmapped'}" for pid, t, d in c["reported"]) or \
+                ("not available (benchmarks.md)" if not ids_available else
+                 "not available (audit row)" if run["steps"] is None else "none")
             lab_win = [f"{p} {top_label(labels[p])}" for p in win if p in labels]
             out.append(f"| {c['n']} | {rep} | {', '.join(tickers) or 'no ticker'} {lo or 'open'} to {hi or 'open'} | "
                        f"{len(win)}: {', '.join(win) if len(win) <= 30 else ', '.join(win[:30]) + ', ...'} | {', '.join(lab_win) or 'none'} |")
 
-    out += ["", "### Tool-returned slots", "", "| Slot | Id | From call | Score | Label (M2 v0.3, with ALL rows) | Group | Notes |",
-            "| --- | --- | --- | --- | --- | --- | --- |"]
+    NA = "not available from benchmarks.md (returned_count only, no ids)"
+    if ids_available:
+        out += ["", "### Tool-returned slots", "", "| Slot | Id | From call | Score | Label (M2 v0.3, with ALL rows) | Group | Notes |",
+                "| --- | --- | --- | --- | --- | --- | --- |"]
+    else:
+        out += ["", "### Tool-returned slots", "", f"Tool-returned level: {NA}. Returned count per call: "
+                + (", ".join(f"call {c['n']} {c['tool']}: {c.get('returned_count')}" for c in calls) or "no tool called")
+                + f". Total returned: {sum(c.get('returned_count') or 0 for c in calls)}."]
     counts = {lab: 0 for lab in LABEL_ORDER}
     counts["unlabeled"] = 0
     for k, (i, n, s) in enumerate(slots, 1):
@@ -549,7 +680,7 @@ def score_run(q, run, m2, by_key, by_ticker, out):
             notes.append("M2: " + short(why, 90))
         out.append(f"| {k} | {i} | {n if n is not None else ''} | {'' if s is None else f'{s:.4f}'} | {lab} | {grp} | "
                    f"{', '.join(notes)} |")
-    if not slots:
+    if not slots and ids_available:
         out.append("| | none | | | | | |")
 
     repeats = sorted({i for i in got if got.count(i) > 1})
@@ -561,7 +692,8 @@ def score_run(q, run, m2, by_key, by_ticker, out):
 
     out += ["", "### Cited", "",
             f"Cited documents ({cited_source}): {', '.join(cited_docs) or 'none'}.",
-            f"Price rows named in the answer (ticker and date both in the answer text, never bracket-cited): {', '.join(named) or 'none'}.",
+            f"Price rows named in the answer (ticker and date both in the answer text, never bracket-cited"
+            + ("" if ids_available else ", reconstructed from the window rows of each ok get_prices call") + f"): {', '.join(named) or 'none'}.",
             f"Well-formed ids in the {'agent draft' if run.get('draft') else 'answer'} (T07 pattern): {', '.join(text_ids) or 'none'}.",
             ("Ids in the text that the gate withheld from citations: " if citations is not None else
              "Ids in the text that no tool returned, which the gate would withhold: ") + (", ".join(withheld) or "none") + "."]
@@ -574,27 +706,49 @@ def score_run(q, run, m2, by_key, by_ticker, out):
         for gid, e in groups.items():
             m, hit, pm = gres[gid]
             cm, chit, cpm = cres[gid]
-            out.append(f"| {gid} | {e['rule']} | {e['part']} | {', '.join(e['members'])} | {', '.join(hit) or 'none'} | {yn(m)} | {yn(pm)} | "
+            if ids_available:
+                tr = f"{', '.join(hit) or 'none'} | {yn(m)} | {yn(pm)}"
+            else:
+                tr = "n/a | n/a | n/a"
+            out.append(f"| {gid} | {e['rule']} | {e['part']} | {', '.join(e['members'])} | {tr} | "
                        f"{', '.join(chit) or 'none'} | {yn(cm)} | {yn(cpm)} |")
     met = sum(1 for v in gres.values() if v[0])
     cmet = sum(1 for v in cres.values() if v[0])
     with_pages = [g for g, e in groups.items() if e["pages"]]
     pmet = sum(1 for g in with_pages if gres[g][2])
     cpmet = sum(1 for g in with_pages if cres[g][2])
-    out += ["",
-            f"Groups met, tool-returned: {met} of {len(groups)}" + (f" (filing groups at page level: {pmet} of {len(with_pages)})" if with_pages else "")
-            + f". Groups met, cited: {cmet} of {len(groups)}" + (f" (filing groups at page level: {cpmet} of {len(with_pages)})" if with_pages else "") + ".",
-            f"Label counts over tool-returned slots (ALL rows included): must_have {counts['must_have']}, trap {counts['trap']}, "
-            f"supporting {counts['supporting']}, not_relevant {counts['not_relevant']}, unlabeled {counts['unlabeled']}.",
-            f"Slots: {len(slots)} returned, {len(set(got))} distinct (the lab had 10 fixed slots). Repeated ids: {repeats or 'none'}. "
-            f"duplicate_of pairs returned together: {dup_pairs or 'none'}.",
-            f"Traps hit, tool-returned: {fmt_trap(traps_got)}. Traps hit, cited: {fmt_trap(traps_cited)}.",
-            f"Time traps listed for {q}: {', '.join(time_traps) or 'none'}. Returned: {[t for t in time_traps if t in got_set] or 'none'}. "
-            f"Cited: {[t for t in time_traps if t in cited_set] or 'none'}."]
+    cited_line = f"Groups met, cited: {cmet} of {len(groups)}" + (f" (filing groups at page level: {cpmet} of {len(with_pages)})" if with_pages else "") + "."
+    if ids_available:
+        out += ["",
+                f"Groups met, tool-returned: {met} of {len(groups)}" + (f" (filing groups at page level: {pmet} of {len(with_pages)})" if with_pages else "")
+                + ". " + cited_line,
+                f"Label counts over tool-returned slots (ALL rows included): must_have {counts['must_have']}, trap {counts['trap']}, "
+                f"supporting {counts['supporting']}, not_relevant {counts['not_relevant']}, unlabeled {counts['unlabeled']}.",
+                f"Slots: {len(slots)} returned, {len(set(got))} distinct (the lab had 10 fixed slots). Repeated ids: {repeats or 'none'}. "
+                f"duplicate_of pairs returned together: {dup_pairs or 'none'}.",
+                f"Traps hit, tool-returned: {fmt_trap(traps_got)}. Traps hit, cited: {fmt_trap(traps_cited)}.",
+                f"Time traps listed for {q}: {', '.join(time_traps) or 'none'}. Returned: {[t for t in time_traps if t in got_set] or 'none'}. "
+                f"Cited: {[t for t in time_traps if t in cited_set] or 'none'}."]
+    else:
+        cited_labels = {lab: 0 for lab in LABEL_ORDER}
+        cited_labels["unlabeled"] = 0
+        for i in cited:
+            cited_labels[top_label(labels.get(i, set())) or "unlabeled"] += 1
+        dup_cited = [(r["record_id"], r["duplicate_of"]) for r in rows_q
+                     if r["duplicate_of"] and r["record_id"] in cited_set and r["duplicate_of"] in cited_set]
+        out += ["",
+                f"Groups met, tool-returned: {NA}. " + cited_line,
+                f"Label counts over cited ids (ALL rows included): must_have {cited_labels['must_have']}, trap {cited_labels['trap']}, "
+                f"supporting {cited_labels['supporting']}, not_relevant {cited_labels['not_relevant']}, unlabeled {cited_labels['unlabeled']}. "
+                f"Tool-returned label counts, slots, repeated ids: {NA}.",
+                f"duplicate_of pairs cited together: {dup_cited or 'none'}.",
+                f"Traps hit, tool-returned: {NA}. Traps hit, cited: {fmt_trap(traps_cited)}.",
+                f"Time traps listed for {q}: {', '.join(time_traps) or 'none'}. Returned: {NA}. "
+                f"Cited: {[t for t in time_traps if t in cited_set] or 'none'}."]
 
     if q == "Q05":
         out += ["", "### Q05 refusal record", "", f"Status: `{record.get('status')}`, evidence_status `{record.get('evidence_status')}`.",
-                "Per-call status: " + ("; ".join(f"{c['n']} {c['tool']} {c['status']}" + (f"/{c['evidence_status']}" if c['evidence_status'] else "")
+                "Per-call status: " + (", ".join(f"{c['n']} {c['tool']} {c['status']}" + (f"/{c['evidence_status']}" if c['evidence_status'] else "")
                                                  for c in calls) or "no tool called") + "."]
         news = [c for c in calls if c["tool"] == "search_news"]
         if not news:
@@ -607,7 +761,9 @@ def score_run(q, run, m2, by_key, by_ticker, out):
                        + (f" (ticker given: {tk.strip()})" if isinstance(tk, str) and tk.strip() else " (no ticker given, so T07 does not flag a fallback)")
                        + f". T07 news fallback flag: {'yes' if news_fallback(c) else 'no'}.")
 
-    return {"q": q, "met": met, "cmet": cmet, "n": len(groups), "slots": len(slots), "traps": traps_got,
+    return {"q": q, "met": met if ids_available else None, "cmet": cmet, "n": len(groups),
+            "slots": len(slots) if ids_available else None, "traps": traps_got if ids_available else None,
+            "returned_count": sum(c.get("returned_count") or 0 for c in calls) if not ids_available else None,
             "status": record.get("status") or "no record in file", "post_hoc": post_hoc}
 
 
@@ -650,7 +806,11 @@ def prefill(repo, out_path, runs):
         else:
             rec = run.get("record") or {}
             answer = rec.get("answer") if isinstance(rec.get("answer"), str) else run.get("answer_text")
-            block += [f"From `{run['file']}`, shape ({run['shape']}). Status `{rec.get('status')}`.", "",
+            block += [f"From `{run['file']}`, shape ({run['shape']}). Status `{rec.get('status')}`."]
+            for e in run.get("earlier", []):
+                block.append(f"Earlier attempt, execution {e['execution_id']} (status `{e['record'].get('status')}`), is not pasted "
+                             "because it is not the delivered answer.")
+            block += ["",
                       "Answer as the broker saw it, verbatim:" if isinstance(rec.get("answer"), str) else
                       "Answer text, verbatim (this file has no Answer Record, so it may be the agent's draft):", ""]
             block += fence(answer)
@@ -689,9 +849,15 @@ def prefill(repo, out_path, runs):
 def main():
     ap = argparse.ArgumentParser(description="Score Design C Q01 to Q05 runs against M2 v0.3 (offline analysis only).")
     ap.add_argument("repo_dir")
-    ap.add_argument("run_dir")
+    ap.add_argument("run_dir", nargs="?")
+    ap.add_argument("--benchmarks", metavar="BENCHMARKS_MD", help="shape (d): read a fix-round section of benchmarks.md")
+    ap.add_argument("--round", metavar="HEADING", help='the section heading after "### ", for example "Fix round 1 · agent-prompt-v1.7"')
     ap.add_argument("--prefill", metavar="OUT_MD")
     args = ap.parse_args()
+    if bool(args.run_dir) == bool(args.benchmarks):
+        ap.error("give either run_dir or --benchmarks, not both")
+    if args.benchmarks and not args.round:
+        ap.error("--benchmarks needs --round")
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
@@ -717,7 +883,24 @@ def main():
            "## Input files", "", "| File | Query | Shape | Note |", "| --- | --- | --- | --- |"]
 
     runs, skipped = {}, []
-    files = sorted(f for f in os.listdir(args.run_dir) if os.path.isfile(os.path.join(args.run_dir, f)))
+    if args.benchmarks:
+        with open(args.benchmarks, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        try:
+            runs, earlier, blocks, facts = from_benchmarks(args.benchmarks, args.round)
+        except (ValueError, json.JSONDecodeError) as e:
+            sys.exit(f"Could not read the benchmarks section: {e}")
+        out[-4:-4] = [f"Benchmarks input: `{os.path.basename(args.benchmarks)}`, SHA-256 `{digest[:12]}`, section "
+                      f"\"### {args.round}\" (lines {facts['start_line']} to {facts['end_line']}).", ""]
+        for b in blocks:
+            scored = runs.get(b["q"], {}).get("execution_id") == b["execution_id"]
+            name = f"#### {b['q']}{(' ' + b['label']) if b['label'] else ''} · execution {b['execution_id']}"
+            out.append(f"| {name} | {b['q']} | (d) benchmarks.md fix-round section | "
+                       + ("scored" if scored else f"earlier attempt, not scored (status `{b['record'].get('status')}`)") + " |")
+        for q, r in runs.items():
+            r["earlier"] = earlier.get(q, [])
+    files = [] if args.benchmarks else \
+        sorted(f for f in os.listdir(args.run_dir) if os.path.isfile(os.path.join(args.run_dir, f)))
     for name in files:
         q = name[:3]
         note = "SYNTHETIC, not a run" if "SYNTHETIC" in name.upper() else ""
@@ -746,10 +929,11 @@ def main():
         runs[q] = run
         out.append(f"| {name} | {q} | ({run['shape']}) {run['shape_name']} | {note} |")
 
+    missing_text = "no block in the section" if args.benchmarks else "no file"
     summary = []
     for q in QUERIES:
         if q not in runs:
-            out += ["", f"## {q}", "", f"No file for {q} in the run folder."]
+            out += ["", f"## {q}", "", f"{missing_text.capitalize()} for {q}."]
             continue
         summary.append(score_run(q, runs[q], m2, by_key, by_ticker, out))
 
@@ -757,29 +941,57 @@ def main():
             "| Query | Design C groups met, tool-returned | Design C groups met, cited (no lab counterpart) | Lab D4, Dec 4 | Raw, Dec 1 | Slots returned | Traps hit, tool-returned | Status |",
             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     by_q = {s["q"]: s for s in summary}
+    PENDING, HELD = "pending returned ids", "not compared until ids exist"
     for q in QUERIES:
         s = by_q.get(q)
         lab = f"{LAB_D4[q]} of {GROUPS_PER_QUERY[q]}" if q in LAB_D4 else "no groups"
         raw = f"{RAW_DEC1[q]} of {GROUPS_PER_QUERY[q]}" if q in RAW_DEC1 else "no groups"
         if s is None:
-            out.append(f"| {q} | no file | no file | {lab} | {raw} | | | |")
+            out.append(f"| {q} | {missing_text} | {missing_text} | {lab} | {raw} | | | |")
             continue
-        g = f"{s['met']} of {s['n']}" if s["n"] else "no groups"
         c = f"{s['cmet']} of {s['n']}" if s["n"] else "no groups"
-        out.append(f"| {q} | {g} | {c} | {lab} | {raw} | {s['slots']} | {', '.join(s['traps']) or 'none'} | {s['status']} |")
+        if s["met"] is None:
+            g = PENDING if s["n"] else "no groups"
+            if s["n"]:
+                lab, raw = HELD, HELD
+            out.append(f"| {q} | {g} | {c} | {lab} | {raw} | returned_count {s['returned_count']}, no ids | {PENDING} | {s['status']} |")
+        else:
+            g = f"{s['met']} of {s['n']}" if s["n"] else "no groups"
+            out.append(f"| {q} | {g} | {c} | {lab} | {raw} | {s['slots']} | {', '.join(s['traps']) or 'none'} | {s['status']} |")
     scored = [s for s in summary if s["q"] != "Q05"]
     missing = [q for q in ("Q01", "Q02", "Q03", "Q04") if q not in by_q]
     tot_n = sum(s["n"] for s in scored)
-    out.append(f"| Q01 to Q04 | {sum(s['met'] for s in scored)} of {tot_n} | {sum(s['cmet'] for s in scored)} of {tot_n} | "
-               f"{sum(LAB_D4.values())} of 22 | {sum(RAW_DEC1.values())} of 22 | | | |")
+    ids_all = bool(scored) and all(s["met"] is not None for s in scored)
+    if ids_all:
+        out.append(f"| Q01 to Q04 | {sum(s['met'] for s in scored)} of {tot_n} | {sum(s['cmet'] for s in scored)} of {tot_n} | "
+                   f"{sum(LAB_D4.values())} of 22 | {sum(RAW_DEC1.values())} of 22 | | | |")
+    else:
+        cited_tot = sum(s["cmet"] for s in scored)
+        out.append(f"| Q01 to Q04 | {PENDING} | {cited_tot} of {tot_n} | {HELD} | {HELD} | | | |")
+        if scored:
+            out += ["",
+                    "Lower bound: every cited document id passed the citation gate, which accepts only ids a tool returned, and every "
+                    "cited price row has a ticker and date the agent could only get from a get_prices result. So groups met at the "
+                    f"tool-returned level are at least the cited count, here {cited_tot} of {tot_n}, against the lab D4 "
+                    f"{sum(LAB_D4.values())} of 22 and raw {sum(RAW_DEC1.values())} of 22. This is a lower bound, not the "
+                    "tool-returned score. Design C used top_k 5 and the lab used 10, with one run per query. Price rows are "
+                    "matched from the reply text."]
     out += ["",
-            f"Lab and raw columns are constants from `{LAB_SOURCE[0]}` at `{LAB_SOURCE[1]}` (they total 9 and 8 of 22). "
-            "M2 v0.3 leaves all 22 groups unchanged from v0.2, so the comparison holds"
-            + (" (checked here: v0.3 and v0.2 group tables are identical for Q01 to Q04)." if same_groups else
-               ". **This run's check found the v0.3 and v0.2 group tables differ, so the comparison does not hold as stated.**"),
-            ("" if not missing else f"The Design C total covers only the queries with a file, so it is out of {tot_n}, not 22 (no file for {', '.join(missing)})."),
+            (f"Lab and raw columns are constants from `{LAB_SOURCE[0]}` at `{LAB_SOURCE[1]}` (they total 9 and 8 of 22). "
+             "M2 v0.3 leaves all 22 groups unchanged from v0.2, so the comparison holds"
+             + (" (checked here: v0.3 and v0.2 group tables are identical for Q01 to Q04)." if same_groups else
+                ". **This run's check found the v0.3 and v0.2 group tables differ, so the comparison does not hold as stated.**"))
+            if ids_all else
+            (f"The lab comparison (lab D4 9 of 22 and raw 8 of 22, from `{LAB_SOURCE[0]}` at `{LAB_SOURCE[1]}`) is held back, "
+             "because the tool-returned ids are not in this input. It is made once the returned ids exist. The cited level is "
+             "not a substitute for it."
+             + (" M2 v0.3 and v0.2 group tables were checked here and are identical for Q01 to Q04." if same_groups else
+                " **This run's check found the v0.3 and v0.2 group tables differ.**")),
+            ("" if not missing else f"The Design C total covers only the queries with input, so it is out of {tot_n}, not 22 ({missing_text} for {', '.join(missing)})."),
             "The cited level counts Answer Record citations plus price rows whose ticker and date both appear in the answer. "
-            "It has no lab counterpart, because the lab had no answer-level citation gate.",
+            "It has no lab counterpart, because the lab had no answer-level citation gate."
+            + ("" if ids_all or not scored else " Where the input holds no price results (benchmarks.md), the cited price rows are "
+               "reconstructed from D4 as the rows inside a get_prices call's date window whose ticker and date both appear in the reply."),
             "Traps marked v0.3 post hoc were added to M2 after the Dec 4 lab run had returned them (M2 v0.3 section 6). "
             "Read from the M2 reasons: " + ", ".join(sorted({r["record_id"] for r in m2
                                                              if r["label"] == "trap" and "post hoc" in r["reason"]})) + "."]
