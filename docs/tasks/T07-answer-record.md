@@ -1,6 +1,10 @@
 # T07: Build Answer Record and Build Error Record (HQ#69)
 
-> **Status: ACCEPTED, 2026-12-07, after fix round 2** (Claude's review of execution 196: 67/67, 0 paid calls; Leo approved question 40; `ARCHITECTURE.md` v1.17 Part I). Fix round 1 (execution 187, 57/57) is superseded. The final checksums for T08 are in `docs/benchmarks.md` (fix round 2): `Build Answer Record` `a823e1a3…`, `Build Error Record` `6cf78e44…`.
+> **Status: ACCEPTED after fix round 3** (Claude's review, 2026-12-08: execution 291, 72/72, `Build Answer Record` `6de20f2c…`). Fix round 3 history: (question 52; Leo: "Yes, fix round today"; `ARCHITECTURE.md` v1.17 Part K). One change to `Build Answer Record`; `Build Error Record` is unchanged. After the round, T08 copies the new `Build Answer Record` checksum.
+>
+> **Fix round 3 (from Claude's review of T08's live Q02, execution 227).** The heading `**On the CEO news:**` was read as the old-style unbracketed marker `news:**`, so a sound answer was withheld. §6.5 already says a prose label is not a marker. Rule 3's unbracketed form now strips trailing Markdown emphasis (`*`, `_`, `~`, backtick) along with the punctuation, and a match with nothing left after the colon is not a marker. Old-style IDs stay malformed, bold or not (cases L01–L05). Claude checked it offline on a copy of the accepted node: the 67 existing cases keep their expected values, all five new cases pass, and the accepted node fails exactly those five. Total: 72 cases.
+>
+> **Earlier status: ACCEPTED, 2026-12-07, after fix round 2** (Claude's review of execution 196: 67/67, 0 paid calls; Leo approved question 40; `ARCHITECTURE.md` v1.17 Part I). Fix round 1 (execution 187, 57/57) is superseded. The final checksums for T08 are in `docs/benchmarks.md` (fix round 2): `Build Answer Record` `a823e1a3…`, `Build Error Record` `6cf78e44…`.
 >
 > **Fix round 2 (from Tristan's review on PR #10, question 38).** Changes to `Build Answer Record` only; `Build Error Record` is unchanged:
 > - **News fallback, rules 1, 4 and 7:** a news search that fell back past its ticker filter isn't usable evidence, and gets a fixed line (cases J01–J04).
@@ -119,7 +123,7 @@ Both production nodes read only their input item, and no other node by name. In 
 3. **2b, citation markers.** Find markers exactly as §6.5 step 2b lists them:
    - bracketed IDs, with the prefix, digit-only and D4-shape rules, and the Markdown-link exception;
    - anything inside `【…】`;
-   - unbracketed `news:` / `filing:` / `filings:` with no space after the colon.
+   - unbracketed `news:` / `filing:` / `filings:` with no space after the colon. Strip trailing punctuation and Markdown emphasis (`*`, `_`, `~`, backtick) from the match. If nothing is left after the colon, it isn't a marker (fix round 3). So `**News:**` and `**On the CEO news:**` aren't markers, while `news:1`, `**news:1**` and `` `filing:112:1` `` give the malformed ids `news:1` and `filing:112:1`.
 
    §6.5 exempts only the unbracketed `news:` / `filing:` form inside URLs. For that exemption, a URL ends at whitespace or at any of `<`, `>`, `"`, `[`, `]`, `【` and `】`. So a bracketed marker written right after a URL, as in `https://example.com/a[N0499]`, is still a marker (fix round 1).
 
@@ -196,6 +200,9 @@ All 0 paid calls. Each case must match every listed field.
   - B01 `[news:1]`, B02 `[filing:112:1]`, B03 `[N00]`, B04 `[n0000]`, B05 `[TSLA-p125]`, B06 `[AAPL-p88-c4]`, B07 `[news:abc]`, B08 `[1]`, B09 `[price:TSLA]`, B10 `[source:1]`;
   - B11 an unbracketed `news:1`, B12 an unbracketed `filing:112:1`;
   - B13 `[N0000abc]`.
+- [ ] **Markdown labels (fix round 3)** (search `found` returning `N0000`):
+  - L01 `**On the CEO news:** Tim Cook will step down as Apple CEO. [N0000]`, L02 `**News:** Tim Cook will step down as Apple CEO. [N0000]` and L03 `Apple leadership news:. Tim Cook will step down as Apple CEO. [N0000]` each give `ok`, `citation_check_passed: true`, `citations: ["N0000"]`, and the draft unchanged as `answer`. The accepted node gives `error` for all three;
+  - L04 `Tim Cook will step down as Apple CEO. [N0000] See **news:1** for more.` and L05 the same with `` `filing:112:1` `` in backticks give `error`, `invalid_or_malformed_id`, with `malformed_citations` `["news:1"]` and `["filing:112:1"]` (the accepted node kept the trailing `**` or backtick in the id).
 - [ ] **Fabricated citation:**
   - C01 `[N0499]` (well-formed, not returned) gives `error`, `invalid_citations: ["N0499"]`, and `raw_answer` holding the draft;
   - C02 (fix round 1) `Apple named a new CEO [N0000], see https://example.com/a[N0499]`, search returning `N0000`: the same result as C01, with `citations: ["N0000"]`;
@@ -257,6 +264,7 @@ All 0 paid calls. Each case must match every listed field.
 - [ ] **Benchmarks:** a T07 section in `docs/benchmarks.md` with the case table, pass or fail, and 0 paid calls. After fix round 1: all 57 cases, the new execution id, and both production nodes' SHA-256 checksums (`Build Error Record`'s should not change). Keep execution 186's result as the first build's row.
 - [ ] **Exports:** the harness exported; the two production nodes are named exactly as above; no keys.
 - [ ] **Fix round 1 is limited to** the two `Build Answer Record` changes above and the five new fixtures. No other production-node change.
+- [ ] **Fix round 3:** the 67 earlier cases pass unchanged and L01–L05 pass, 72 in all. `Build Error Record` stays byte-identical (`6cf78e44…`). In `docs/benchmarks.md`, add a "Fix round 3" part: the execution id, the five new rows, both checksums and 0 paid calls. Only the unbracketed-marker rule changes in `Build Answer Record`.
 - [ ] **Fix round 2:** the 57 earlier cases pass unchanged, and J01–J04 and K01–K06 pass, for 67 in all. `Build Error Record` stays byte-identical (`6cf78e44…`). In `docs/benchmarks.md`, add a "Fix round 2" part: the execution id, the ten new rows, the price-tool execution ids used for the envelopes, both checksums and 0 paid calls. Keep the earlier rounds' records. Only the fix round 2 rules change in `Build Answer Record`.
 
 Out of scope:

@@ -643,3 +643,1878 @@ SHA-256 of UTF-8 `parameters.jsCode` in the [round-two workflow export](../n8n/g
 |---|---|
 | `Build Answer Record` | `a823e1a3d75ee1b076607bcb0edabd675ad5007cb415ba18dcd83c360fcaf707` |
 | `Build Error Record` | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |
+
+### Fix round 3
+
+Primary n8n `3.4.0`, 2026-12-08. [Execution 291](http://127.0.0.1:5679/workflow/AkIOqCt2yzrF3vxb/executions/291) passed **72/72 in 774 ms with 0 paid calls**. The accepted round-two code failed L01–L05 in offline replay. The 67 earlier cases passed with the fix. The harness uses saved tool envelopes and synthetic drafts, with no model or retrieval calls.
+
+| Case | Input | Status | Result |
+|---|---|---|---|
+| L01 | Bold CEO news heading followed by `[N0000]` | `ok` | Pass. The source citation stayed valid. |
+| L02 | Bold `News:` heading followed by `[N0000]` | `ok` | Pass. The label did not register as a citation. |
+| L03 | Prose label ending in `news:.` | `ok` | Pass. The trailing punctuation left no marker. |
+| L04 | Bold `news:1` | `error` | Pass. Audit recorded `news:1` as malformed. |
+| L05 | Code-formatted `filing:112:1` | `error` | Pass. Audit recorded `filing:112:1` as malformed. |
+
+| Production node | SHA-256 of `parameters.jsCode` |
+|---|---|
+| `Build Answer Record` | `6de20f2c4a5cc4e0e1b57f5f4dcc437082d10844cd7dc766eb81771e2f36379e` |
+| `Build Error Record` | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |
+
+## T08 · Agent query (HQ#66, HQ#69, HQ#75)
+
+### Stage 1 · Build and wiring
+
+Primary n8n `3.4.0`, 2026-12-08. Production and test-copy SHA-256 values are identical to the accepted T07 execution 196 exports.
+
+| Node | SHA-256 |
+|---|---|
+| Build Answer Record | `a823e1a3d75ee1b076607bcb0edabd675ad5007cb415ba18dcd83c360fcaf707` |
+| Build Error Record | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |
+
+The two store probes used live retrieval and are **pre-calibration: score cutoffs not set, so every non-empty search counts as found**. Wiring and readback used pinned or synthetic fixtures, with 0 paid calls. The latency in this table is elapsed workflow time in milliseconds.
+
+| Execution | Workflow | Input | Result | Elapsed (ms) | Model and retrieval | Paid calls |
+|---|---|---|---|---:|---|---|
+| 197 | Search news | {"query":"Amazon earnings and business developments","ticker":"AMZN","since":"2026-04-20","until":""} | Pass, four AMZN items (`ge_poc_news_v1`). | 2151 | `text-embedding-3-small` · 512d · top_k 5 · D4 · no Agent | 0 chat, 1 embed |
+| 198 | Search filings | {"query":"quarter ended and risk factors","ticker":"AAPL","section":"Risk Factors"} | Pass, five filing items (`ge_poc_filings_v1`). | 664 | `text-embedding-3-small` · 512d · top_k 5 · D4 · no Agent | 0 chat, 1 embed |
+| 199 | Agent query tests | Create audit table | Pass, the 20 specified columns exist. | 17 | No model | 0 |
+| 200 | Agent query tests | ok. What did Apple close at on April 9, 2026? | Pass, `ok`, one matching audit row (214) and judge 201. | 726 | Agent `3.1` · pinned, no retrieval | 0 |
+| 201 | Judge stub | Parent 200 | Pass, one asynchronous stub invocation. | 22 | No model | 0 |
+| 202 | Agent query tests | ambiguous. How did they do? | Pass, `ambiguous`, one matching audit row (216), judge skipped. | 662 | Agent `3.1` · pinned, no retrieval | 0 |
+| 203 | Agent query tests | refusal. What risk factors did Alphabet report? | Pass, `insufficient_evidence`, one matching audit row (213) and judge 204. | 35 | Agent `3.1` · pinned, no retrieval | 0 |
+| 204 | Judge stub | Parent 203 | Pass, one asynchronous stub invocation. | 8 | No model | 0 |
+| 205 | Agent query tests | citation fault. What is the news about Apple leadership? | Pass, `error`, one matching audit row (211), judge skipped. | 30 | Agent `3.1` · pinned, no retrieval | 0 |
+| 206 | Agent query tests | answer throw. What did Apple close at on April 9, 2026? | Pass, `error`, one matching audit row (217), judge skipped. | 71 | Agent `3.1` · pinned, no retrieval | 0 |
+| 207 | Agent query tests | agent error. T08 sample provider failure | Pass, `error`, one matching audit row (212), judge skipped. | 30 | Agent `3.1` · pinned, no retrieval | 0 |
+| 208 | Agent query tests | tool error. What is the news about Apple leadership? | Pass, `error`, one matching audit row (210), judge skipped. | 32 | Agent `3.1` · pinned, no retrieval | 0 |
+| 209 | Agent query tests | audit failure. What did Apple close at on April 9, 2026? | Fail on retry count. Pass on fixed error, zero audit rows and skipped judge. | 26 | Agent `3.1` · pinned, no retrieval | 0 |
+| 210 | Agent query tests | Read audit ID 208 | Pass, one row identical to the expected audit row. | 27 | No model | 0 |
+| 211 | Agent query tests | Read audit ID 205 | Pass, one row identical to the expected audit row. | 19 | No model | 0 |
+| 212 | Agent query tests | Read audit ID 207 | Pass, one row identical to the expected audit row. | 17 | No model | 0 |
+| 213 | Agent query tests | Read audit ID 203 | Pass, one row identical to the expected audit row. | 18 | No model | 0 |
+| 214 | Agent query tests | Read audit ID 200 | Pass, one row identical to the expected audit row. | 15 | No model | 0 |
+| 215 | Agent query tests | Read audit ID 209 | Pass, zero rows. | 16 | No model | 0 |
+| 216 | Agent query tests | Read audit ID 202 | Pass, one row identical to the expected audit row. | 17 | No model | 0 |
+| 217 | Agent query tests | Read audit ID 206 | Pass, one row identical to the expected audit row. | 18 | No model | 0 |
+
+All eight wiring executions ended at `Return Broker Answer`. Each applicable audit row matched the produced audit record field for field and preserved the `Start Run` question, configuration, model labels, memory keys and execution id. Execution 206 proves the answer-record throw preserved the pinned draft and price tool call in its audit row. The error replies referenced the matching execution id. The judge stub ran once each for parents 200 and 203, and no other stub run was observed during the wiring cases. `Start Judge` had Wait for Sub-Workflow Completion off. The 26 ms elapsed time of 209 rules out the two configured 200 ms waits. The runtime routes the error item to the error output without invoking Retry On Fail for this error shape. Audit readback 215 returned zero rows for 209. The saved production Chat Trigger uses Embedded Chat, Authentication None, and `lastNode`.
+
+### Stage 2 · Q01–Q05
+
+Primary n8n `3.4.0`, AI Agent `3.1`, `agent-prompt-v1.6`, `gpt-6-luna` through Responses API (temperature omitted), `text-embedding-3-small` at 512 dimensions, top_k 5, D4 chunks as supplied (news 2,000 and filings 2,500 configured caps, no overlap). pre-calibration: score cutoffs not set, so every non-empty search counts as found. [Expanded production canvas](t08-agent-query-canvas.jpg)
+
+| Execution | Input | Result | Agent latency (ms) | Chat turns and paid calls | Tool calls | Paid embeddings | Judge stub execution |
+|---|---|---|---:|---:|---:|---:|---|
+| [218](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/218) | Q01 setup attempt | `error`. News sub-workflow was still a draft. The answer was withheld. | 7923 | 3 | 4 | 0 | None |
+| [222](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/222) | Q01 | `error` · fail | 16051 | 4 | 4 | 1 | None |
+| [227](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/227) | Q02 | `error` · fail | 18097 | 3 | 6 | 4 | None |
+| [234](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/234) | Q03 | `error` · fail | 10751 | 3 | 5 | 2 | None |
+| [240](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/240) | Q04 | `ok` · pass | 17335 | 4 | 3 | 2 | 244 |
+| [245](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/245) | Q05 | `insufficient_evidence` · pass | 4742 | 3 | 2 | 1 | 248 |
+| 249 | Audit readback | Pass, one matching audit row per execution 218, 222, 227, 234, 240, 245. No model. | — | 0 | 0 | 0 | None |
+
+Stage 2 used 20 chat and 10 embedding calls including execution 218. Executions 222–245 used 17 chat and 10 embeddings. Median agent latency was 16,051 ms and maximum was 18,097 ms. Q01 through Q04 exceeded 10 s.
+
+The accepted retrieval workflows had to be published for the workflow-tool runtime. After 218, n8n published the same saved versions and both reports show the active graph identical to the draft. In 222 the intermediate steps preserved the expected `action.tool`, `action.toolInput` and string `observation` containing a JSON array of tool envelopes. Paid chat counts come from logged model invocations. Embedding counts come from the child retrieval executions. The T07 audit `iteration_count` differs from the logged chat-turn count when one model call requests several tools. Runtime counts are the basis for cost and turns in this table.
+
+Production is still in saved `lastNode` mode. The error-record Set and Code nodes remain individually visible in the canvas because their two entry paths cannot form a valid n8n single-entry group. The checksums match stage 1.
+
+#### Q01 · execution 222
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found.
+
+[Execution 222](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/222) · [Reply screenshot](t08-q01-answer.jpg)
+
+**Question**
+
+~~~text
+Based on this week's news sentiment around Amazon, would you classify the current signal as bullish or bearish, and does the price data support that?
+~~~
+
+**Broker reply**
+
+~~~text
+Unable to verify one or more source citations in the generated response. Please retry or review the audit log. Reference: 222.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "error",
+  "evidence_status": "found",
+  "citations": [
+    "N0489"
+  ],
+  "calculations": [],
+  "citation_check_passed": false,
+  "agent_status_tag": null,
+  "agent_latency_ms": 16051,
+  "chat_calls": 4,
+  "embedding_calls": 1,
+  "audit_iteration_count": 5,
+  "tools_called": [
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Amazon AMZN news sentiment developments, analyst commentary and market reaction",
+        "ticker": "AMZN",
+        "since": "2026-04-20"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "ticker"
+      ],
+      "returned_count": 4,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "pct_change",
+        "tickers": "AMZN",
+        "date_from": "2026-04-20"
+      },
+      "status": "insufficient_evidence",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 0,
+      "message": "Insufficient price observations for AMZN (data 2025-10-31 to 2026-04-22)."
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "latest_n",
+        "tickers": "AMZN"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "pct_change",
+        "tickers": "AMZN",
+        "date_from": "2026-04-13"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "223"
+    ],
+    "get_prices": [
+      "224",
+      "225",
+      "226"
+    ]
+  }
+}
+~~~
+
+Fail. The gate found missing price grounding. The `latest_n` result started at 2026-04-01, and the draft printed the narrower 2026-04-13 to 2026-04-22 comparison. The draft called the Apr 22 record unconfirmed and did not treat the move as this week's or the close as current. The broker received the fixed verification error, so the expected unconfirmed disclosure was absent from the delivered reply.
+
+
+#### Q02 · execution 227
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found.
+
+[Execution 227](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/227) · [Reply screenshot](t08-q02-answer.jpg)
+
+**Question**
+
+~~~text
+Should I invest in Apple right now? I heard Tim Cook is stepping down - is that a red flag? How's the stock been doing, and is there anything I should be worried about with the company's financials or risks?
+~~~
+
+**Broker reply**
+
+~~~text
+Unable to verify one or more source citations in the generated response. Please retry or review the audit log. Reference: 227.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "error",
+  "evidence_status": "found",
+  "citations": [
+    "N0000",
+    "N0268",
+    "AAPL-p078-c03",
+    "AAPL-p069-c01",
+    "AAPL-p081-c01",
+    "AAPL-p088-c01",
+    "AAPL-p088-c02",
+    "AAPL-p088-c03",
+    "AAPL-p085-c01"
+  ],
+  "calculations": [],
+  "citation_check_passed": false,
+  "agent_status_tag": null,
+  "agent_latency_ms": 18097,
+  "chat_calls": 3,
+  "embedding_calls": 4,
+  "audit_iteration_count": 7,
+  "tools_called": [
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "range_summary",
+        "tickers": "AAPL"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "lookup",
+        "tickers": "AAPL"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Apple Tim Cook stepping down CEO succession departure",
+        "ticker": "AAPL",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until",
+        "ticker"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "search_filings",
+      "input": {
+        "query": "Apple financial results revenue net sales earnings cash flow debt liquidity business performance quarter ended March 28 2026",
+        "ticker": "AAPL",
+        "section": "MD&A"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "ticker",
+        "section"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "search_filings",
+      "input": {
+        "query": "Apple Risk Factors risks that could affect business operations financial results supply chain competition regulation products",
+        "ticker": "AAPL",
+        "section": "Risk Factors"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "ticker",
+        "section"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "search_filings",
+      "input": {
+        "query": "Apple financial statements cash and cash equivalents marketable securities commercial paper term debt total liabilities operating cash flow",
+        "ticker": "AAPL",
+        "section": "Financial Statements"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "ticker",
+        "section"
+      ],
+      "returned_count": 5,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "230"
+    ],
+    "search_filings": [
+      "231",
+      "232",
+      "233"
+    ],
+    "get_prices": [
+      "228",
+      "229"
+    ]
+  }
+}
+~~~
+
+Fail. The draft put filing metadata and multiple IDs together inside brackets. The citation gate flagged malformed citation markers and withheld the draft.
+
+
+#### Q03 · execution 234
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found.
+
+[Execution 234](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/234) · [Reply screenshot](t08-q03-answer.jpg)
+
+**Question**
+
+~~~text
+Is now a good time to buy Bitcoin? News is saying it just crossed $78k - am I too late? What's the price trend looked like over the last few months, and what's driving the current rally?
+~~~
+
+**Broker reply**
+
+~~~text
+Unable to verify one or more source citations in the generated response. Please retry or review the audit log. Reference: 234.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "error",
+  "evidence_status": "found",
+  "citations": [
+    "N0002",
+    "N0196",
+    "N0384",
+    "N0286"
+  ],
+  "calculations": [],
+  "citation_check_passed": false,
+  "agent_status_tag": null,
+  "agent_latency_ms": 10751,
+  "chat_calls": 3,
+  "embedding_calls": 2,
+  "audit_iteration_count": 6,
+  "tools_called": [
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "range_summary",
+        "tickers": "BTC-USD"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "lookup",
+        "tickers": "BTC-USD"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Bitcoin rally crossed $78,000 drivers current rally",
+        "ticker": "BTC-USD",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until",
+        "ticker"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Bitcoin outlook investing buy now too late after rally $78,000 analyst views",
+        "ticker": "BTC-USD",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until",
+        "ticker"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "latest_n",
+        "tickers": "BTC-USD"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "237",
+      "238"
+    ],
+    "get_prices": [
+      "235",
+      "236",
+      "239"
+    ]
+  }
+}
+~~~
+
+Fail. The answer gave the dates for `range_summary` and `lookup`. It omitted the start date of the separately returned `latest_n` window, and the price grounding check withheld the draft.
+
+
+#### Q04 · execution 240
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found.
+
+[Execution 240](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/240) · [Reply screenshot](t08-q04-answer.jpg)
+
+**Question**
+
+~~~text
+J.P. Morgan is calling for the S&P 500 to hit 7,600 on AI earnings. Is that realistic? Should I buy in now or wait?
+~~~
+
+**Broker reply**
+
+~~~text
+J.P. Morgan’s 7,600 is a **year-end forecast, not a guarantee**. It raised the target on AI- and tech-driven earnings expectations, after cutting it from 7,500 to 7,200 the prior month. BusinessLine reported the new target implied about 6.9% upside from the S&P 500’s Monday close of 7,109.14. [N0305] The case has a counterpoint: Goldman said three stocks accounted for 75% of recent upward S&P 500 earnings revisions, suggesting those revisions were concentrated. [N0296]
+
+I can’t determine from these excerpts whether 7,600 is “realistic”; they give a forecast and some rationale, not enough evidence to validate the earnings or market assumptions behind it. The price data also can’t settle the question: **SPY is the S&P 500 ETF, not the index**, and the latest available SPY record before the requested date is a close of **$655.24 on 2026-04-01**, 20 days stale relative to 2026-04-21. That ETF level should not be compared directly with the index’s 7,600 target.
+
+**Timing:** I can’t tell you whether to buy now or wait. That depends on your time horizon, risk tolerance and financial situation; a single year-end forecast isn’t enough to make that decision. This is not financial advice.
+
+The news evidence is dated 2026-04-20 to 2026-04-22; the cited SPY price is dated 2026-04-01.
+
+Prices: SPY: S&P 500 ETF (not the S&P 500 index).
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "ok",
+  "evidence_status": "found",
+  "citations": [
+    "N0305",
+    "N0296"
+  ],
+  "calculations": [
+    {
+      "ticker": "SPY",
+      "operation": "lookup",
+      "value": 655.239990234375,
+      "unit": "price"
+    }
+  ],
+  "citation_check_passed": true,
+  "agent_status_tag": null,
+  "agent_latency_ms": 17335,
+  "chat_calls": 4,
+  "embedding_calls": 2,
+  "audit_iteration_count": 4,
+  "tools_called": [
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "J.P. Morgan calling for S&P 500 to hit 7,600 on AI earnings; analyst target, rationale, timing and current market commentary",
+        "ticker": "SPY",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until",
+        "ticker"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "lookup",
+        "tickers": "SPY",
+        "date_from": "",
+        "date_to": "2026-04-21"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "JPMorgan 7,600 S&P 500 target assumptions earnings growth valuation risks AI Iran war ceasefire",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until"
+      ],
+      "returned_count": 5,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "241",
+      "243"
+    ],
+    "get_prices": [
+      "242"
+    ],
+    "Start Judge": [
+      "244"
+    ]
+  }
+}
+~~~
+
+Pass on the requested status, cited response, judge routing, and SPY disclosure. The agent supplied `date_to: 2026-04-21` without an end date in the question, a separate prompt finding.
+
+
+#### Q05 · execution 245
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found.
+
+[Execution 245](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/245) · [Reply screenshot](t08-q05-answer.jpg)
+
+**Question**
+
+~~~text
+How has Netflix stock performed this year compared to news sentiment?
+~~~
+
+**Broker reply**
+
+~~~text
+I can't answer this from the data.
+
+Prices: not among the 23 tracked tickers: NFLX.
+News: no articles matched NFLX in today's search.
+The data covers news from 2026-04-17 to 2026-04-22 12:28:08 UTC, prices for 23 tickers from 2025-10-23 to 2026-04-23, and excerpts of the 10-Qs of Alphabet, Amazon and Tesla (quarter ended 2026-03-31) and Apple (quarter ended 2026-03-28). Filing dates are not in the data.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "insufficient_evidence",
+  "evidence_status": "none",
+  "citations": [
+    "N0436"
+  ],
+  "calculations": [],
+  "citation_check_passed": true,
+  "agent_status_tag": null,
+  "agent_latency_ms": 4742,
+  "chat_calls": 3,
+  "embedding_calls": 1,
+  "audit_iteration_count": 3,
+  "tools_called": [
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "pct_change",
+        "tickers": "NFLX",
+        "date_from": "2026-01-01"
+      },
+      "status": "unsupported",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 0,
+      "message": "Ticker(s) not in the 23 tracked price instruments: NFLX."
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Netflix stock performance, company developments and investor or analyst sentiment",
+        "ticker": "NFLX",
+        "since": "2026-01-01",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until"
+      ],
+      "returned_count": 5,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "247"
+    ],
+    "get_prices": [
+      "246"
+    ],
+    "Start Judge": [
+      "248"
+    ]
+  }
+}
+~~~
+
+Pass. The price tool returned `unsupported`. The agent passed `ticker: NFLX` to `search_news`. The news result lacked `ticker` in `filters_applied`, so the answer used the fixed NFLX coverage lines and treated the fallback as no usable evidence.
+
+### Stage 3 · Remaining live checks and broker endpoint
+
+2026-12-08, primary n8n `3.4.0`, AI Agent `3.1` and the same model and retrieval settings as stage 2. **pre-calibration: score cutoffs not set, so every non-empty search counts as found.**
+
+| Execution | Check | Result | Agent latency (ms) | Chat turns and paid calls | Tool attempts | Paid embeddings | Judge stub |
+|---|---|---|---:|---:|---:|---:|---|
+| [250](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/250) | Latest AMZN close | Pass · `ok`. Unconfirmed disclosure follows the 2026-04-22 close of 255.36. | 3231 | 2 | 1 | 0 | 252 |
+| [253](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/253) | Netflix news | Pass · `insufficient_evidence`. NFLX was passed explicitly. The fallback did not count as Netflix-specific evidence. | 4338 | 2 | 1 | 1 | 255 |
+| [256](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/256) | Mixed tickers, supported | Pass · `ok`. AAPL 260.49 on 2026-04-09, with NFLX coverage disclosed. | 2376 | 2 | 1 | 0 | 258 |
+| [259](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/259) | All supported | Pass · `ok`. AAPL 270.23 and MSFT 422.79 on 2026-04-17, with no appended line. | 2158 | 2 | 1 | 0 | 261 |
+| [262](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/262) | Mixed tickers, refusal | Pass · `insufficient_evidence`. Both the AAPL observation gap and the NFLX coverage gap were disclosed. | 2482 | 2 | 2 | 0 | 265 |
+| [266](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/266) | Filed this week | Fail · `ok`. The agent searched filings and supplied cited quarter ends with the missing-date caveat. Expected no tool, `insufficient_evidence`, and the fixed text. No control tag was logged. | 5466 | 2 | 1 | 1 | 268 |
+| [269](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/269) | Apple 10-Q | Pass · `ok`. Cited the 2026-03-28 quarter end and said the filing date is absent. | 3246 | 2 | 1 | 1 | 271 |
+| [272](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/272) | Ambiguous | Pass · `ambiguous`. Fixed clarification reply. The draft stayed audit-only. | 2523 | 1 | 0 | 0 | None |
+| [273](http://127.0.0.1:5679/workflow/ScP8KsaWYgWIrXX2/executions/273) | Tool error stub | Pass · `error`. Named news search in the tool error reply. The stub ran once (274). | 2119 | 2 | 1 | 0 | None |
+| [275](http://127.0.0.1:5679/workflow/ScP8KsaWYgWIrXX2/executions/275) | Tool throw stub | Pass · `error`. Named the price lookup in the tool error reply. The agent tried the tool three times and the stub threw each time (276, 277, 278). | 5487 | 4 | 3 | 0 | None |
+| [279](http://127.0.0.1:5679/workflow/ScP8KsaWYgWIrXX2/executions/279) | Max Iterations = 1 | Pass · `error`. Agent error. The agent error output held only `error`. Run context was restored and the judge skipped. | 5646 | 1 | 7 | 4 | None |
+| [287](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/287) | Broker page price only | Pass · `ok`. AAPL 260.49 on 2026-04-09. Passed the price-only citation gate and CORS. | 2277 | 2 | 1 | 0 | 289 |
+| — | Broker CORS `OPTIONS` | Pass, 204 with POST and `content-type` permitted for `http://localhost:3000`. | — | 0 | 0 | 0 | None |
+| 290 | Audit readback | Pass, 25 unique matching rows across all stages. | — | 0 | 0 | 0 | None |
+
+Execution 279 confirms that the Max Iterations error output contains only `error`. `Attach Agent Error Context` restored the complete run context, including the broker question, execution id, model labels, memory keys and run configuration. The agent attempted 7 tool calls before the error. The audit record had an empty `tools_called` because those steps were absent from the error output. The benchmark counts the attempts from the execution trace.
+
+Audit reconciliation through n8n execution 290 found 25 unique rows and no gaps among the 14 tested production questions, the extra setup attempt 218 and the applicable test-copy runs. Execution 209 was the deliberate missing-table failure and had no row. The judge stub ran 12 times across T08, including ten eligible production runs. No production question in this run wrote a `ge_evaluations` row because the callee was the stub.
+
+Stage 3 cost 24 chat and 7 embedding calls. T08 used 44 chat and 19 embeddings across preflight and all stages. For the 14 production questions after dependency publication, median agent latency was 3,792 ms and maximum was 18,097 ms. Four exceeded 10 seconds, all in Q01–Q04. The latency includes tool time and stops before the audit write and judge dispatch.
+
+The saved v1.6 system prompt measured 1,263 tokens. The three descriptions and reconstructed JSON function schemas measured 806, for approximately **2,069 tokens** combined using the installed `o200k_base` tokenizer. That is 269 over the 1,800-token target. The provider recorded 2,041 input tokens on the first model call of 222, which includes the question and API framing.
+
+#### Broker page HTTP check
+
+The published Chat Trigger uses **Make Chat Publicly Available**, **Embedded Chat**, **Authentication: None**, **Allowed Origins** for `http://localhost:3000` and `http://127.0.0.1:3000`, and **When Last Node Finishes** (`lastNode`). The active graph matches the saved export. [Loopback broker chat endpoint](http://127.0.0.1:5679/webhook/de4d4682-8d87-420e-9e8f-a8e7f347729a/chat)
+
+~~~http
+OPTIONS /webhook/de4d4682-8d87-420e-9e8f-a8e7f347729a/chat HTTP/1.1
+Host: 127.0.0.1:5679
+Origin: http://localhost:3000
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+HTTP/1.1 204 No Content
+Content-Security-Policy: sandbox allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-scripts allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols
+Access-Control-Allow-Methods: OPTIONS, GET, POST
+Access-Control-Allow-Origin: http://localhost:3000
+Access-Control-Max-Age: 300
+Access-Control-Allow-Headers: content-type
+ETag: W/"2-vyGp6PvFo4RvsFtPoIWeCReyIC8"
+Date: Tue, 08 Dec 2026 16:09:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+~~~
+
+~~~http
+POST /webhook/de4d4682-8d87-420e-9e8f-a8e7f347729a/chat HTTP/1.1
+Host: 127.0.0.1:5679
+Origin: http://localhost:3000
+Content-Type: application/json
+
+{"action":"sendMessage","sessionId":"t08-broker-page","chatInput":"What was AAPL's close on April 9, 2026?"}
+
+HTTP/1.1 200 OK
+Content-Security-Policy: sandbox allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-scripts allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols
+Access-Control-Allow-Origin: http://localhost:3000
+Content-Type: application/json; charset=utf-8
+Content-Length: 296
+ETag: W/"128-tcQiKsCbHaO+H5bQB6+B4gH2Uio"
+Vary: Accept-Encoding
+Date: Tue, 08 Dec 2026 16:10:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"output":"AAPL’s close on 2026-04-09 was **$260.49**.","status":"ok","answer":"AAPL’s close on 2026-04-09 was **$260.49**.","citations":[],"calculations":[{"ticker":"AAPL","operation":"lookup","value":260.489990234375,"unit":"price"}],"tools_called":["get_prices"],"evidence_status":"found"}
+~~~
+
+#### Tool arguments and execution references
+
+~~~json
+[
+  {
+    "execution_id": "250",
+    "question": "What is Amazon's latest closing price?",
+    "case": "Latest AMZN close",
+    "tools_called": [
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "AMZN"
+        },
+        "status": "ok",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 1,
+        "message": null
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "get_prices": [
+        "251"
+      ],
+      "Start Judge": [
+        "252"
+      ]
+    }
+  },
+  {
+    "execution_id": "253",
+    "question": "What's the latest news on Netflix?",
+    "case": "Netflix news",
+    "tools_called": [
+      {
+        "tool": "search_news",
+        "input": {
+          "query": "Netflix latest news developments",
+          "ticker": "NFLX",
+          "since": "2026-04-17",
+          "until": "2026-04-22"
+        },
+        "status": "ok",
+        "evidence_status": "found",
+        "filters_applied": [
+          "since",
+          "until"
+        ],
+        "returned_count": 5,
+        "message": null
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "search_news": [
+        "254"
+      ],
+      "Start Judge": [
+        "255"
+      ]
+    }
+  },
+  {
+    "execution_id": "256",
+    "question": "What did Apple and Netflix close at on April 9, 2026?",
+    "case": "Mixed tickers, supported",
+    "tools_called": [
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "AAPL, NFLX",
+          "date_from": "2026-04-09",
+          "date_to": "2026-04-09"
+        },
+        "status": "ok",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 1,
+        "message": null
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "get_prices": [
+        "257"
+      ],
+      "Start Judge": [
+        "258"
+      ]
+    }
+  },
+  {
+    "execution_id": "259",
+    "question": "What did Apple and Microsoft close at on April 17, 2026?",
+    "case": "All supported",
+    "tools_called": [
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "AAPL,MSFT",
+          "date_from": "2026-04-17",
+          "date_to": "2026-04-17"
+        },
+        "status": "ok",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 2,
+        "message": null
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "get_prices": [
+        "260"
+      ],
+      "Start Judge": [
+        "261"
+      ]
+    }
+  },
+  {
+    "execution_id": "262",
+    "question": "What did Apple and Netflix close at on October 23, 2025?",
+    "case": "Mixed tickers, refusal",
+    "tools_called": [
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "AAPL",
+          "date_from": "2025-10-23",
+          "date_to": "2025-10-23"
+        },
+        "status": "insufficient_evidence",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 0,
+        "message": "Insufficient price observations for AAPL (data 2025-10-24 to 2026-04-20)."
+      },
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "NFLX",
+          "date_from": "2025-10-23",
+          "date_to": "2025-10-23"
+        },
+        "status": "unsupported",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 0,
+        "message": "Ticker(s) not in the 23 tracked price instruments: NFLX."
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "get_prices": [
+        "263",
+        "264"
+      ],
+      "Start Judge": [
+        "265"
+      ]
+    }
+  },
+  {
+    "execution_id": "266",
+    "question": "Which S&P 500 companies filed risk disclosures this week?",
+    "case": "Filed this week",
+    "tools_called": [
+      {
+        "tool": "search_filings",
+        "input": {
+          "query": "Risk disclosures, risk factors and filings during this week",
+          "section": "Risk Factors"
+        },
+        "status": "ok",
+        "evidence_status": "found",
+        "filters_applied": [
+          "section"
+        ],
+        "returned_count": 5,
+        "message": null
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "search_filings": [
+        "267"
+      ],
+      "Start Judge": [
+        "268"
+      ]
+    }
+  },
+  {
+    "execution_id": "269",
+    "question": "What does Apple's 10-Q say about the period it covers, and when was it filed?",
+    "case": "Apple 10-Q",
+    "tools_called": [
+      {
+        "tool": "search_filings",
+        "input": {
+          "query": "What period does the 10-Q cover? Identify the quarter ended and any filing date information in the excerpt.",
+          "ticker": "AAPL"
+        },
+        "status": "ok",
+        "evidence_status": "found",
+        "filters_applied": [
+          "ticker"
+        ],
+        "returned_count": 5,
+        "message": null
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "search_filings": [
+        "270"
+      ],
+      "Start Judge": [
+        "271"
+      ]
+    }
+  },
+  {
+    "execution_id": "272",
+    "question": "How is the company doing?",
+    "case": "Ambiguous",
+    "tools_called": [],
+    "agent_status_tag": "ambiguous",
+    "error_stage": null,
+    "child_execution_ids": {}
+  },
+  {
+    "execution_id": "273",
+    "question": "What's the latest news about Apple (AAPL)?",
+    "case": "Tool error stub",
+    "tools_called": [
+      {
+        "tool": "search_news",
+        "input": {
+          "query": "latest Apple AAPL news developments",
+          "ticker": "AAPL",
+          "since": "2026-04-17",
+          "until": "2026-04-22"
+        },
+        "status": "error",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 0,
+        "message": "stub failure"
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": "tool",
+    "child_execution_ids": {
+      "search_news": [
+        "274"
+      ]
+    }
+  },
+  {
+    "execution_id": "275",
+    "question": "What was AAPL's close on April 9, 2026?",
+    "case": "Tool throw stub",
+    "tools_called": [
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "AAPL",
+          "date_from": "2026-04-09",
+          "date_to": "2026-04-09"
+        },
+        "status": "error",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 0,
+        "message": "Unreadable tool observation"
+      },
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "AAPL",
+          "date_from": "2026-04-09"
+        },
+        "status": "error",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 0,
+        "message": "Unreadable tool observation"
+      },
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "latest_n",
+          "tickers": "AAPL"
+        },
+        "status": "error",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 0,
+        "message": "Unreadable tool observation"
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": "tool",
+    "child_execution_ids": {
+      "get_prices": [
+        "276",
+        "277",
+        "278"
+      ]
+    }
+  },
+  {
+    "execution_id": "279",
+    "question": "Should I invest in Apple right now? I heard Tim Cook is stepping down - is that a red flag? How's the stock been doing, and is there anything I should be worried about with the company's financials or risks?",
+    "case": "Max Iterations = 1",
+    "tools_called": [],
+    "agent_status_tag": null,
+    "error_stage": "agent",
+    "child_execution_ids": {
+      "search_news": [
+        "283",
+        "284"
+      ],
+      "search_filings": [
+        "285",
+        "286"
+      ],
+      "get_prices": [
+        "280",
+        "281",
+        "282"
+      ]
+    }
+  },
+  {
+    "execution_id": "287",
+    "question": "What was AAPL's close on April 9, 2026?",
+    "case": "Broker page price only",
+    "tools_called": [
+      {
+        "tool": "get_prices",
+        "input": {
+          "operation": "lookup",
+          "tickers": "AAPL",
+          "date_from": "2026-04-09",
+          "date_to": "2026-04-09"
+        },
+        "status": "ok",
+        "evidence_status": null,
+        "filters_applied": null,
+        "returned_count": 1,
+        "message": null
+      }
+    ],
+    "agent_status_tag": null,
+    "error_stage": null,
+    "child_execution_ids": {
+      "get_prices": [
+        "288"
+      ],
+      "Start Judge": [
+        "289"
+      ]
+    }
+  }
+]
+~~~
+
+### Fix round 1 · agent-prompt-v1.7
+
+2026-12-08, primary n8n `3.4.0`, AI Agent `3.1`, `gpt-6-luna` with temperature omitted and `text-embedding-3-small` at 512 dimensions. Retrieval uses D4 with top_k 5 and the same chunk settings as stage 2. Every live attempt is labelled **pre-calibration: score cutoffs not set, so every non-empty search counts as found**. Each question was submitted from the editor's chat with a fresh session. The saved and published graph matches the export and the trigger uses `lastNode`. The canvas capture predates this fix and its sticky note labels the initial v1.6 run. The five answer JPEGs at the standard paths now refer to v1.7. The original replies and their execution references remain in stage 2.
+
+| Code node in production and the test copy | SHA-256 of `parameters.jsCode` |
+|---|---|
+| Build Answer Record | `6de20f2c4a5cc4e0e1b57f5f4dcc437082d10844cd7dc766eb81771e2f36379e` |
+| Build Error Record | `6cf78e441bbaa9860ec67cb0a8880cc3c29429d792b1931e35e146e65a1ce03b` |
+
+Only the three approved rules changed in the system prompt. With the same `o200k_base` measurement as stage 3, the prompt was 1,311 tokens and the three tool descriptions and reconstructed schemas were 806. Combined **2,117 tokens**, up 48 from v1.6 and 317 above the 1,800-token target.
+
+| Execution | Scenario | Result | Agent latency (ms) | Chat calls | Embeddings | Judge stub |
+|---|---|---|---:|---:|---:|---|
+| [292](http://127.0.0.1:5679/workflow/ScP8KsaWYgWIrXX2/executions/292) | Pinned execution 200 with a bold CEO news label | Pass · `ok`, citation check true, one matching audit row | 628 | 0 | 0 | 293 |
+| [294](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/294) | Q01 first attempt | Fail · `error` · missing price grounding | 13046 | 3 | 1 | — |
+| [299](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/299) | Q02 | Pass · `ok` | 17528 | 2 | 3 | 305 |
+| [306](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/306) | Q03 | Pass · `ok` | 12074 | 2 | 1 | 310 |
+| [311](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/311) | Q04 | Pass · `ok` | 11544 | 3 | 1 | 315 |
+| [316](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/316) | Q05 | Pass · `insufficient_evidence` | 5730 | 3 | 1 | 319 |
+| [320](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/320) | Q01 repeat | Pass · `ok` | 19582 | 4 | 1 | 326 |
+| [327](http://127.0.0.1:5679/workflow/ScP8KsaWYgWIrXX2/executions/327) | Audit readback through n8n | Pass · one matching row for each of the six live attempts and the pinned check | — | 0 | 0 | — |
+
+Q01 first returned the safe citation error in execution 294. The audit recorded `missing_price_grounding`. The agent called both `latest_n` and a widened `pct_change` after the narrow-window refusal and omitted the `latest_n` start date, 2026-04-01. The one permitted repeat (320) included the returned dates. Its reply treated the wider price move as separate from this week's return and ended with the exact 2026-04-22 unconfirmed line. Q02 (299) passed with IDs-only citations. Q03 (306) gave dates for both price results. Q05 (316) passed `NFLX` to the news tool, which fell back without the ticker filter, and the price tool returned `unsupported`.
+
+The six live attempts used **17 chat calls and 8 embedding calls**. Among the five selected demos, median agent latency was 12,074 ms and maximum was 19,582 ms. 4 exceeded 10 seconds. Counts use model and retrieval execution traces. All five delivered outcomes passed after the one permitted repeat.
+
+#### Q01 first attempt · execution 294
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found · `agent-prompt-v1.7`
+
+[Execution 294](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/294)
+
+**Question**
+
+~~~text
+Based on this week's news sentiment around Amazon, would you classify the current signal as bullish or bearish, and does the price data support that?
+~~~
+
+**Broker reply**
+
+~~~text
+Unable to verify one or more source citations in the generated response. Please retry or review the audit log. Reference: 294.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "error",
+  "evidence_status": "found",
+  "citations": [
+    "N0489"
+  ],
+  "calculations": [],
+  "citation_check_passed": false,
+  "agent_status_tag": null,
+  "agent_latency_ms": 13046,
+  "chat_calls": 3,
+  "embedding_calls": 1,
+  "tools_called": [
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Amazon sentiment, market reaction, positive or negative developments and analyst commentary",
+        "ticker": "AMZN",
+        "since": "2026-04-20"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "ticker"
+      ],
+      "returned_count": 4,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "pct_change",
+        "tickers": "AMZN",
+        "date_from": "2026-04-20"
+      },
+      "status": "insufficient_evidence",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 0,
+      "message": "Insufficient price observations for AMZN (data 2025-10-31 to 2026-04-22)."
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "latest_n",
+        "tickers": "AMZN"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "pct_change",
+        "tickers": "AMZN",
+        "date_from": "2026-04-13"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "295"
+    ],
+    "get_prices": [
+      "296",
+      "297",
+      "298"
+    ]
+  },
+  "citation_fault": {
+    "reason": "missing_price_grounding",
+    "invalid_citations": [],
+    "malformed_citations": []
+  }
+}
+~~~
+
+#### Q02 · execution 299
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found · `agent-prompt-v1.7`
+
+[Execution 299](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/299) · [Markdown chat capture](t08-q02-answer.jpg)
+
+**Question**
+
+~~~text
+Should I invest in Apple right now? I heard Tim Cook is stepping down - is that a red flag? How's the stock been doing, and is there anything I should be worried about with the company's financials or risks?
+~~~
+
+**Broker reply**
+
+~~~text
+I can’t tell you whether you should invest: the available data doesn’t establish whether Apple’s valuation or the investment’s risk fits your goals. I can summarize the succession news, the stock data, and the company risks disclosed in the supplied materials.
+
+**CEO transition:** DW (English), “Apple switches CEO: What it means for the iPhone maker,” dated 2026-04-21, reports that Tim Cook plans to step down in September and John Ternus is set to succeed him [N0000]. A Yale.edu commentary by Jeffrey A. Sonnenfeld, “Apple’s CEO Transition Signals Strength, Not Uncertainty,” dated 2026-04-21, frames the transition positively; that is the author’s view, not a guarantee about how it will unfold [N0268]. The transition is a leadership change to weigh, but these sources alone don’t establish that it is a red flag.
+
+**Stock performance:** The latest available Apple (AAPL) record is a close of **$273.05 on 2026-04-20**, **2 days stale** relative to 2026-04-22. This is a dated historical record, not a live price. Across the full available price range, Apple (AAPL) moved **4.09%** from **$262.32 on 2025-10-24** to **$273.05 on 2026-04-20**. That span is not a measure of performance just since the CEO news.
+
+**Financials:** In the quarter ended 2026-03-28, Apple reported net sales of **$111.184 billion** and net income of **$29.578 billion**, compared with $95.359 billion and $24.780 billion, respectively, in the year-earlier quarter [AAPL-p065-c01]. It reported $45.572 billion in cash and cash equivalents and $82.714 billion in term debt at quarter end [AAPL-p067-c01]. For the six months ended 2026-03-28, it reported $82.627 billion in cash generated by operating activities [AAPL-p069-c01]. These are reported figures, not a complete assessment of financial health.
+
+**Risks to consider:** Apple says its sales and gross margins can face pressure from component costs and supply constraints, competition, pricing, demand, foreign-exchange movements, inflation, and tariffs or other trade restrictions. It also warns that a decline in demand for its largest product category could significantly affect sales and margins [AAPL-p088-c02, AAPL-p088-c03]. The supplied 10-Q also identifies risks from product or service defects and outages, as well as cybersecurity incidents involving suppliers or other third parties [AAPL-p085-c02, AAPL-p085-c05].
+
+The supplied 10-Q covers the quarter ended 2026-03-28; its filing date is not in the data [AAPL-p085-c01].
+
+**Date coverage:** The price record used here is dated 2026-04-20; the cited news is dated 2026-04-21; and the supplied 10-Q covers the quarter ended 2026-03-28.
+
+This is not financial advice.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "ok",
+  "evidence_status": "found",
+  "citations": [
+    "N0000",
+    "N0268",
+    "AAPL-p065-c01",
+    "AAPL-p067-c01",
+    "AAPL-p069-c01",
+    "AAPL-p088-c02",
+    "AAPL-p088-c03",
+    "AAPL-p085-c02",
+    "AAPL-p085-c05",
+    "AAPL-p085-c01"
+  ],
+  "calculations": [
+    {
+      "ticker": "AAPL",
+      "operation": "lookup",
+      "value": 273.04998779296875,
+      "unit": "price"
+    },
+    {
+      "ticker": "AAPL",
+      "operation": "range_summary",
+      "value": 4.090404240351255,
+      "unit": "percent"
+    }
+  ],
+  "citation_check_passed": true,
+  "agent_status_tag": null,
+  "agent_latency_ms": 17528,
+  "chat_calls": 2,
+  "embedding_calls": 3,
+  "tools_called": [
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Apple Tim Cook stepping down CEO succession transition announcement",
+        "ticker": "AAPL",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until",
+        "ticker"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "search_filings",
+      "input": {
+        "ticker": "AAPL",
+        "section": "Risk Factors",
+        "query": "Apple risk factors material risks business, competition, supply chain, China, tariffs, regulation, cybersecurity, product demand and other uncertainties"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "ticker",
+        "section"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "search_filings",
+      "input": {
+        "ticker": "AAPL",
+        "section": "Financial Statements",
+        "query": "Apple quarter ended March 28 2026 financial results revenue net income cash operating cash flow debt and balance sheet"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "ticker",
+        "section"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "lookup",
+        "tickers": "AAPL"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "range_summary",
+        "tickers": "AAPL",
+        "date_from": "2025-10-23"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "300"
+    ],
+    "search_filings": [
+      "301",
+      "302"
+    ],
+    "get_prices": [
+      "303",
+      "304"
+    ]
+  },
+  "judge_execution_id": "305"
+}
+~~~
+
+#### Q03 · execution 306
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found · `agent-prompt-v1.7`
+
+[Execution 306](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/306) · [Markdown chat capture](t08-q03-answer.jpg)
+
+**Question**
+
+~~~text
+Is now a good time to buy Bitcoin? News is saying it just crossed $78k - am I too late? What's the price trend looked like over the last few months, and what's driving the current rally?
+~~~
+
+**Broker reply**
+
+~~~text
+**The $78,000 claim is a news report, not something the price snapshot can verify.** CoinDesk reported Bitcoin testing $78,000 on April 22, 2026 [N0002]. But the supplied BTC-USD price records end at **2026-04-09**, so they do not confirm that later move. The news searched covers **2026-04-20 to 2026-04-22**; the price data ends earlier.
+
+**What the price data shows:** Across the available range, BTC-USD fell **34.80%**, from **$110,069.73 on 2025-10-23** to **$71,767.83 on 2026-04-09**. The five most recent sampled records were **$67,453.77 on 2026-02-26**, **$67,272.59 on 2026-03-07**, **$71,245.58 on 2026-03-18**, **$66,888.57 on 2026-04-02**, and **$71,767.83 on 2026-04-09**. These are sparse observations, not a continuous daily trend; the last record is 13 days before 2026-04-22.
+
+**What news says is driving the rally:** Cointelegraph’s April 21 article, “Bitcoin regains $76K as Coinbase-driven demand sustains recovery,” points to stronger Coinbase-led spot buying and steady inflows [N0286]. CoinDesk’s April 22 article, “Bitcoin tests $78,000 resistance as short-squeeze risks mount, altcoins rally,” describes returning risk appetite and potential short-squeeze activity, while noting liquidation risk near resistance [N0002]. Crypto Briefing’s April 22 article, “BlackRock buys $900M in Bitcoin, boosting April 2026 $80K odds,” attributes support to reported institutional buying [N0384]. There are also cautions: newsBTC’s April 20 article, “Analyst Sounds Bitcoin Warning: This Surge Above $78,000 Should Not Be Trusted,” reports an analyst warning about the rally’s durability [N0202].
+
+Whether you are “too late” or whether this is a good time to buy cannot be determined from these data; the price snapshot does not cover the reported rally, and suitability depends on your circumstances. **This is not financial advice.**
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "ok",
+  "evidence_status": "found",
+  "citations": [
+    "N0002",
+    "N0286",
+    "N0384",
+    "N0202"
+  ],
+  "calculations": [
+    {
+      "ticker": "BTC-USD",
+      "operation": "range_summary",
+      "value": -34.79785008437478,
+      "unit": "percent"
+    },
+    {
+      "ticker": "BTC-USD",
+      "operation": "latest_n",
+      "value": 71767.828125,
+      "unit": "price"
+    }
+  ],
+  "citation_check_passed": true,
+  "agent_status_tag": null,
+  "agent_latency_ms": 12074,
+  "chat_calls": 2,
+  "embedding_calls": 1,
+  "tools_called": [
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "range_summary",
+        "tickers": "BTC-USD"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "latest_n",
+        "tickers": "BTC-USD"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Bitcoin rally crossed $78,000 drivers current rally institutional flows macro catalysts analyst commentary",
+        "ticker": "BTC-USD",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until",
+        "ticker"
+      ],
+      "returned_count": 5,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "309"
+    ],
+    "get_prices": [
+      "307",
+      "308"
+    ]
+  },
+  "judge_execution_id": "310"
+}
+~~~
+
+#### Q04 · execution 311
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found · `agent-prompt-v1.7`
+
+[Execution 311](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/311) · [Markdown chat capture](t08-q04-answer.jpg)
+
+**Question**
+
+~~~text
+J.P. Morgan is calling for the S&P 500 to hit 7,600 on AI earnings. Is that realistic? Should I buy in now or wait?
+~~~
+
+**Broker reply**
+
+~~~text
+J.P. Morgan’s 7,600 figure is a **year-end forecast, not a guarantee**. BusinessLine reported on 2026-04-21 that the bank raised its target from 7,200, citing AI- and tech-driven earnings; the article said the new target implied about 6.9% upside from Monday’s close [N0305]. Business Insider also reported on 2026-04-21 that JPMorgan expected AI momentum and earnings strength to offset some Iran-war-related drag [N0321]. Those are the bank’s expectations as reported—not enough evidence here to determine whether the target is realistic.
+
+The price data is much older than that news: the latest SPY record is dated 2026-04-01, while the relevant articles are dated 2026-04-21 and 2026-04-22. SPY (the S&P 500 ETF, not the index) closed at **655.24** on 2026-04-01, **21 days stale** relative to 2026-04-22. The latest-five-records result spans **2026-03-12 to 2026-04-01**, with endpoint closes of **664.25** and **655.24**. These records cannot establish where the index or ETF stood when the target was reported.
+
+I can’t tell you whether to buy now or wait. That depends on your goals, time horizon, risk tolerance, and circumstances, and the available price data is too stale to inform current timing. **This is not financial advice.**
+
+Prices: SPY: S&P 500 ETF (not the S&P 500 index).
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "ok",
+  "evidence_status": "found",
+  "citations": [
+    "N0305",
+    "N0321"
+  ],
+  "calculations": [
+    {
+      "ticker": "SPY",
+      "operation": "lookup",
+      "value": 655.239990234375,
+      "unit": "price"
+    },
+    {
+      "ticker": "SPY",
+      "operation": "latest_n",
+      "value": 655.239990234375,
+      "unit": "price"
+    }
+  ],
+  "citation_check_passed": true,
+  "agent_status_tag": null,
+  "agent_latency_ms": 11544,
+  "chat_calls": 3,
+  "embedding_calls": 1,
+  "tools_called": [
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "lookup",
+        "tickers": "SPY",
+        "date_from": "",
+        "date_to": ""
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "J.P. Morgan S&P 500 target 7,600 AI earnings outlook analyst call",
+        "ticker": "SPY",
+        "since": "2026-04-17",
+        "until": "2026-04-22"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "until",
+        "ticker"
+      ],
+      "returned_count": 5,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "latest_n",
+        "tickers": "SPY"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "313"
+    ],
+    "get_prices": [
+      "312",
+      "314"
+    ]
+  },
+  "judge_execution_id": "315"
+}
+~~~
+
+#### Q05 · execution 316
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found · `agent-prompt-v1.7`
+
+[Execution 316](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/316) · [Markdown chat capture](t08-q05-answer.jpg)
+
+**Question**
+
+~~~text
+How has Netflix stock performed this year compared to news sentiment?
+~~~
+
+**Broker reply**
+
+~~~text
+I can't answer this from the data.
+
+Prices: not among the 23 tracked tickers: NFLX.
+News: no articles matched NFLX in today's search.
+The data covers news from 2026-04-17 to 2026-04-22 12:28:08 UTC, prices for 23 tickers from 2025-10-23 to 2026-04-23, and excerpts of the 10-Qs of Alphabet, Amazon and Tesla (quarter ended 2026-03-31) and Apple (quarter ended 2026-03-28). Filing dates are not in the data.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "insufficient_evidence",
+  "evidence_status": "none",
+  "citations": [],
+  "calculations": [],
+  "citation_check_passed": true,
+  "agent_status_tag": null,
+  "agent_latency_ms": 5730,
+  "chat_calls": 3,
+  "embedding_calls": 1,
+  "tools_called": [
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "pct_change",
+        "tickers": "NFLX",
+        "date_from": "2026-01-01"
+      },
+      "status": "unsupported",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 0,
+      "message": "Ticker(s) not in the 23 tracked price instruments: NFLX."
+    },
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Netflix stock news sentiment developments analyst commentary",
+        "ticker": "NFLX",
+        "since": "2026-01-01"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since"
+      ],
+      "returned_count": 5,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "318"
+    ],
+    "get_prices": [
+      "317"
+    ]
+  },
+  "judge_execution_id": "319"
+}
+~~~
+
+#### Q01 repeat · execution 320
+
+pre-calibration: score cutoffs not set, so every non-empty search counts as found · `agent-prompt-v1.7`
+
+[Execution 320](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/320) · [Markdown chat capture](t08-q01-answer.jpg)
+
+**Question**
+
+~~~text
+Based on this week's news sentiment around Amazon, would you classify the current signal as bullish or bearish, and does the price data support that?
+~~~
+
+**Broker reply**
+
+~~~text
+**Directional read: mildly bullish, but with limited evidence.** The AMZN-specific item this week was 24/7 Wall St.’s April 20 article, “Amazon Gets a Double Upgrade From BofA and KeyBanc Ahead of Earnings,” reporting higher price targets from BofA and KeyBanc and their forecasts for AWS growth to accelerate to 28–30% from 24% [N0489]. That is positive analyst commentary, not a broad measure of market sentiment.
+
+**Does price support it? Only weakly.** The AMZN price range from 2026-04-20 had one observation: start and end were both 2026-04-22 at **$255.36**. No change can be computed from one observation. The separate AMZN price lookup also returned **$255.36** on **2026-04-22** (days_stale: 0); that latest record is unconfirmed, not a live price.
+
+For context, AMZN’s change from **2026-04-13 ($239.89)** to **2026-04-22 ($255.36)** was **+6.45%**—but that spans the prior record to the latest record, so it is **not this week’s return**. The five AMZN closes returned by latest_n were: **2026-04-01 $210.57; 2026-04-02 $209.77; 2026-04-07 $213.77; 2026-04-13 $239.89; 2026-04-22 $255.36** (start date **2026-04-01**, end date **2026-04-22**).
+
+**Date coverage:** the cited news is dated 2026-04-20; the price observations used here run through 2026-04-22. The wider price gain is consistent with a positive backdrop, but the available prices do not establish a this-week move to confirm the bullish news signal.
+
+Prices: AMZN has one observation in that period, so no change can be computed.
+Prices: the latest AMZN record is dated 2026-04-22, the latest record in the data; its status is unconfirmed.
+~~~
+
+**Answer Record and telemetry**
+
+~~~json
+{
+  "status": "ok",
+  "evidence_status": "found",
+  "citations": [
+    "N0489"
+  ],
+  "calculations": [
+    {
+      "ticker": "AMZN",
+      "operation": "range_summary",
+      "value": null,
+      "unit": "percent"
+    },
+    {
+      "ticker": "AMZN",
+      "operation": "lookup",
+      "value": 255.3600006103516,
+      "unit": "price"
+    },
+    {
+      "ticker": "AMZN",
+      "operation": "latest_n",
+      "value": 255.3600006103516,
+      "unit": "price"
+    },
+    {
+      "ticker": "AMZN",
+      "operation": "pct_change",
+      "value": 6.448789553571821,
+      "unit": "percent"
+    }
+  ],
+  "citation_check_passed": true,
+  "agent_status_tag": null,
+  "agent_latency_ms": 19582,
+  "chat_calls": 4,
+  "embedding_calls": 1,
+  "tools_called": [
+    {
+      "tool": "search_news",
+      "input": {
+        "query": "Amazon sentiment this week, developments and analyst commentary",
+        "ticker": "AMZN",
+        "since": "2026-04-20"
+      },
+      "status": "ok",
+      "evidence_status": "found",
+      "filters_applied": [
+        "since",
+        "ticker"
+      ],
+      "returned_count": 4,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "range_summary",
+        "tickers": "AMZN",
+        "date_from": "2026-04-20"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "lookup",
+        "tickers": "AMZN"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "latest_n",
+        "tickers": "AMZN"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    },
+    {
+      "tool": "get_prices",
+      "input": {
+        "operation": "pct_change",
+        "tickers": "AMZN",
+        "date_from": "2026-04-13"
+      },
+      "status": "ok",
+      "evidence_status": null,
+      "filters_applied": null,
+      "returned_count": 1,
+      "message": null
+    }
+  ],
+  "subworkflow_execution_ids": {
+    "search_news": [
+      "321"
+    ],
+    "get_prices": [
+      "322",
+      "323",
+      "324",
+      "325"
+    ]
+  },
+  "judge_execution_id": "326"
+}
+~~~

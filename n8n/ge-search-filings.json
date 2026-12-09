@@ -2,7 +2,7 @@
   "id": "CtjTZRy5cmfOpzZd",
   "name": "GE · search filings (HQ#63)",
   "description": "Searches the D4 10-Q store and returns attributed excerpts, with a pre-retrieval coverage check and optional section filtering.",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "id": "4b702762-93b9-4ec3-9036-ef77d2823cf4",

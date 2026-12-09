@@ -2,7 +2,7 @@
   "id": "s58Yqta7cWouasms",
   "name": "GE · search news (HQ#63)",
   "description": "Searches the D4 news store and returns scored, cited articles with optional date and ticker filters.",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "id": "6f4a39f9-a561-427e-b125-3c7447c28e5c",

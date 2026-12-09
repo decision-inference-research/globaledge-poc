@@ -1,0 +1,90 @@
+{
+  "name": "GE · tool error stub (temporary)",
+  "nodes": [
+    {
+      "id": "cff2fd8c-1cfd-4dd6-be8b-02ca519fef8d",
+      "name": "When Called",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        120,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query",
+              "type": "string"
+            },
+            {
+              "name": "ticker",
+              "type": "string"
+            },
+            {
+              "name": "since",
+              "type": "string"
+            },
+            {
+              "name": "until",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "53570035-2b10-4fad-a8c2-6d7cc7aca235",
+      "name": "Return Tool Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: { status: 'error', message: 'stub failure', items: [] } };"
+      }
+    },
+    {
+      "id": "ef0d5ec9-b977-4e9c-b007-b93f5829839e",
+      "name": "Workflow Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        20
+      ],
+      "parameters": {
+        "height": 210,
+        "width": 610,
+        "content": "## News error stub · HQ#66\nInput: `search_news` arguments. Output: the tool error envelope. Temporary for T08."
+      }
+    }
+  ],
+  "connections": {
+    "When Called": {
+      "main": [
+        [
+          {
+            "node": "Return Tool Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "availableInMCP": true
+  },
+  "id": "mauZOfus8OebdpDF",
+  "versionId": "920be9de-2fa9-426a-b071-1c2ea2fd1839",
+  "active": true
+}
