@@ -1,6 +1,7 @@
 # GlobalEdge POC deck: content draft for the Dec 9 submission
 
 > **Draft by Claude, 2026-12-08 (`STATUS.md` questions 43 and 46).** This is slide content for the deck's assembler, not the deck itself.
+> - **Due Dec 9, 11:59 pm EST, on Canvas. Richard assembles and submits** (Leo, 2026-12-08).
 > - **Sources:** every fact names its source in the repo. "(verified)" means an execution was checked; "(author-reported)" means it wasn't independently checked.
 > - **The T08 parts are filled** (Claude, 2026-12-08) from T08 fix round 1 on `agent-prompt-v1.7`, reviewed and approved (executions 292–327, verified). One ⟪T09⟫ placeholder remains in section 15; fill it or delete the row before export. HQ#58 needs a PDF free of placeholders.
 > - **Live answers** are labelled "pre-calibration: score cutoffs not set, so every non-empty search counts as found" (question 45, `ARCHITECTURE.md` v1.17 Part J).
@@ -227,7 +228,7 @@ One slide per question. Each shows the question, what it tests, the answer verba
    - ticker symbols, never company names, in both search tools;
    - shorter tool descriptions.
 
-   It may also add two fixes from the demos: filing figures quoted as printed, and one fallback price call. v1.8 then re-runs Tristan's three live checks.
+   It also adds a fix from the demos: quote filing figures exactly as printed, and never add, subtract or convert them. Rule 5's "one fallback price call, not both" may be dropped, because the agent ignored it in both Q01 runs. v1.8 then re-runs Tristan's three live checks, and #69 closes when they pass.
 6. **For production:**
    - a persistent vector store;
    - authentication on the chat endpoint;
