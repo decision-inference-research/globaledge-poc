@@ -146,6 +146,9 @@ One slide per question. Each shows the question, what it tests, the answer verba
   - It cites four news sources on what's driving the rally, one of them a warning, and makes no buy call.
 
 **Q04 · S&P 500 target:** execution 311, `ok`, 11.5 s, 3 model calls, 1 embedding. Screenshot `docs/t08-q04-answer.jpg`.
+
+**PDF submission note.** The [screenshot folder](../evidence/2026-12-09-q04-local/screenshots/) contains the [workflow canvas](../evidence/2026-12-09-q04-local/screenshots/01-workflow-canvas.jpg) and the [Q04 reply from execution 311](../evidence/2026-12-09-q04-local/screenshots/02-prior-q04-answer-execution-311.jpg) for the deck. Caption the canvas with the verified prompt `agent-prompt-v1.7`. The [saved execution 328 and audit row 33](../evidence/2026-12-09-q04-local/q04-execution-328.json) document the separate December 9 webhook run.
+
 - **Tools:**
   - `get_prices` `lookup` (SPY);
   - `search_news` (SPY, 2026-04-17 to 2026-04-22);
