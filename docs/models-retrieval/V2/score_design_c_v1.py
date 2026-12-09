@@ -51,6 +51,7 @@ import sys
 
 csv.field_size_limit(10**9)
 
+# Published v0.1 input snapshot: 8b1fd53ec65cb885a12bc8ee8279a583a9f467f5 (use this ref to reproduce or compare the saved score).
 MAIN = "main"
 M2_V03 = "docs/models-retrieval/M2/expected-evidence-v0.3.csv"
 M2_V02 = "docs/models-retrieval/M2/expected-evidence-v0.2.csv"
