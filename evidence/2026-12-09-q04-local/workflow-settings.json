@@ -1,0 +1,70 @@
+{
+  "workflow": "GE · agent query (HQ#66/#69/#75)",
+  "workflowId": "xsGNuI0sFXRLKXJD",
+  "published_version_id": "90949589-ba8b-4953-a178-f6bce94daf07",
+  "published_graph_matches_draft": true,
+  "n8n_instance": "local primary, 127.0.0.1:5679",
+  "n8n_version": "3.4.0 (instance inventory)",
+  "execution_settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "availableInMCP": true
+  },
+  "chat_trigger": {
+    "node_version": 1.5,
+    "public": true,
+    "mode": "webhook",
+    "authentication": "none",
+    "options": {
+      "allowedOrigins": "http://localhost:3000,http://127.0.0.1:3000",
+      "responseMode": "lastNode"
+    }
+  },
+  "agent": {
+    "node_version": 3.1,
+    "prompt_version": "agent-prompt-v1.7",
+    "maxIterations": 5,
+    "returnIntermediateSteps": true,
+    "chat_model": "gpt-6-luna (temperature omitted)",
+    "provider_credential": "OpenAI account",
+    "model_parameters": {
+      "model": {
+        "__rl": true,
+        "mode": "id",
+        "value": "gpt-6-luna"
+      },
+      "responsesApiEnabled": true,
+      "options": {
+        "maxRetries": 0
+      },
+      "builtInTools": {}
+    }
+  },
+  "retrieval": {
+    "embedding_model": "text-embedding-3-small / 512",
+    "memory_keys": {
+      "news": "ge_poc_news_v1",
+      "filings": "ge_poc_filings_v1"
+    },
+    "news_search": {
+      "memory_key": "ge_poc_news_v1",
+      "top_k": 5,
+      "pool_k": 15,
+      "full_store_k": 1000
+    },
+    "news_chunk_settings": "{\"chunk_size\":2000,\"chunk_overlap\":0,\"batch_size\":200}",
+    "filings_chunk_settings": "{\"chunk_size\":2500,\"chunk_overlap\":0,\"batch_size\":200}",
+    "score_cutoff": null
+  },
+  "audit": {
+    "table": "ge_audit_log",
+    "operation": "insert",
+    "node": "Write Audit Row"
+  },
+  "evaluation": {
+    "workflow": "GE · judge stub (HQ#76, temporary)",
+    "execution": "333"
+  }
+}
