@@ -37,13 +37,21 @@ export function requestPayload(sessionId: string, question: string) {
   return { action: "sendMessage", sessionId, chatInput: question };
 }
 
+function isUsableText(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
 export function parseResponse(value: unknown): AssistantResponse {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid assistant response");
   const raw = value as Record<string, unknown>;
   const result: AssistantResponse = {};
+  // Keep a text field only if it has visible content; the original text is stored untrimmed.
+  // A blank `answer` must not mask a usable `output` (AnswerNote shows `answer ?? output`).
   for (const key of ["answer", "output"] as const) {
-    if (typeof raw[key] === "string") result[key] = raw[key];
+    if (isUsableText(raw[key])) result[key] = raw[key];
   }
+  // No usable text: treat as a failed request so the UI keeps the question and offers "Try again".
+  if (result.answer === undefined && result.output === undefined) throw new Error("Invalid assistant response: no answer text");
   if (typeof raw['status'] === "string" && Object.hasOwn(statusLabels, raw['status'])) result.status = raw['status'] as AnswerStatus;
   for (const key of ["citations", "tools_called"] as const) {
     const items = raw[key];

@@ -30,17 +30,37 @@ describe("Live response contract", () => {
   it("sends the requested action, page session, and exact question", () => {
     expect(requestPayload("page-session", "How is Apple doing?")).toEqual({ action: "sendMessage", sessionId: "page-session", chatInput: "How is Apple doing?" });
   });
-  it("preserves missing fields without inventing evidence or status", () => {
-    expect(parseResponse({ output: "Provided answer" })).toEqual({ output: "Provided answer" });
-    expect(parseResponse({})).toEqual({});
+  it("uses a valid answer and keeps its original formatting", () => {
+    const text = "  Line one.\n\nLine two.  ";
+    expect(parseResponse({ answer: text }).answer).toBe(text);
   });
-  it("keeps both text fields so answer takes precedence, including empty answers", () => {
-    const response = parseResponse({ answer: "", output: "Fallback" });
-    expect(response.answer ?? response.output).toBe("");
+  it("uses output alone when there is no answer, without inventing evidence or status", () => {
+    expect(parseResponse({ output: "Provided answer" })).toEqual({ output: "Provided answer" });
+  });
+  it("drops a blank or whitespace answer so a valid output is shown", () => {
+    for (const blank of ["", "   ", "\n\t "]) {
+      const response = parseResponse({ answer: blank, output: "Fallback" });
+      expect(response.answer).toBeUndefined();
+      expect(response.answer ?? response.output).toBe("Fallback");
+    }
+  });
+  it("prefers a usable answer over output", () => {
+    const response = parseResponse({ answer: "Main", output: "Fallback" });
+    expect(response.answer ?? response.output).toBe("Main");
+  });
+  it("throws when there is no usable answer text, so the UI shows its retry error", () => {
+    expect(() => parseResponse({})).toThrow("Invalid assistant response");
+    expect(() => parseResponse({ answer: "", output: "  " })).toThrow("Invalid assistant response");
+    expect(() => parseResponse({ answer: 42, output: null })).toThrow("Invalid assistant response");
+    expect(() => parseResponse({ status: "ok", citations: ["news:1"] })).toThrow("Invalid assistant response");
+  });
+  it("keeps metadata and non-ok responses that contain useful text", () => {
+    const response = parseResponse({ status: "insufficient_evidence", answer: "Netflix prices are not in the data.", evidence_status: "weak", tools_called: ["get_prices"], citations: [] });
+    expect(response).toEqual({ status: "insufficient_evidence", answer: "Netflix prices are not in the data.", evidence_status: "weak", tools_called: ["get_prices"], citations: [] });
   });
   it("preserves supported statuses and rejects invented status values", () => {
-    expect(parseResponse({ status: "unsupported", evidence_status: "none" })).toEqual({ status: "unsupported", evidence_status: "none" });
-    expect(parseResponse({ status: "fake" }).status).toBeUndefined();
+    expect(parseResponse({ output: "x", status: "unsupported", evidence_status: "none" })).toEqual({ output: "x", status: "unsupported", evidence_status: "none" });
+    expect(parseResponse({ output: "x", status: "fake" }).status).toBeUndefined();
   });
   it("identifies filing pages and news IDs without inventing titles", () => {
     expect(sourceLabel("filing:112:1")).toBe("SEC 10-Q filing, page 112");

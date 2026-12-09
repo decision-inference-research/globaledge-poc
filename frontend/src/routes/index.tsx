@@ -91,7 +91,7 @@ function Index() {
   return <div className="terminal-shell">
     <header className="topbar">
       <div className="brand"><span className="monogram">GE</span><div className="brand-name"><span>GlobalEdge</span><span className="brand-divider" /><span className="brand-product">Market Assistant</span></div></div>
-      <div className="topbar-right"><span className="as-of"><span className="date-dot" />Data as of <span>Apr 22, 2026</span></span><Button variant="ghost" size="icon" className="menu-button" aria-label={menuOpen ? "Close briefing menu" : "Open briefing menu"} aria-expanded={menuOpen} aria-controls="briefing-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button></div>
+      <div className="topbar-right">{/* Fixed date describes the demo sample data only; live responses carry no data date. */}{isDemo && <span className="as-of"><span className="date-dot" />Data as of <span>Apr 22, 2026</span></span>}<Button variant="ghost" size="icon" className="menu-button" aria-label={menuOpen ? "Close briefing menu" : "Open briefing menu"} aria-expanded={menuOpen} aria-controls="briefing-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button></div>
     </header>
     <div className="workspace">
       <aside id="briefing-sidebar" className={`sidebar ${menuOpen ? "sidebar-open" : ""}`} aria-label="Morning briefing questions">
