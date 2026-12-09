@@ -1,0 +1,910 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.540Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: known chunk 3 (TSLA, insert index 400, p. 110)",
+  "execution": {
+    "id": "10",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:17:00.035Z",
+    "stoppedAt": "2026-12-01T06:17:00.397Z",
+    "wall_ms": 362,
+    "storedAt": "db",
+    "raw_json_size_bytes": 40393,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105820039,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 0,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "reduction of revenue for any potential refunds to certain energy storage customers for which a contractual obligation exists.\nLegal Proceedings\nLitigation Related to Directors’ Compensation\nOn June 17, 2020, a purported Tesla stockholder filed a derivative action in the Delaware Court of Chancery, purportedly on behalf of Tesla, against\ncertain of Tesla’s current and former directors regarding compensation awards granted to Tesla’s directors, other than Elon Musk, between 2017 and 2020.\nThe suit asserted claims for breach of fiduciary duty and unjust enrichment and seeks declaratory and injunctive relief, unspecified damages and other relief.\nDefendants filed their answer on September 17, 2020.\nOn July 14, 2023, the parties filed a Stipulation and Agreement of Compromise and Settlement, which does not involve an admission of any wrongdoing",
+                      "ticker": "TSLA",
+                      "section": ""
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105820042,
+            "executionTime": 346,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "reduction of revenue for any potential refunds to certain energy storage customers for which a contractual obligation exists.\nLegal Proceedings\nLitigation Related to Directors’ Compensation\nOn June 17, 2020, a purported Tesla stockholder filed a derivative action in the Delaware Court of Chancery, purportedly on behalf of Tesla, against\ncertain of Tesla’s current and former directors regarding compensation awards granted to Tesla’s directors, other than Elon Musk, between 2017 and 2020.\nThe suit asserted claims for breach of fiduciary duty and unjust enrichment and seeks declaratory and injunctive relief, unspecified damages and other relief.\nDefendants filed their answer on September 17, 2020.\nOn July 14, 2023, the parties filed a Stipulation and Agreement of Compromise and Settlement, which does not involve an admission of any wrongdoing"
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105820039,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 350,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "reduction of revenue for any potential refunds to certain energy storage customers for which a contractual obligation exists.\nLegal Proceedings\nLitigation Related to Directors’ Compensation\nOn June 17, 2020, a purported Tesla stockholder filed a derivative action in the Delaware Court of Chancery, purportedly on behalf of Tesla, against\ncertain of Tesla’s current and former directors regarding compensation awards granted to Tesla’s directors, other than Elon Musk, between 2017 and 2020.\nThe suit asserted claims for breach of fiduciary duty and unjust enrichment and seeks declaratory and injunctive relief, unspecified damages and other relief.\nDefendants filed their answer on September 17, 2020.\nOn July 14, 2023, the parties filed a Stipulation and Agreement of Compromise and Settlement, which does not involve an admission of any wrongdoing",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 110,
+                            "lines": {
+                              "from": 23,
+                              "to": 30
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.9999749828549853
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "these cases have been dismissed through stipulations and orders.\nOn October 21, 2022, a lawsuit was filed in the Delaware Court of Chancery by a purported shareholder of Tesla alleging, among other things, that\nboard members breached their fiduciary duties in connection with their oversight of the Company’s 2018 settlement with the SEC, as amended. Among other\nthings, the plaintiff sought reforms to the Company’s corporate governance and internal procedures, unspecified damages, and attorneys’ fees. On March 30,\n2026, the plaintiff voluntarily dismissed the case.\nCertain Derivative Lawsuits in Delaware\nBefore converting from a Delaware to Texas corporation on June 13, 2024, three separate derivative actions brought by purported Tesla stockholders\nwere filed in the Delaware Court of Chancery on May 24, June 10 and June 13, 2024, purportedly on behalf of Tesla, against current and former directors",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 15,
+                              "to": 22
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8708180193095698
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "2025. Following the January 30, 2026 decision by the Delaware Supreme Court, the reduction of attorneys’ fees are recorded to additional paid-in-capital.\nLitigation Relating to Potential Going Private Transaction\nBetween October 17, 2018 and March 8, 2021, seven derivative lawsuits were filed in the Delaware Court of Chancery, purportedly on behalf of Tesla,\nagainst Mr. Musk and the members of Tesla’s board of directors, as constituted at relevant times, in relation to statements made and actions connected to a\npotential going private transaction, with certain of the lawsuits challenging additional Twitter posts by Mr. Musk, among other things. Several of those\nactions were consolidated. In addition to these cases, two derivative lawsuits were filed on October 25, 2018 and February 11, 2019 in the U.S. District Court\nfor the District of Delaware, purportedly on behalf of Tesla, against Mr. Musk and the members of the Tesla board of directors as then constituted. All of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 8,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.8222953506475792
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "damages and other relief on behalf of persons who purchased Tesla stock between April 19, 2023, and June 22, 2025. The plaintiffs filed an amended\ncomplaint on February 17, 2026, and Tesla moved to dismiss the amended complaint on April 20, 2026.\nThe Company intends to vigorously defend itself in these matters; however, we cannot predict the outcome or impact. We are unable to reasonably\nestimate the possible loss or range of loss, if any, associated with these claims, unless noted.\nBenavides v. Tesla, Inc.\nOn August 1, 2025, a jury in the U.S. District Court for the Southern District of Florida reached a verdict in a product liability trial relating to certain\nallegations regarding the use of our Autopilot technology in a 2019 accident that resulted in a fatality and injuries. The jury awarded $129 million in total\ncompensatory damages, finding the driver 67% at fault and the Company 33% at fault. The jury also awarded $200 million in punitive damages. On",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 22,
+                              "to": 29
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7536151172903862
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nOther Litigation Related to Our Products and Services\nWe are also subject to various lawsuits that seek monetary and other injunctive relief. These lawsuits include proposed class actions and other\nconsumer claims that allege, among other things, purported defects and misrepresentations related to our products and services. For example, on September\n14, 2022, a proposed class action was filed against Tesla, Inc. and related entities in the U.S. District Court for the Northern District of California, alleging\nvarious claims about the Company’s driver assistance technology systems under state and federal law. This case was later consolidated with several other\nproposed class actions, and a Consolidated Amended Complaint was filed on October 28, 2022, which seeks damages and other relief on behalf of all persons\nwho purchased or leased from Tesla between January 1, 2016, to the present. On March 22, 2023, the plaintiffs filed a motion for a preliminary injunction to",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7513920967013316
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "by any party. Pursuant to the terms of the agreement, Tesla provided notice of the proposed settlement to stockholders of record as of July 14, 2023. The\nCourt held a hearing regarding the settlement on October 13, 2023, after which it took the settlement and Plaintiff’s counsel fees request under advisement.\nOn January 8, 2025, the Court approved the settlement and awarded Plaintiff’s counsel fees in the amount of approximately $176 million. A final judgment\nwas entered by the Court on January 13, 2025.\nThe Company disagreed with the amount of attorneys’ fees awarded by the court. On February 10, 2025, Tesla appealed the attorneys’ fee award\namount to the Delaware Supreme Court. Tesla did not appeal the Delaware Court of Chancery’s approval of the underlying settlement. Also on February 10,\n2025, a single shareholder appealed the approval of the settlement. This shareholder’s appeal did not seek to alter any material terms (e.g., financial",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 110,
+                            "lines": {
+                              "from": 31,
+                              "to": 37
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7478466457347316
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nBecause neither Tesla’s appeal nor the shareholder’s appeal sought to vacate the Settlement Agreement or materially modify its terms, the Company\nimplemented the provisions of the Settlement Agreement in May 2025 by cancelling the options requiring cancellation under its terms.\nIn connection with the settlement, Tesla received $277 million from certain directors and paid Plaintiff’s counsel fees of $176 million (which, as noted\nabove, the Company appealed) in the three months ended March 31, 2025. We recorded a $31 million reversal of previously recognized stock-based\ncompensation expense in association with the returned awards and increased our provision for income taxes in relation to the return of directors’\ncompensation. As the settlement was an equity transaction, the net impact to additional paid-in-capital was $110 million in the three months ended March 31,",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 1,
+                              "to": 7
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7414280311713077
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "regarding topics involving Elon Musk and others, X Corp. (formerly Twitter) and xAI. These suits asserted various claims, including breach of fiduciary duty\nand breach of contract, and sought unspecified damages and other relief. On August 6, 2024, the plaintiffs in these three actions moved to consolidate the\nmatters into a single case. The Court consolidated two of the three cases. Tesla and the directors filed motions to dismiss, and oral argument on those\nmotions occurred on October 22, 2025. On April 2, 2026, these cases were reassigned to a different judge. On April 13, 2026, the Court granted Tesla’s\nmotions to dismiss and dismissed the cases.\nLitigation and Investigations Relating to Alleged Discrimination and Harassment\nWe are also subject to various lawsuits that assert claims related to alleged discrimination and harassment. For example, on February 9, 2022, the",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 23,
+                              "to": 29
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7313525554664404
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "consumers who are not subject to an arbitration agreement. On September 1, 2025, Tesla filed a petition in the United States Court of Appeals for the Ninth\nCircuit for permission to appeal the class certification order, and on December 18, 2025, the Ninth Circuit granted Tesla’s petition. On January 5, 2026, the\ndistrict court stayed the case pending resolution of the proceedings before the Ninth Circuit. Tesla filed its opening brief in the Ninth Circuit on March 12,\n2026, and the plaintiff filed a response brief on April 13, 2026.\nOn August 4, 2025, a proposed class action was filed in the U.S. District Court Western District of Texas against Tesla, Inc., Elon Musk, and certain\ncurrent and former Company executives. The complaint alleges that the defendants violated federal securities laws through alleged material\nmisrepresentations in public filings regarding the effectiveness of Autopilot, Full-Self Driving (Supervised), and Robotaxi. The complaint seeks monetary",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 15,
+                              "to": 21
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.7186532959794862
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "order Tesla to (1) cease using the term “Full Self-Driving Capability” (FSD Capability), (2) cease the sale and activation of FSD Capability and deactivate FSD\nCapability on Tesla vehicles, and (3) provide certain notices to consumers about proposed court-findings about the accuracy of the use of the terms Autopilot\nand FSD Capability. Tesla opposed the motion. On September 30, 2023, the Court denied the request for a preliminary injunction, compelled four of five\nplaintiffs to arbitration, and dismissed the claims of the fifth plaintiff with leave to amend the complaint. On October 31, 2023, the remaining plaintiff filed an\namended complaint, which Tesla moved to dismiss, and on May 15, 2024, the Court granted in part and denied in part Tesla’s motion. On May 6, 2025, the\nplaintiff filed a motion for class certification, which Tesla opposed, and on August 18, 2025, the Court certified a limited class comprised of California",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 9,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6907288196605457
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "in Alameda County Superior Court, alleging race discrimination, including allegations that Tesla created a hostile work environment by failing to take\nnecessary steps to prevent race-based harassment and by failing to take corrective action once the alleged harassment occurred. On May 17, 2024, the court\ncertified the case as a class action on limited issues, but on November 17, 2025, the court decertified the class. Trials of the three remaining named plaintiffs\nare scheduled to begin on May 11, 2026, and will proceed one after the other.\nThe Company intends to vigorously defend itself in these matters; however, we cannot predict the outcome or impact. We are unable to reasonably\nestimate the possible loss or range of loss, if any, associated with these claims, unless noted.\n23",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 36,
+                              "to": 42
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6799065275438345
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "California Civil Rights Department (“CRD,” formerly “DFEH”) filed a civil complaint against Tesla in Alameda County, California Superior Court, alleging\nsystemic race discrimination, hostile work environment and pay equity claims, among others. CRD’s amended complaint seeks monetary damages and\ninjunctive relief. The trial is currently set for July 20, 2026. Additionally, on June 1, 2022, the Equal Employment Opportunity Commission (“EEOC”) issued a\ncause finding against Tesla that closely parallels the CRD’s allegations. On September 28, 2023, the EEOC filed a civil complaint against Tesla in the United\nStates District Court for the Northern District of California asserting claims for race harassment and retaliation and seeking, among other things, monetary\nand injunctive relief. The case is in discovery with no trial date set. In another matter, on November 13, 2017, a putative class action was filed against Tesla",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 30,
+                              "to": 35
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6697840461304411
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "contributions or the defendants’ obligations under the Settlement Agreement). The Delaware Court of Chancery had previously rejected this shareholder’s\nobjections when approving the Settlement Agreement. On January 30, 2026, the Delaware Supreme Court affirmed the Court of Chancery’s approval of the\nsettlement agreement, resolving the derivative claims related to board compensation. The Court then significantly reduced the attorney fee award from\n$176 million to $71 million.\n22",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 110,
+                            "lines": {
+                              "from": 38,
+                              "to": 42
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6645720594366308
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "arrangement during the Company’s fiscal quarter ended March 31, 2026, as such terms are defined under Item 408(a) of Regulation S-K.\nCEO Compensation\nAs previously disclosed in the Company’s annual report on Form 10-K for the year ended December 31, 2025, a special committee of the Board\nconsisting of disinterested directors Robyn Denholm and Kathleen Wilson-Thompson (the “Special Committee”), consistent with its purpose, reconvened to\nconsider, evaluate and determine all aspects of the retention and incentivization of our chief executive officer, Mr. Elon Musk, and any methods, approaches\nor manners for doing so, including with respect to the 2025 CEO Interim Award and the 2018 CEO Performance Award.\nFollowing the Delaware Supreme Court’s reinstatement of the 2018 CEO Performance Award on December 19, 2025, reversing the Chancery Court\ndecision purporting to rescind the 2018 CEO Performance Award and the Chancery Court’s final order on March 18, 2026 implementing such reversal, on",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 125,
+                            "lines": {
+                              "from": 20,
+                              "to": 27
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6119133216243375
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\n2026 Implementation Agreement\nAs previously disclosed in the Company’s Annual Report on Form 10-K for the year ended December 31, 2025, a special committee of the Board\nconsisting of disinterested directors Robyn Denholm and Kathleen Wilson-Thompson (the “Special Committee”), consistent with its purpose, reconvened to\nconsider, evaluate and determine all aspects of the retention and incentivization of our chief executive officer, Mr. Elon Musk, and any methods, approaches\nor manners for doing so, including with respect to the 2025 CEO Interim Award and the 2018 CEO Performance Award.\nAs a result of the foregoing events, the Special Committee considered the impact of the potential exercise of the 2018 CEO Performance Award on the\nCompany. The Special Committee considered a number of factors, including the negative impact on the Company resulting from the likely sale of a significant",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 107,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6046663379281052
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105820389,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 8,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "found",
+                      "filters_applied": [
+                        "ticker"
+                      ],
+                      "items": [
+                        {
+                          "chunk_id": "filing:110:23",
+                          "chunk_text": "[filing:110:23 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 110]\nreduction of revenue for any potential refunds to certain energy storage customers for which a contractual obligation exists. Legal Proceedings Litigation Related to Directors’ Compensation On June 17, 2020, a purported Tesla stockholder filed a derivative action in the Delaware Court of Chancery, purportedly on behalf of Tesla, against certain of Tesla’s current and former directors regarding compensation awards granted to Tesla’s directors, other than Elon Musk, between 2017 and 2020. The suit asserted claims for breach of fiduciary duty and unjust enrichment and seeks declaratory and injunctive relief, unspecified damages and other relief. Defendants filed their answer on September 17, 2020. On July 14, 2023, the parties filed a Stipulation and Agreement of Compromise and Settlement, which does not involve an admission of any wrongdoing",
+                          "score": 0.9999749828549853,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 110,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:111:15",
+                          "chunk_text": "[filing:111:15 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 111]\nthese cases have been dismissed through stipulations and orders. On October 21, 2022, a lawsuit was filed in the Delaware Court of Chancery by a purported shareholder of Tesla alleging, among other things, that board members breached their fiduciary duties in connection with their oversight of the Company’s 2018 settlement with the SEC, as amended. Among other things, the plaintiff sought reforms to the Company’s corporate governance and internal procedures, unspecified damages, and attorneys’ fees. On March 30, 2026, the plaintiff voluntarily dismissed the case. Certain Derivative Lawsuits in Delaware Before converting from a Delaware to Texas corporation on June 13, 2024, three separate derivative actions brought by purported Tesla stockholders were filed in the Delaware Court of Chancery on May 24, June 10 and June 13, 2024, purportedly on behalf of Tesla, against current and former directors",
+                          "score": 0.8708180193095698,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 111,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:111:8",
+                          "chunk_text": "[filing:111:8 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 111]\n2025. Following the January 30, 2026 decision by the Delaware Supreme Court, the reduction of attorneys’ fees are recorded to additional paid-in-capital. Litigation Relating to Potential Going Private Transaction Between October 17, 2018 and March 8, 2021, seven derivative lawsuits were filed in the Delaware Court of Chancery, purportedly on behalf of Tesla, against Mr. Musk and the members of Tesla’s board of directors, as constituted at relevant times, in relation to statements made and actions connected to a potential going private transaction, with certain of the lawsuits challenging additional Twitter posts by Mr. Musk, among other things. Several of those actions were consolidated. In addition to these cases, two derivative lawsuits were filed on October 25, 2018 and February 11, 2019 in the U.S. District Court for the District of Delaware, purportedly on behalf of Tesla, against Mr. Musk and the members of the Tesla board of directors as then constituted. All of",
+                          "score": 0.8222953506475792,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 111,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:112:22",
+                          "chunk_text": "[filing:112:22 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]\ndamages and other relief on behalf of persons who purchased Tesla stock between April 19, 2023, and June 22, 2025. The plaintiffs filed an amended complaint on February 17, 2026, and Tesla moved to dismiss the amended complaint on April 20, 2026. The Company intends to vigorously defend itself in these matters; however, we cannot predict the outcome or impact. We are unable to reasonably estimate the possible loss or range of loss, if any, associated with these claims, unless noted. Benavides v. Tesla, Inc. On August 1, 2025, a jury in the U.S. District Court for the Southern District of Florida reached a verdict in a product liability trial relating to certain allegations regarding the use of our Autopilot technology in a 2019 accident that resulted in a fatality and injuries. The jury awarded $129 million in total compensatory damages, finding the driver 67% at fault and the Company 33% at fault. The jury also awarded $200 million in punitive damages. On",
+                          "score": 0.7536151172903862,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 112,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:112:1",
+                          "chunk_text": "[filing:112:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]\nTable of Contents Other Litigation Related to Our Products and Services We are also subject to various lawsuits that seek monetary and other injunctive relief. These lawsuits include proposed class actions and other consumer claims that allege, among other things, purported defects and misrepresentations related to our products and services. For example, on September 14, 2022, a proposed class action was filed against Tesla, Inc. and related entities in the U.S. District Court for the Northern District of California, alleging various claims about the Company’s driver assistance technology systems under state and federal law. This case was later consolidated with several other proposed class actions, and a Consolidated Amended Complaint was filed on October 28, 2022, which seeks damages and other relief on behalf of all persons who purchased or leased from Tesla between January 1, 2016, to the present. On March 22, 2023, the plaintiffs filed a motion for a preliminary injunction to",
+                          "score": 0.7513920967013316,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 112,
+                          "url": null,
+                          "is_sample": true
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105820038,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>",
+    "rootExecutionMode": "manual"
+  }
+}

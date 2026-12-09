@@ -1,0 +1,833 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.546Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: agent tool call 6 (ok/none, 15 AAPL filtered out for TSLA)",
+  "execution": {
+    "id": "18",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:17:09.815Z",
+    "stoppedAt": "2026-12-01T06:17:10.052Z",
+    "wall_ms": 237,
+    "storedAt": "db",
+    "raw_json_size_bytes": 34617,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105829820,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 1,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "Tesla risk factors cybersecurity data privacy information technology disruption",
+                      "ticker": "TSLA",
+                      "section": ""
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105829825,
+            "executionTime": 219,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "Tesla risk factors cybersecurity data privacy information technology disruption"
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105829821,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 224,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "artificial intelligence by the Company and its suppliers may expose the Company to additional vulnerabilities and attacks.\nAlthough malicious attacks perpetrated to gain access to confidential information, including personal information, affect many companies across various\nindustries, the Company is at a relatively greater risk of being targeted because of its high profile and the value of the confidential information it creates, owns,\nmanages, stores and processes.\nAs with all companies, the security the Company has implemented may not be sufficient for all eventualities and are vulnerable to hacking, ransomware attacks,\nemployee error, malfeasance, system error, faulty password management or other irregularities. For example, third parties can fraudulently induce the\nCompany’s or its suppliers’ and other third parties’ employees or customers into disclosing usernames, passwords or other sensitive information, which can, in",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 86,
+                            "lines": {
+                              "from": 7,
+                              "to": 13
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6111663422932404
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "turn, be used for unauthorized access to the Company’s or such suppliers’ or third parties’ systems and services. To help protect customers and the Company,\nthe Company deploys and makes available technologies like multifactor authentication, monitors its services and systems for unusual activity and may freeze\naccounts under suspicious circumstances, which, among other things, can result in the delay or loss of customer orders or impede customer access to the\nCompany’s products and services.\nWhile the Company maintains insurance coverage that is intended to address certain aspects of data security risks, such insurance coverage may be insufficient\nto cover all losses or all types of claims that may arise.\nThe technology industry, including, in some instances, the Company, is subject to intense media, political and regulatory scrutiny, which exposes\nthe Company to increasing regulation, government investigations, legal actions and penalties.",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 86,
+                            "lines": {
+                              "from": 14,
+                              "to": 21
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5862962096256668
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "confidentiality, integrity or availability of confidential information and may disrupt normal business operations. Attacks can impair the Company’s ability to attract\nand retain customers for its products and services, affect its stock price, damage commercial relationships, and expose the Company to litigation or government\ninvestigations, potentially resulting in penalties, fines or judgments. Globally, attacks are expected to continue accelerating in frequency, scale and sophistication\nwith increasing use by actors of tools and techniques that are designed to circumvent controls, avoid detection, and remove or obfuscate forensic evidence, all of\nwhich hinders the Company’s ability to identify, investigate and recover from incidents. In addition, attacks against the Company and its customers can escalate\nduring periods of geopolitical tensions or conflict.\nApple Inc. | Q2 2026 Form 10-Q | 21",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 35,
+                              "to": 41
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5843993531201377
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "condition and stock price.\nThe Company’s business also requires it to share confidential information with suppliers, service providers and other third parties. The Company relies on global\nsuppliers that are also exposed to cybersecurity, ransomware and other malicious attacks that can disrupt business operations. Although the Company takes\nsteps to secure confidential information that is provided to or accessible by third parties working on the Company’s behalf, such measures are not always\neffective and losses or unauthorized access to, or releases of, confidential information occur. Such incidents and other malicious attacks could materially\nadversely affect the Company’s business, reputation, results of operations, financial condition and stock price.\nThe Company experiences malicious attacks and other attempts to gain unauthorized access to its systems on a regular basis. These attacks target the",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 28,
+                              "to": 34
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5730947361825703
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "services, delay in new product and service introductions and lost sales.\nLosses or unauthorized access to or releases of confidential information, including personal information, could subject the Company to significant\nreputational, financial, legal and operational consequences.\nThe Company’s business requires it to use and store confidential information, including personal and sensitive health and financial information with respect to\nthe Company’s customers and employees. The Company devotes significant resources to systems and data security, including through the use of encryption\nand other security measures intended to protect its systems and data. But these measures cannot provide absolute security, and losses or unauthorized access\nto or releases of confidential information occur and could materially adversely affect the Company’s business, reputation, results of operations, financial\ncondition and stock price.",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 21,
+                              "to": 28
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5442139923852124
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "failure or perceived failure could also result in reputational impacts, ongoing audit requirements and significant legal liability. The risks of inadvertent disclosure of\npersonal data can increase with the introduction of new and complex technologies, such as artificial intelligence features, further exacerbating such risks.\nIn addition to the risks generally relating to the collection, use, retention, protection and transfer of personal data, the Company is also subject to specific\nobligations relating to the collection and processing of data associated with minors, as well as information considered sensitive under applicable laws, such as\nhealth, biometric, financial and payment card data. Health, biometric, financial and payment card data are subject to additional privacy, security and breach\nnotification requirements, and the Company is subject to audit by governmental authorities regarding the Company’s compliance with these obligations. If the",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 87,
+                            "lines": {
+                              "from": 33,
+                              "to": 38
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5395694552723451
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "hardware or software products and services. Defects can also exist in components and products the Company purchases from third parties. Component defects\ncould make the Company’s products unsafe and create a risk of environmental or property damage and personal injury. These risks may increase as the\nCompany’s products are introduced into specialized applications, including health. In addition, the Company’s service offerings can have quality issues and from\ntime to time experience outages, service slowdowns or errors. As a result, from time to time the Company’s services have not performed as anticipated and may\nnot meet user expectations. The Company’s products and services may also be used in unintended ways, or in a manner that its users allege is harmful. The\nintroduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 9,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5330428114550119
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Item 1A. Risk Factors\nThe Company’s business, reputation, results of operations, financial condition and stock price can be materially and adversely affected by a number of factors,\nwhether currently known or unknown, including those described in Part I, Item 1A of the 2025 Form 10-K under the heading “Risk Factors.” Except as set forth\nbelow, there have been no material changes to the Company’s risk factors since the 2025 Form 10-K.\nThe Company’s products and services may be affected from time to time by design and manufacturing defects that could materially adversely affect\nthe Company’s business and result in harm to the Company’s reputation.\nThe Company offers complex hardware and software products and services that can be affected by design and manufacturing defects. Sophisticated operating\nsystem software and applications, such as those offered by the Company, often have issues that can unexpectedly interfere with the intended operation of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5245769302680083
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "The rapid advancement and widespread dissemination of artificial intelligence technologies significantly increases the risks associated with cyberattacks. For\nexample, artificial intelligence technologies are being used to produce highly targeted phishing campaigns, automate the discovery or exploitation of\nvulnerabilities, generate deepfake content designed to bypass authentication protocols, and identify and exploit vulnerabilities at a highly accelerated pace. As\nincreasingly sophisticated and capable artificial intelligence models continue to become available, these risks are intensifying. Sophisticated and widespread\ncyberattacks could pose substantial systemic risks, such as cascading failures across interconnected systems, and potential disruptions to critical infrastructure\nand market stability. In addition, artificial intelligence technologies can themselves be susceptible to security threats, and the development and deployment of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 86,
+                            "lines": {
+                              "from": 1,
+                              "to": 6
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5216829035812077
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Issues related to artificial intelligence may result in reputational, competitive and financial harm to the Company, regulatory action, legal liability, and\nother material adverse effects to the Company’s business, results of operations, financial condition and stock price.\nArtificial intelligence technologies are increasingly integrated into the Company’s products and services and its business and operations. These technologies\npresent emerging legal, regulatory, ethical and operational risks that could materially adversely affect the Company’s business, results of operations and\nfinancial condition.\nFor example, the Company’s artificial intelligence efforts may give rise to risks related to: competition and strategy; recouping costs and returns on investments;\nproduct liability; intellectual property infringement; data privacy; cybersecurity; sanctions and export controls; exposing users to harmful, inaccurate or other",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 88,
+                            "lines": {
+                              "from": 1,
+                              "to": 7
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.49790031523107864
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "laws and regulations or in connection with legal proceedings can negatively impact the reputation of the Company’s products for privacy and security. Such\nchanges in business practices can also otherwise adversely affect the experience for users of the Company’s products and services, and result in harm to the\nCompany’s reputation, loss of competitive advantage, poor market acceptance, reduced demand for products and services, lost sales, and lower profit margins.\nThe Company’s business is subject to a variety of U.S. and international laws, rules, policies and other obligations regarding the collection, use,\nprotection and transfer of personal data.\nThe Company is subject to an increasing number of federal, state and international laws relating to the collection, use, retention, protection and transfer of\nvarious types of personal data. In many cases, these laws apply not only to third-party transactions, but also restrict transfers of personal data among the",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 87,
+                            "lines": {
+                              "from": 14,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.48456519734359355
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "adversely affect the experience for users of the Company’s products and services, and result in harm to the Company’s reputation, loss of competitive\nadvantage, poor market acceptance, reduced demand for products and services, lower revenue, and lower profit margins. Noncompliance could result in\nsuspension or revocation of business licenses, significant penalties and legal liability.\nThe Company makes statements about its use and disclosure of personal data through its privacy policy, information provided on its website, press statements\nand other privacy notices provided to customers. Any failure or perceived failure by the Company to comply with these public statements or with federal, state or\ninternational privacy or data protection laws and regulations could result in inquiries, proceedings and penalties from governmental entities or others. Such a",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 87,
+                            "lines": {
+                              "from": 27,
+                              "to": 32
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.48308037092528033
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Company fails to adequately comply with these rules and requirements, the Company can be subject to litigation or government investigations, can be liable for\nassociated investigatory expenses, and can incur significant fees or fines.\nThe Company is also subject to new and changing laws, regulations and other legal obligations regarding online safety, including enhanced protections for\nminors and mandatory age verification requirements. These obligations can increase regulatory risks by requiring complex compliance measures and significant\nmodifications to the Company’s products, services and operations, and may lead to operational disruptions, heightened privacy and data security risks,\nincreased costs and potential liability and fines, all of which can have a material adverse impact on the Company’s business, financial condition, results of\noperations and stock price.\nApple Inc. | Q2 2026 Form 10-Q | 23",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 87,
+                            "lines": {
+                              "from": 39,
+                              "to": 46
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.47985513441440536
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "harmful, inaccurate or other negative content and experiences. The Company may not be able to detect and fix all issues and defects in the hardware, software\nand services it offers, which can result in widespread technical and performance issues affecting the Company’s products and services. Errors, bugs and\nvulnerabilities can be exploited by third parties, compromising the safety and security of a user’s device. In addition, the Company can be exposed to product\nliability claims, recalls, product replacements or modifications, write-offs of inventory, property, plant and equipment or intangible assets, and significant warranty\nand other expenses, including litigation costs and regulatory fines. Quality problems can adversely affect the experience for users of the Company’s products\nand services, and result in harm to the Company’s reputation, loss of competitive advantage, poor market acceptance, reduced demand for products and",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 15,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4765522034762462
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "negative content or experiences; bias and discrimination; and online safety and protection of minors; among other issues. While the Company is committed to\ndeveloping and deploying artificial intelligence responsibly, the Company may be unsuccessful in identifying or resolving all potential issues and failures before\nthey arise. As a result, the Company could be exposed to reputational and competitive harm, regulatory action, legal liability, and other material adverse effects\nto its business, results of operations, financial condition and stock price.\nThe Company’s net sales and gross margins are subject to volatility and downward pressure due to a variety of factors.\nThe Company’s gross margins vary significantly across its products, services, geographic segments and distribution channels and can change over time. The\nCompany’s net sales and gross margins are subject to volatility and downward pressure due to a variety of factors, including: industry-wide supply constraints",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 88,
+                            "lines": {
+                              "from": 8,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.47353320970674134
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105830045,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 7,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "none",
+                      "filters_applied": [
+                        "ticker"
+                      ],
+                      "items": []
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105829819,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>"
+  }
+}

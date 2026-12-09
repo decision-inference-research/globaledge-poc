@@ -1,0 +1,909 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.546Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: agent tool call 5",
+  "execution": {
+    "id": "17",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:17:07.997Z",
+    "stoppedAt": "2026-12-01T06:17:08.258Z",
+    "wall_ms": 261,
+    "storedAt": "db",
+    "raw_json_size_bytes": 40761,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105828004,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 0,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "Tesla risks regulatory approval autonomous driving FSD software technology execution safety product liability",
+                      "ticker": "TSLA",
+                      "section": ""
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105828007,
+            "executionTime": 243,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "Tesla risks regulatory approval autonomous driving FSD software technology execution safety product liability"
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105828004,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 247,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "order Tesla to (1) cease using the term “Full Self-Driving Capability” (FSD Capability), (2) cease the sale and activation of FSD Capability and deactivate FSD\nCapability on Tesla vehicles, and (3) provide certain notices to consumers about proposed court-findings about the accuracy of the use of the terms Autopilot\nand FSD Capability. Tesla opposed the motion. On September 30, 2023, the Court denied the request for a preliminary injunction, compelled four of five\nplaintiffs to arbitration, and dismissed the claims of the fifth plaintiff with leave to amend the complaint. On October 31, 2023, the remaining plaintiff filed an\namended complaint, which Tesla moved to dismiss, and on May 15, 2024, the Court granted in part and denied in part Tesla’s motion. On May 6, 2025, the\nplaintiff filed a motion for class certification, which Tesla opposed, and on August 18, 2025, the Court certified a limited class comprised of California",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 9,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5962168808821625
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "risks to our global supply chain and cost structure which could have a meaningfully adverse impact on demand for our products and our profitability. The\ncurrent tariff regime will have a relatively larger impact on our energy generation and storage business compared to our automotive business. While we\nprepare for near-term challenges to our business under current policies, we are focused on long-term growth opportunities as we continue to make prudent\ninvestments.\nIn 2026, we produced approximately 408 thousand consumer vehicles and delivered approximately 358 thousand consumer vehicles through the first\nquarter. We are focused on profitable growth, further improving and deploying our FSD (Supervised) capabilities, including future autonomous capabilities\nthrough our purpose-built Robotaxi product, Cybercab, advancing our battery and AI compute technologies, vertically integrating and localizing our supply",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 116,
+                            "lines": {
+                              "from": 11,
+                              "to": 17
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5792827037460111
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "damages and other relief on behalf of persons who purchased Tesla stock between April 19, 2023, and June 22, 2025. The plaintiffs filed an amended\ncomplaint on February 17, 2026, and Tesla moved to dismiss the amended complaint on April 20, 2026.\nThe Company intends to vigorously defend itself in these matters; however, we cannot predict the outcome or impact. We are unable to reasonably\nestimate the possible loss or range of loss, if any, associated with these claims, unless noted.\nBenavides v. Tesla, Inc.\nOn August 1, 2025, a jury in the U.S. District Court for the Southern District of Florida reached a verdict in a product liability trial relating to certain\nallegations regarding the use of our Autopilot technology in a 2019 accident that resulted in a fatality and injuries. The jury awarded $129 million in total\ncompensatory damages, finding the driver 67% at fault and the Company 33% at fault. The jury also awarded $200 million in punitive damages. On",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 22,
+                              "to": 29
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5689564049865311
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "consumers who are not subject to an arbitration agreement. On September 1, 2025, Tesla filed a petition in the United States Court of Appeals for the Ninth\nCircuit for permission to appeal the class certification order, and on December 18, 2025, the Ninth Circuit granted Tesla’s petition. On January 5, 2026, the\ndistrict court stayed the case pending resolution of the proceedings before the Ninth Circuit. Tesla filed its opening brief in the Ninth Circuit on March 12,\n2026, and the plaintiff filed a response brief on April 13, 2026.\nOn August 4, 2025, a proposed class action was filed in the U.S. District Court Western District of Texas against Tesla, Inc., Elon Musk, and certain\ncurrent and former Company executives. The complaint alleges that the defendants violated federal securities laws through alleged material\nmisrepresentations in public filings regarding the effectiveness of Autopilot, Full-Self Driving (Supervised), and Robotaxi. The complaint seeks monetary",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 15,
+                              "to": 21
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.552151614671055
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nITEM 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nThe following discussion and analysis should be read in conjunction with the consolidated financial statements and the related notes included elsewhere\nin this Quarterly Report on Form 10-Q.\nOverview\nWe are focused on bringing artificial intelligence into the real world, through products and services like FSD (Supervised) and Robotaxi, as well as\nworking to develop and commercialize AI robots (including Optimus). We intend to leverage our current operations, in which we design, develop,\nmanufacture, sell and lease high-performance fully electric vehicles and energy generation and storage systems that increasingly deliver AI-related and\nenhanced software and services to our customers, to achieve that objective.\nAs a result of rapidly evolving trade and fiscal policy and geopolitical conflicts, uncertainty in the automotive and energy markets continues, posing",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 116,
+                            "lines": {
+                              "from": 1,
+                              "to": 10
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5424795565009006
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nOther Litigation Related to Our Products and Services\nWe are also subject to various lawsuits that seek monetary and other injunctive relief. These lawsuits include proposed class actions and other\nconsumer claims that allege, among other things, purported defects and misrepresentations related to our products and services. For example, on September\n14, 2022, a proposed class action was filed against Tesla, Inc. and related entities in the U.S. District Court for the Northern District of California, alleging\nvarious claims about the Company’s driver assistance technology systems under state and federal law. This case was later consolidated with several other\nproposed class actions, and a Consolidated Amended Complaint was filed on October 28, 2022, which seeks damages and other relief on behalf of all persons\nwho purchased or leased from Tesla between January 1, 2016, to the present. On March 22, 2023, the plaintiffs filed a motion for a preliminary injunction to",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5359408405280829
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Milestone # \tOperational Milestones (3)\n1 \t20 million Tesla vehicles delivered\n2 \t10 million active FSD subscriptions\n3 \t1 million bots delivered\n4 \t1 million Robotaxis in commercial operation\n5 \t$50 billion of Adjusted EBITDA\n6 \t$80 billion of Adjusted EBITDA\n7 \t$130 billion of Adjusted EBITDA\n8 \t$210 billion of Adjusted EBITDA\n9 \t$300 billion of Adjusted EBITDA\n10 \t$400 billion of Adjusted EBITDA (4)\n11 \t$400 billion of Adjusted EBITDA (4)\n12 \t$400 billion of Adjusted EBITDA (4)\n(3) \tAdjusted EBITDA is defined as net income (loss) attributable to common stockholders before interest expense, provision (benefit) for income taxes,\ndepreciation, amortization and impairment, stock-based compensation and digital assets gains and losses for the four consecutive quarters that\nimmediately precede such determination date.\n(4) \tMeeting the last three Adjusted EBITDA operational milestones requires achieving Adjusted EBITDA of $400 billion in three non-overlapping periods,",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 108,
+                            "lines": {
+                              "from": 32,
+                              "to": 48
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5316139825713486
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "accompanying notes.\nRevenue Recognition\nRevenue by source\nThe following table disaggregates our revenue by major source (in millions):\nThree Months Ended March 31,\n2026 \t2025\nAutomotive sales \t$ \t15,473 $ \t12,925\nAutomotive regulatory credits \t380 \t595\nEnergy generation and storage sales \t2,305 \t2,621\nServices and other \t3,745 \t2,638\nTotal revenues from sales and services \t21,903 \t18,779\nAutomotive leasing \t381 \t447\nEnergy generation and storage leasing \t103 \t109\nTotal revenues \t$ \t22,387 $ \t19,335\nAutomotive Segment\nAutomotive Sales\nDeferred revenue related to internet connectivity, access to our Full Self-Driving (“FSD”) (Supervised) features and their ongoing maintenance, free\nSupercharging programs and over-the-air software updates primarily on automotive sales amounted to $4.00 billion and $3.87 billion as of March 31, 2026\nand December 31, 2025, respectively.\n9",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 97,
+                            "lines": {
+                              "from": 20,
+                              "to": 39
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5113063757146827
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nCertain Investigations and Other Matters\nWe regularly receive requests for information, including subpoenas, from regulators and governmental authorities such as the National Highway Traffic\nSafety Administration, the National Transportation Safety Board, the SEC, the Department of Justice (“DOJ”), and various local, state, federal, and\ninternational agencies. The ongoing requests for information include topics such as operations, technology (e.g., vehicle functionality, vehicle incidents,\nAutopilot and FSD Capability and Robotaxi), compliance, finance, data privacy, and other matters related to Tesla’s business, its personnel, and related\nparties. We routinely cooperate with such formal and informal requests for information, investigations, and other inquiries. To our knowledge no government\nagency in any ongoing investigation has concluded that any wrongdoing occurred. We cannot predict the outcome or impact of any ongoing matters. Should",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 113,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5030233042295807
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "California Civil Rights Department (“CRD,” formerly “DFEH”) filed a civil complaint against Tesla in Alameda County, California Superior Court, alleging\nsystemic race discrimination, hostile work environment and pay equity claims, among others. CRD’s amended complaint seeks monetary damages and\ninjunctive relief. The trial is currently set for July 20, 2026. Additionally, on June 1, 2022, the Equal Employment Opportunity Commission (“EEOC”) issued a\ncause finding against Tesla that closely parallels the CRD’s allegations. On September 28, 2023, the EEOC filed a civil complaint against Tesla in the United\nStates District Court for the Northern District of California asserting claims for race harassment and retaliation and seeking, among other things, monetary\nand injunctive relief. The case is in discovery with no trial date set. In another matter, on November 13, 2017, a putative class action was filed against Tesla",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 30,
+                              "to": 35
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.49920393521628414
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nManagement Opportunities, Challenges and Uncertainties and 2026 Outlook\nAutomotive and AI Enabled Products—Production\nWe are focused on growing and optimizing our manufacturing capacity, which includes capacity for manufacturing newer vehicle models and future\nvehicles utilizing aspects of our next generation platform, while maximizing production rate and efficiency at our Gigafactories. The next phase of production\ngrowth will be initiated by advances in autonomy and the introduction of new products, including those built on our next generation vehicle platform, as well\nas our ability to efficiently manufacture our own cells that we are developing to have high-volume output, lower capital and production costs and longer\nrange. In the first quarter of 2026, we made significant progress towards these objectives as we began pilot production of Cybercab, as well as ramps across",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.49670220349961813
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nNote 14 – Subsequent Events\nIn April 2026, the Company entered into an agreement to acquire an AI hardware company for up to $2.00 billion in Tesla common stock and equity\nawards, of which approximately $1.8 billion is subject to certain service conditions and/or performance milestones dependent on the successful deployment of\nthe company's technology.\n27",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 115,
+                            "lines": {
+                              "from": 1,
+                              "to": 6
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.49432085907806533
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "restrictions may impact our global supply chain cost structure and availability, affecting not only vehicle production, but also facility expansions. Moreover,\nwe have set ambitious technological targets with our plans for battery cells as well as for iterative manufacturing and design improvements for our vehicles.\nAutomotive and AI Enabled Products—Demand, Sales and Deliveries and Supporting Infrastructure\nOur cost reduction efforts, cost innovation strategies, and additional localized procurement and manufacturing are key to our vehicles’ affordability and\nhave allowed us to competitively price our vehicles. We will also continue to generate demand by improving our vehicles’ performance and functionality,\nincluding through product offerings and features utilizing artificial intelligence such as FSD (Supervised) and other software, and delivering new vehicles and",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 117,
+                            "lines": {
+                              "from": 15,
+                              "to": 20
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4868246434503666
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "hardware or software products and services. Defects can also exist in components and products the Company purchases from third parties. Component defects\ncould make the Company’s products unsafe and create a risk of environmental or property damage and personal injury. These risks may increase as the\nCompany’s products are introduced into specialized applications, including health. In addition, the Company’s service offerings can have quality issues and from\ntime to time experience outages, service slowdowns or errors. As a result, from time to time the Company’s services have not performed as anticipated and may\nnot meet user expectations. The Company’s products and services may also be used in unintended ways, or in a manner that its users allege is harmful. The\nintroduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 9,
+                              "to": 14
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.48659848901832115
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "TESLA, INC.\nFORM 10-Q FOR THE QUARTER ENDED MARCH 31, 2026\nINDEX\nPage\nPART I. FINANCIAL INFORMATION\nItem 1. \tFinancial Statements \t4\nConsolidated Balance Sheets \t4\nConsolidated Statements of Operations \t5\nConsolidated Statements of Comprehensive Income \t6\nConsolidated Statements of Redeemable Noncontrolling Interests and Equity \t7\nConsolidated Statements of Cash Flows \t8\nNotes to Consolidated Financial Statements \t9\nItem 2. \tManagement's Discussion and Analysis of Financial Condition and Results of Operations \t28\nItem 3. \tQuantitative and Qualitative Disclosures about Market Risk \t36\nItem 4. \tControls and Procedures \t36\nPART II. OTHER INFORMATION\nItem 1. \tLegal Proceedings \t37\nItem 1A. \tRisk Factors \t37\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t37\nItem 3. \tDefaults Upon Senior Securities \t37\nItem 4. \tMine Safety Disclosures \t37\nItem 5. \tOther Information \t37\nItem 6. \tExhibits \t39\nSignatures \t40\n1",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 90,
+                            "lines": {
+                              "from": 1,
+                              "to": 25
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4825171002852026
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105828252,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 6,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "found",
+                      "filters_applied": [
+                        "ticker"
+                      ],
+                      "items": [
+                        {
+                          "chunk_id": "filing:112:9",
+                          "chunk_text": "[filing:112:9 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]\norder Tesla to (1) cease using the term “Full Self-Driving Capability” (FSD Capability), (2) cease the sale and activation of FSD Capability and deactivate FSD Capability on Tesla vehicles, and (3) provide certain notices to consumers about proposed court-findings about the accuracy of the use of the terms Autopilot and FSD Capability. Tesla opposed the motion. On September 30, 2023, the Court denied the request for a preliminary injunction, compelled four of five plaintiffs to arbitration, and dismissed the claims of the fifth plaintiff with leave to amend the complaint. On October 31, 2023, the remaining plaintiff filed an amended complaint, which Tesla moved to dismiss, and on May 15, 2024, the Court granted in part and denied in part Tesla’s motion. On May 6, 2025, the plaintiff filed a motion for class certification, which Tesla opposed, and on August 18, 2025, the Court certified a limited class comprised of California",
+                          "score": 0.5962168808821625,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 112,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:116:11",
+                          "chunk_text": "[filing:116:11 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 116]\nrisks to our global supply chain and cost structure which could have a meaningfully adverse impact on demand for our products and our profitability. The current tariff regime will have a relatively larger impact on our energy generation and storage business compared to our automotive business. While we prepare for near-term challenges to our business under current policies, we are focused on long-term growth opportunities as we continue to make prudent investments. In 2026, we produced approximately 408 thousand consumer vehicles and delivered approximately 358 thousand consumer vehicles through the first quarter. We are focused on profitable growth, further improving and deploying our FSD (Supervised) capabilities, including future autonomous capabilities through our purpose-built Robotaxi product, Cybercab, advancing our battery and AI compute technologies, vertically integrating and localizing our supply",
+                          "score": 0.5792827037460111,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 116,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:112:22",
+                          "chunk_text": "[filing:112:22 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]\ndamages and other relief on behalf of persons who purchased Tesla stock between April 19, 2023, and June 22, 2025. The plaintiffs filed an amended complaint on February 17, 2026, and Tesla moved to dismiss the amended complaint on April 20, 2026. The Company intends to vigorously defend itself in these matters; however, we cannot predict the outcome or impact. We are unable to reasonably estimate the possible loss or range of loss, if any, associated with these claims, unless noted. Benavides v. Tesla, Inc. On August 1, 2025, a jury in the U.S. District Court for the Southern District of Florida reached a verdict in a product liability trial relating to certain allegations regarding the use of our Autopilot technology in a 2019 accident that resulted in a fatality and injuries. The jury awarded $129 million in total compensatory damages, finding the driver 67% at fault and the Company 33% at fault. The jury also awarded $200 million in punitive damages. On",
+                          "score": 0.5689564049865311,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 112,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:112:15",
+                          "chunk_text": "[filing:112:15 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 112]\nconsumers who are not subject to an arbitration agreement. On September 1, 2025, Tesla filed a petition in the United States Court of Appeals for the Ninth Circuit for permission to appeal the class certification order, and on December 18, 2025, the Ninth Circuit granted Tesla’s petition. On January 5, 2026, the district court stayed the case pending resolution of the proceedings before the Ninth Circuit. Tesla filed its opening brief in the Ninth Circuit on March 12, 2026, and the plaintiff filed a response brief on April 13, 2026. On August 4, 2025, a proposed class action was filed in the U.S. District Court Western District of Texas against Tesla, Inc., Elon Musk, and certain current and former Company executives. The complaint alleges that the defendants violated federal securities laws through alleged material misrepresentations in public filings regarding the effectiveness of Autopilot, Full-Self Driving (Supervised), and Robotaxi. The complaint seeks monetary",
+                          "score": 0.552151614671055,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 112,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:116:1",
+                          "chunk_text": "[filing:116:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 116]\nTable of Contents ITEM 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS The following discussion and analysis should be read in conjunction with the consolidated financial statements and the related notes included elsewhere in this Quarterly Report on Form 10-Q. Overview We are focused on bringing artificial intelligence into the real world, through products and services like FSD (Supervised) and Robotaxi, as well as working to develop and commercialize AI robots (including Optimus). We intend to leverage our current operations, in which we design, develop, manufacture, sell and lease high-performance fully electric vehicles and energy generation and storage systems that increasingly deliver AI-related and enhanced software and services to our customers, to achieve that objective. As a result of rapidly evolving trade and fiscal policy and geopolitical conflicts, uncertainty in the automotive and energy markets continues, posing",
+                          "score": 0.5424795565009006,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 116,
+                          "url": null,
+                          "is_sample": true
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105828003,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>"
+  }
+}

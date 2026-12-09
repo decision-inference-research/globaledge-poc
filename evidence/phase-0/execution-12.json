@@ -1,0 +1,908 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.541Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: raw question",
+  "execution": {
+    "id": "12",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:17:00.702Z",
+    "stoppedAt": "2026-12-01T06:17:00.954Z",
+    "wall_ms": 252,
+    "storedAt": "db",
+    "raw_json_size_bytes": 40222,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105820706,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 1,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "What risk factors does Tesla describe? Cite the chunk_id for each point.",
+                      "ticker": "",
+                      "section": ""
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105820709,
+            "executionTime": 236,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "What risk factors does Tesla describe? Cite the chunk_id for each point."
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105820707,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 239,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "TESLA, INC.\nFORM 10-Q FOR THE QUARTER ENDED MARCH 31, 2026\nINDEX\nPage\nPART I. FINANCIAL INFORMATION\nItem 1. \tFinancial Statements \t4\nConsolidated Balance Sheets \t4\nConsolidated Statements of Operations \t5\nConsolidated Statements of Comprehensive Income \t6\nConsolidated Statements of Redeemable Noncontrolling Interests and Equity \t7\nConsolidated Statements of Cash Flows \t8\nNotes to Consolidated Financial Statements \t9\nItem 2. \tManagement's Discussion and Analysis of Financial Condition and Results of Operations \t28\nItem 3. \tQuantitative and Qualitative Disclosures about Market Risk \t36\nItem 4. \tControls and Procedures \t36\nPART II. OTHER INFORMATION\nItem 1. \tLegal Proceedings \t37\nItem 1A. \tRisk Factors \t37\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t37\nItem 3. \tDefaults Upon Senior Securities \t37\nItem 4. \tMine Safety Disclosures \t37\nItem 5. \tOther Information \t37\nItem 6. \tExhibits \t39\nSignatures \t40\n1",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 90,
+                            "lines": {
+                              "from": 1,
+                              "to": 25
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.49891722846989034
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\nx \tQUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\no \tTRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _________ to _________\nCommission File Number: 001-34756\nTesla, Inc.\n(Exact name of registrant as specified in its charter)\nTexas \t91-2197729\n(State or other jurisdiction of\nincorporation or organization)\n(I.R.S. Employer\nIdentification No.)\n1 Tesla Road\nAustin, Texas \t78725\n(Address of principal executive offices) \t(Zip Code)\n(512) 516-8177\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading Symbol(s) \tName of each exchange on which registered\nCommon stock \tTSLA \tThe Nasdaq Global Select Market",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 89,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.43872917817008916
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nPART I. FINANCIAL INFORMATION\nITEM 1. FINANCIAL STATEMENTS\nTesla, Inc.\nConsolidated Balance Sheets\n(in millions, except per share data)\n(unaudited)\nMarch 31,\n2026\nDecember 31,\n2025\nAssets\nCurrent assets\nCash and cash equivalents \t$ \t16,603 $ \t16,513\nShort-term investments \t28,140 \t27,546\nAccounts receivable, net \t3,959 \t4,576\nInventory \t14,434 \t12,392\nPrepaid expenses and other current assets \t6,612 \t7,615\nTotal current assets \t69,748 \t68,642\nOperating lease vehicles, net \t4,530 \t4,912\nEnergy generation and storage systems, net \t4,565 \t4,604\nProperty, plant and equipment, net \t43,213 \t40,643\nOperating lease right-of-use assets \t6,332 \t6,027\nDigital assets \t786 \t1,008\nDeferred tax assets \t7,060 \t6,925\nOther non-current assets \t7,490 \t5,045\nTotal assets \t$ \t143,724 $ \t137,806\nLiabilities\nCurrent liabilities\nAccounts payable \t$ \t14,696 $ \t13,371\nAccrued liabilities and other \t14,554 \t13,279\nDeferred revenue \t3,441 \t3,424",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 92,
+                            "lines": {
+                              "from": 1,
+                              "to": 32
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4242787013438494
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nCertain Investigations and Other Matters\nWe regularly receive requests for information, including subpoenas, from regulators and governmental authorities such as the National Highway Traffic\nSafety Administration, the National Transportation Safety Board, the SEC, the Department of Justice (“DOJ”), and various local, state, federal, and\ninternational agencies. The ongoing requests for information include topics such as operations, technology (e.g., vehicle functionality, vehicle incidents,\nAutopilot and FSD Capability and Robotaxi), compliance, finance, data privacy, and other matters related to Tesla’s business, its personnel, and related\nparties. We routinely cooperate with such formal and informal requests for information, investigations, and other inquiries. To our knowledge no government\nagency in any ongoing investigation has concluded that any wrongdoing occurred. We cannot predict the outcome or impact of any ongoing matters. Should",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 113,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4221521556073161
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Item 1A. Risk Factors\nThe Company’s business, reputation, results of operations, financial condition and stock price can be materially and adversely affected by a number of factors,\nwhether currently known or unknown, including those described in Part I, Item 1A of the 2025 Form 10-K under the heading “Risk Factors.” Except as set forth\nbelow, there have been no material changes to the Company’s risk factors since the 2025 Form 10-K.\nThe Company’s products and services may be affected from time to time by design and manufacturing defects that could materially adversely affect\nthe Company’s business and result in harm to the Company’s reputation.\nThe Company offers complex hardware and software products and services that can be affected by design and manufacturing defects. Sophisticated operating\nsystem software and applications, such as those offered by the Company, often have issues that can unexpectedly interfere with the intended operation of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.42150233089928013
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nTesla, Inc.\nConsolidated Statements of Comprehensive Income\n(in millions)\n(unaudited)\nThree Months Ended March 31,\n2026 \t2025\nNet income \t$ \t491 $ \t420\nOther comprehensive (loss) income:\nForeign currency translation adjustment \t(17) \t251\nUnrealized net loss on short-term investments, net of tax \t(10) \t(5)\nTotal other comprehensive (loss) income: \t(27) \t246\nComprehensive income \t464 \t666\nLess: Comprehensive income attributable to noncontrolling interests and redeemable noncontrolling interests\nin subsidiaries \t14 \t11\nComprehensive income attributable to common stockholders \t$ \t450 $ \t655\nThe accompanying notes are an integral part of these consolidated financial statements.\n6",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 94,
+                            "lines": {
+                              "from": 1,
+                              "to": 18
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.41263444278548517
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Factors that could cause or contribute to such differences include, but are not limited to, those discussed in this Quarterly Report on Form 10-Q;\nthe risks discussed in Part I, Item 1A, \"Risk Factors\" in our Annual Report on Form 10-K for the fiscal year ended December 31, 2025, as\nupdated in this Quarterly Report on Form 10-Q; and the trends discussed in Part II, Item 7, \"Management's Discussion and Analysis of Financial\nCondition and Results of Operations\" in our Annual Report on Form 10-K for the fiscal year ended December 31, 2025; and those discussed in\nother documents we file with the SEC. We undertake no obligation to revise or publicly release the results of any revision to these forward-\nlooking statements, except as required by law. Given these risks and uncertainties, readers are cautioned not to place undue reliance on such\nforward-looking statements.",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 4,
+                            "lines": {
+                              "from": 16,
+                              "to": 22
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.41212197246771715
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nTesla, Inc.\nNotes to Consolidated Financial Statements\n(unaudited)\nNote 1 – Summary of Significant Accounting Policies\nUnaudited Interim Financial Statements\nThe consolidated financial statements of Tesla, Inc. (“Tesla”, the “Company”, “we”, “us” or “our”), including the consolidated balance sheet as of\nMarch 31, 2026, the consolidated statements of operations, the consolidated statements of comprehensive income, the consolidated statements of\nredeemable noncontrolling interests and equity, and the consolidated statements of cash flows for the three months ended March 31, 2026 and 2025, as well\nas other information disclosed in the accompanying notes, are unaudited. The consolidated balance sheet as of December 31, 2025 was derived from the\naudited consolidated financial statements as of that date. The interim consolidated financial statements and the accompanying notes should be read in",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 97,
+                            "lines": {
+                              "from": 1,
+                              "to": 11
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.41193392543385676
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "by our management. As of March 31, 2026, we determined that the operational milestone involving the delivery of 20 million Tesla vehicles, is probable over\nthe term of the award based on our current assumptions.\nOnce an operational milestone is considered probable of achievement, stock-based compensation expense associated with the tranche will be\nrecognized over the relevant Post-Milestone Service Period, which is based on the expected achievement date of the operational milestone. By design of this\naward, the recognition period will be approximately 7.5 or 10 years from the 2025 CEO Performance Award Accounting Grant Date. Stock-based\ncompensation expense associated with this award is recorded as Selling, general and administrative expense on our consolidated statement of operations.\nAs of March 31, 2026, based on our current estimate of the achievement date, we had unrecognized stock-based compensation expense of $9.97 billion",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 109,
+                            "lines": {
+                              "from": 20,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.4013759909437343
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nNote 14 – Subsequent Events\nIn April 2026, the Company entered into an agreement to acquire an AI hardware company for up to $2.00 billion in Tesla common stock and equity\nawards, of which approximately $1.8 billion is subject to certain service conditions and/or performance milestones dependent on the successful deployment of\nthe company's technology.\n27",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 115,
+                            "lines": {
+                              "from": 1,
+                              "to": 6
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.401156737873885
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "damages and other relief on behalf of persons who purchased Tesla stock between April 19, 2023, and June 22, 2025. The plaintiffs filed an amended\ncomplaint on February 17, 2026, and Tesla moved to dismiss the amended complaint on April 20, 2026.\nThe Company intends to vigorously defend itself in these matters; however, we cannot predict the outcome or impact. We are unable to reasonably\nestimate the possible loss or range of loss, if any, associated with these claims, unless noted.\nBenavides v. Tesla, Inc.\nOn August 1, 2025, a jury in the U.S. District Court for the Southern District of Florida reached a verdict in a product liability trial relating to certain\nallegations regarding the use of our Autopilot technology in a 2019 accident that resulted in a fatality and injuries. The jury awarded $129 million in total\ncompensatory damages, finding the driver 67% at fault and the Company 33% at fault. The jury also awarded $200 million in punitive damages. On",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 112,
+                            "lines": {
+                              "from": 22,
+                              "to": 29
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.3975083536990077
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "regarding topics involving Elon Musk and others, X Corp. (formerly Twitter) and xAI. These suits asserted various claims, including breach of fiduciary duty\nand breach of contract, and sought unspecified damages and other relief. On August 6, 2024, the plaintiffs in these three actions moved to consolidate the\nmatters into a single case. The Court consolidated two of the three cases. Tesla and the directors filed motions to dismiss, and oral argument on those\nmotions occurred on October 22, 2025. On April 2, 2026, these cases were reassigned to a different judge. On April 13, 2026, the Court granted Tesla’s\nmotions to dismiss and dismissed the cases.\nLitigation and Investigations Relating to Alleged Discrimination and Harassment\nWe are also subject to various lawsuits that assert claims related to alleged discrimination and harassment. For example, on February 9, 2022, the",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 111,
+                            "lines": {
+                              "from": 23,
+                              "to": 29
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.396585223088561
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nAs previously disclosed and upon receiving the applicable regulatory approvals, the Company invested $2.00 billion in SpaceX common stock (formerly\na preferred share investment in xAI) representing an ownership interest of less than 1% in March 2026. We have determined that under the applicable\naccounting standards, we are presumed to have significant influence over SpaceX and as such, we account for this investment using the equity method of\naccounting. Refer to Note 1,\nSummary of Significant Accounting Policies, regarding the fair value policy election in relation to the equity investment.\nNote 13 – Segment Reporting and Information about Geographic Areas\nWe have two operating and reportable segments: (i) automotive and (ii) energy generation and storage. The following table presents revenues, cost of\nrevenues and gross profit by reportable segment (in millions):\nThree Months Ended March 31,\n2026 \t2025\nAutomotive segment\nRevenues \t$ \t19,979 $ \t16,605",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 114,
+                            "lines": {
+                              "from": 1,
+                              "to": 13
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.3945265826715516
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Milestone # \tOperational Milestones (3)\n1 \t20 million Tesla vehicles delivered\n2 \t10 million active FSD subscriptions\n3 \t1 million bots delivered\n4 \t1 million Robotaxis in commercial operation\n5 \t$50 billion of Adjusted EBITDA\n6 \t$80 billion of Adjusted EBITDA\n7 \t$130 billion of Adjusted EBITDA\n8 \t$210 billion of Adjusted EBITDA\n9 \t$300 billion of Adjusted EBITDA\n10 \t$400 billion of Adjusted EBITDA (4)\n11 \t$400 billion of Adjusted EBITDA (4)\n12 \t$400 billion of Adjusted EBITDA (4)\n(3) \tAdjusted EBITDA is defined as net income (loss) attributable to common stockholders before interest expense, provision (benefit) for income taxes,\ndepreciation, amortization and impairment, stock-based compensation and digital assets gains and losses for the four consecutive quarters that\nimmediately precede such determination date.\n(4) \tMeeting the last three Adjusted EBITDA operational milestones requires achieving Adjusted EBITDA of $400 billion in three non-overlapping periods,",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 108,
+                            "lines": {
+                              "from": 32,
+                              "to": 48
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.39411958272405
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Apple Inc.\nForm 10-Q\nFor the Fiscal Quarter Ended March 28, 2026\nTABLE OF CONTENTS\nPage\nPart I\nItem 1. \tFinancial Statements \t1\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t13\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t19\nItem 4. \tControls and Procedures \t19\nPart II\nItem 1. \tLegal Proceedings \t20\nItem 1A. \tRisk Factors \t21\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t24\nItem 3. \tDefaults Upon Senior Securities \t25\nItem 4. \tMine Safety Disclosures \t25\nItem 5. \tOther Information \t25\nItem 6. \tExhibits \t25",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 64,
+                            "lines": {
+                              "from": 1,
+                              "to": 18
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.392893255345936
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105820946,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 8,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "found",
+                      "filters_applied": [],
+                      "items": [
+                        {
+                          "chunk_id": "filing:90:1",
+                          "chunk_text": "[filing:90:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 90]\nTESLA, INC. FORM 10-Q FOR THE QUARTER ENDED MARCH 31, 2026 INDEX Page PART I. FINANCIAL INFORMATION Item 1. Financial Statements 4 Consolidated Balance Sheets 4 Consolidated Statements of Operations 5 Consolidated Statements of Comprehensive Income 6 Consolidated Statements of Redeemable Noncontrolling Interests and Equity 7 Consolidated Statements of Cash Flows 8 Notes to Consolidated Financial Statements 9 Item 2. Management's Discussion and Analysis of Financial Condition and Results of Operations 28 Item 3. Quantitative and Qualitative Disclosures about Market Risk 36 Item 4. Controls and Procedures 36 PART II. OTHER INFORMATION Item 1. Legal Proceedings 37 Item 1A. Risk Factors 37 Item 2. Unregistered Sales of Equity Securities and Use of Proceeds 37 Item 3. Defaults Upon Senior Securities 37 Item 4. Mine Safety Disclosures 37 Item 5. Other Information 37 Item 6. Exhibits 39 Signatures 40 1",
+                          "score": 0.49891722846989034,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 90,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:89:1",
+                          "chunk_text": "[filing:89:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 89]\nUNITED STATES SECURITIES AND EXCHANGE COMMISSION Washington, D.C. 20549 FORM 10-Q (Mark One) x QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the quarterly period ended March 31, 2026 OR o TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the transition period from _________ to _________ Commission File Number: 001-34756 Tesla, Inc. (Exact name of registrant as specified in its charter) Texas 91-2197729 (State or other jurisdiction of incorporation or organization) (I.R.S. Employer Identification No.) 1 Tesla Road Austin, Texas 78725 (Address of principal executive offices) (Zip Code) (512) 516-8177 (Registrant’s telephone number, including area code) Securities registered pursuant to Section 12(b) of the Act: Title of each class Trading Symbol(s) Name of each exchange on which registered Common stock TSLA The Nasdaq Global Select Market",
+                          "score": 0.43872917817008916,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 89,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:92:1",
+                          "chunk_text": "[filing:92:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 92]\nTable of Contents PART I. FINANCIAL INFORMATION ITEM 1. FINANCIAL STATEMENTS Tesla, Inc. Consolidated Balance Sheets (in millions, except per share data) (unaudited) March 31, 2026 December 31, 2025 Assets Current assets Cash and cash equivalents $ 16,603 $ 16,513 Short-term investments 28,140 27,546 Accounts receivable, net 3,959 4,576 Inventory 14,434 12,392 Prepaid expenses and other current assets 6,612 7,615 Total current assets 69,748 68,642 Operating lease vehicles, net 4,530 4,912 Energy generation and storage systems, net 4,565 4,604 Property, plant and equipment, net 43,213 40,643 Operating lease right-of-use assets 6,332 6,027 Digital assets 786 1,008 Deferred tax assets 7,060 6,925 Other non-current assets 7,490 5,045 Total assets $ 143,724 $ 137,806 Liabilities Current liabilities Accounts payable $ 14,696 $ 13,371 Accrued liabilities and other 14,554 13,279 Deferred revenue 3,441 3,424",
+                          "score": 0.4242787013438494,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 92,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:113:1",
+                          "chunk_text": "[filing:113:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 113]\nTable of Contents Certain Investigations and Other Matters We regularly receive requests for information, including subpoenas, from regulators and governmental authorities such as the National Highway Traffic Safety Administration, the National Transportation Safety Board, the SEC, the Department of Justice (“DOJ”), and various local, state, federal, and international agencies. The ongoing requests for information include topics such as operations, technology (e.g., vehicle functionality, vehicle incidents, Autopilot and FSD Capability and Robotaxi), compliance, finance, data privacy, and other matters related to Tesla’s business, its personnel, and related parties. We routinely cooperate with such formal and informal requests for information, investigations, and other inquiries. To our knowledge no government agency in any ongoing investigation has concluded that any wrongdoing occurred. We cannot predict the outcome or impact of any ongoing matters. Should",
+                          "score": 0.4221521556073161,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 113,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:85:1",
+                          "chunk_text": "[filing:85:1 | Apple Inc. | 10-Q period ended 2026-03-28 | PDF page 85]\nItem 1A. Risk Factors\nThe Company’s business, reputation, results of operations, financial condition and stock price can be materially and adversely affected by a number of factors,\nwhether currently known or unknown, including those described in Part I, Item 1A of the 2025 Form 10-K under the heading “Risk Factors.” Except as set forth\nbelow, there have been no material changes to the Company’s risk factors since the 2025 Form 10-K.\nThe Company’s products and services may be affected from time to time by design and manufacturing defects that could materially adversely affect\nthe Company’s business and result in harm to the Company’s reputation.\nThe Company offers complex hardware and software products and services that can be affected by design and manufacturing defects. Sophisticated operating\nsystem software and applications, such as those offered by the Company, often have issues that can unexpectedly interfere with the intended operation of",
+                          "score": 0.42150233089928013,
+                          "source_type": "filing",
+                          "company": "Apple Inc.",
+                          "ticker": "AAPL",
+                          "title": "Apple Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-28",
+                          "filing_page_pdf": 85,
+                          "url": null,
+                          "is_sample": true
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105820706,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>",
+    "rootExecutionMode": "manual"
+  }
+}

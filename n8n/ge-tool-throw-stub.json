@@ -1,0 +1,90 @@
+{
+  "name": "GE · tool throw stub (temporary)",
+  "nodes": [
+    {
+      "id": "cff2fd8c-1cfd-4dd6-be8b-02ca519fef8d",
+      "name": "When Called",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        120,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "operation",
+              "type": "string"
+            },
+            {
+              "name": "tickers",
+              "type": "string"
+            },
+            {
+              "name": "date_from",
+              "type": "string"
+            },
+            {
+              "name": "date_to",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "952faa0e-44bc-4a7c-826a-806e9ba1d821",
+      "name": "Throw Price Tool Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "throw new Error('stub failure');"
+      }
+    },
+    {
+      "id": "ef0d5ec9-b977-4e9c-b007-b93f5829839e",
+      "name": "Workflow Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        20
+      ],
+      "parameters": {
+        "height": 210,
+        "width": 610,
+        "content": "## Price throw stub · HQ#66\nInput: `get_prices` arguments. Output: an exception. Temporary for T08."
+      }
+    }
+  ],
+  "connections": {
+    "When Called": {
+      "main": [
+        [
+          {
+            "node": "Throw Price Tool Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "availableInMCP": true
+  },
+  "id": "ZVLhGK8adcSCoAAQ",
+  "versionId": "f1b8211b-74ce-4376-936d-1d3d09c9218a",
+  "active": true
+}

@@ -1,0 +1,910 @@
+{
+  "archive_schema": "globaledge-poc/phase-0-sanitized-execution/v1",
+  "archived_at_utc": "2026-12-07T04:07:33.547Z",
+  "source_instance": {
+    "n8n_version": "3.4.0-rc",
+    "endpoint": "http://127.0.0.1:5679",
+    "db_read_mode": "readOnly"
+  },
+  "phase0_role": "probe child run: exact replay 1",
+  "execution": {
+    "id": "19",
+    "workflowId": "Dq0nqzy5pCwfYC9W",
+    "workflowName": "GE · phase 0 search probe (HQ#73, temporary)",
+    "workflowVersionId": "c0d30476-3d00-42c5-a114-06ce93d7e165",
+    "exportedWorkflowPath": "n8n/ge-phase-0-search-probe.json",
+    "workflowSnapshotSha256": "3b46252e93969251321454c896f1bd00b7da7be74f3b510eeaa40343e4cdcb07",
+    "status": "success",
+    "mode": "integrated",
+    "finished": true,
+    "startedAt": "2026-12-01T06:17:15.594Z",
+    "stoppedAt": "2026-12-01T06:17:15.878Z",
+    "wall_ms": 284,
+    "storedAt": "db",
+    "raw_json_size_bytes": 39364,
+    "raw_binary_size_bytes": 0
+  },
+  "sanitization": {
+    "rules": [
+      "Embedding float vectors replaced with dimension & finiteness summaries (no raw vectors stored)",
+      "n8n resumeToken and usedCredentialIds redacted",
+      "OpenAI organization header (openai-platform) redacted",
+      "Personal n8n project identifiers (projectId, project.id, project.name/email, project.creatorId) redacted",
+      "Ephemeral n8n binary storage UUID reference redacted (fileName, mimeType, bytes preserved)",
+      "Embedded workflowData snapshot omitted to avoid duplicating committed n8n/*.json exports (SHA-256 recorded)"
+    ],
+    "counts": {
+      "embedding_vectors_omitted": 1,
+      "embedding_batches_summarized": 0,
+      "resume_tokens_redacted": 1,
+      "credential_ids_redacted": 0,
+      "openai_org_headers_redacted": 0,
+      "personal_project_fields_redacted": 0,
+      "binary_refs_redacted": 0,
+      "pattern_redactions": 0
+    }
+  },
+  "execution_metadata": [],
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When Called by Agent": [
+          {
+            "startTime": 1796105835598,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 1,
+            "metadata": {
+              "parentExecution": {
+                "executionId": "7",
+                "workflowId": "89noTXVkJu4KSXrq",
+                "shouldResume": true,
+                "executionContext": {
+                  "version": 1,
+                  "establishedAt": 1796105815813,
+                  "source": "manual",
+                  "triggerNode": {
+                    "name": "Run Phase 0",
+                    "type": "n8n-nodes-base.manualTrigger"
+                  },
+                  "redaction": {
+                    "version": 2,
+                    "production": false,
+                    "manual": false
+                  }
+                }
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "query": "Tesla risk factors described in quarterly filing, including business, operations, financial, regulatory and market risks",
+                      "ticker": "TSLA",
+                      "section": "Risk Factors"
+                    },
+                    "index": 0,
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "startTime": 1796105835601,
+            "executionTime": 267,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "__sanitized__": "embedding_vector_omitted",
+                        "dimensions": 512,
+                        "all_finite": true
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_embedding": [
+                [
+                  {
+                    "json": {
+                      "query": "Tesla risk factors described in quarterly filing, including business, operations, financial, regulatory and market risks"
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "subRun": [
+                {
+                  "node": "Embeddings (text-embedding-3-small, 512d)",
+                  "runIndex": 0
+                }
+              ]
+            }
+          }
+        ],
+        "Retrieve Filing Chunks": [
+          {
+            "startTime": 1796105835599,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When Called by Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 270,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Factors that could cause or contribute to such differences include, but are not limited to, those discussed in this Quarterly Report on Form 10-Q;\nthe risks discussed in Part I, Item 1A, \"Risk Factors\" in our Annual Report on Form 10-K for the fiscal year ended December 31, 2025, as\nupdated in this Quarterly Report on Form 10-Q; and the trends discussed in Part II, Item 7, \"Management's Discussion and Analysis of Financial\nCondition and Results of Operations\" in our Annual Report on Form 10-K for the fiscal year ended December 31, 2025; and those discussed in\nother documents we file with the SEC. We undertake no obligation to revise or publicly release the results of any revision to these forward-\nlooking statements, except as required by law. Given these risks and uncertainties, readers are cautioned not to place undue reliance on such\nforward-looking statements.",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 4,
+                            "lines": {
+                              "from": 16,
+                              "to": 22
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6222524944993351
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Item 1A. Risk Factors\nThe Company’s business, reputation, results of operations, financial condition and stock price can be materially and adversely affected by a number of factors,\nwhether currently known or unknown, including those described in Part I, Item 1A of the 2025 Form 10-K under the heading “Risk Factors.” Except as set forth\nbelow, there have been no material changes to the Company’s risk factors since the 2025 Form 10-K.\nThe Company’s products and services may be affected from time to time by design and manufacturing defects that could materially adversely affect\nthe Company’s business and result in harm to the Company’s reputation.\nThe Company offers complex hardware and software products and services that can be affected by design and manufacturing defects. Sophisticated operating\nsystem software and applications, such as those offered by the Company, often have issues that can unexpectedly interfere with the intended operation of",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 85,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6139389443006624
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "operations and strategies; statements regarding the global macroeconomic and regulatory environment; as well as other statements regarding\nour future operations, financial condition and prospects, and actual or potential risk and liability exposures. Forward-looking statements may\nappear throughout this report and other documents we file with the Securities and Exchange Commission (SEC), including without limitation, the\nfollowing sections: Part I, Item 2, \"Management's Discussion and Analysis of Financial Condition and Results of Operations\" in this Quarterly\nReport on Form 10-Q and Part I, Item 1A, “Risk Factors” in our Annual Report on Form 10-K for the fiscal year ended December 31, 2025, as\nupdated in this Quarterly Report on Form 10-Q. These forward-looking statements are based on current expectations and assumptions that are\nsubject to risks and uncertainties, which could cause our actual results to differ materially from those reflected in the forward-looking statements.",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 4,
+                            "lines": {
+                              "from": 9,
+                              "to": 15
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.6036676770474269
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "demand, the degree to which we enter into, maintain, and develop commercial agreements, proposed and completed acquisitions and strategic transactions,\npayments risks, and risks of fulfillment throughput and productivity. In addition, global economic and geopolitical conditions and additional or unforeseen\ncircumstances, developments, or events may give rise to or amplify many of these risks. These risks and uncertainties, as well as other risks and uncertainties\nthat could cause our actual results or outcomes to differ significantly from management’s expectations, are described in greater detail in Item 1A of Part II,\n“Risk Factors.”\nFor additional information, see Item 7 of Part II, “Management’s Discussion and Analysis of Financial Condition and Results of Operations —\nOverview” of our 2025 Annual Report on Form 10-K.\nCritical Accounting Estimates",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 54,
+                            "lines": {
+                              "from": 15,
+                              "to": 22
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5997062500502105
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "TESLA, INC.\nFORM 10-Q FOR THE QUARTER ENDED MARCH 31, 2026\nINDEX\nPage\nPART I. FINANCIAL INFORMATION\nItem 1. \tFinancial Statements \t4\nConsolidated Balance Sheets \t4\nConsolidated Statements of Operations \t5\nConsolidated Statements of Comprehensive Income \t6\nConsolidated Statements of Redeemable Noncontrolling Interests and Equity \t7\nConsolidated Statements of Cash Flows \t8\nNotes to Consolidated Financial Statements \t9\nItem 2. \tManagement's Discussion and Analysis of Financial Condition and Results of Operations \t28\nItem 3. \tQuantitative and Qualitative Disclosures about Market Risk \t36\nItem 4. \tControls and Procedures \t36\nPART II. OTHER INFORMATION\nItem 1. \tLegal Proceedings \t37\nItem 1A. \tRisk Factors \t37\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t37\nItem 3. \tDefaults Upon Senior Securities \t37\nItem 4. \tMine Safety Disclosures \t37\nItem 5. \tOther Information \t37\nItem 6. \tExhibits \t39\nSignatures \t40\n1",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 90,
+                            "lines": {
+                              "from": 1,
+                              "to": 25
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5980588548676428
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nPART II. OTHER INFORMATION\nITEM 1. LEGAL PROCEEDINGS\nFor a description of our material pending legal proceedings, see Note 10,\nCommitments and Contingencies, to the consolidated financial statements\nincluded elsewhere in this Quarterly Report on Form 10-Q.\nITEM 1A. RISK FACTORS\nOur operations and financial results are subject to various risks and uncertainties, including the factors discussed in Part I, Item 1A,\nRisk Factors in our\nAnnual Report on Form 10-K for the year ended December 31, 2025, which could adversely affect our business, financial conditions and future results.\nITEM 2. UNREGISTERED SALES OF EQUITY SECURITIES AND USE OF PROCEEDS\nNone.\nITEM 3. DEFAULTS UPON SENIOR SECURITIES\nNone.\nITEM 4. MINE SAFETY DISCLOSURES\nNot applicable.\nITEM 5. OTHER INFORMATION\nRule 10b5-1 Trading Arrangements\nNone of the Company’s directors or officers adopted, modified or terminated a Rule 10b5-1 trading arrangement or a non-Rule 10b5-1 trading",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 125,
+                            "lines": {
+                              "from": 1,
+                              "to": 19
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5937105430236718
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "filings with the Securities and Exchange Commission (the “SEC”). The discussion of such risks is not an indication that any such risks have occurred at the\ntime of this filing. We do not assume any obligation to update any forward-looking statements.",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 91,
+                            "lines": {
+                              "from": 15,
+                              "to": 16
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5901773027560293
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "and operating results require the Company’s management to make judgments, assumptions and estimates that affect the amounts reported. Note 1, “Summary\nof Significant Accounting Policies” of the Notes to Condensed Consolidated Financial Statements in Part I, Item 1 of this Form 10-Q and in the Notes to\nConsolidated Financial Statements in Part II, Item 8 of the 2025 Form 10-K describe the significant accounting policies and methods used in the preparation of\nthe Company’s condensed consolidated financial statements. There have been no material changes to the Company’s critical accounting estimates since the\n2025 Form 10-K.\nItem 3. Quantitative and Qualitative Disclosures About Market Risk\nThere have been no material changes to the Company’s market risk during the first six months of 2026. For a discussion of the Company’s exposure to market",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 83,
+                            "lines": {
+                              "from": 17,
+                              "to": 23
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5853848902866552
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations\nThis Item and other sections of this Quarterly Report on Form 10-Q (“Form 10-Q”) contain forward-looking statements, within the meaning of the Private\nSecurities Litigation Reform Act of 1995, that involve risks and uncertainties. Forward-looking statements provide current expectations of future events based on\ncertain assumptions and include any statement that does not directly relate to any historical or current fact. For example, statements in this Form 10-Q regarding\nthe potential future impact of macroeconomic conditions and tariffs and other measures on the Company’s business and results of operations are forward-\nlooking statements. Forward-looking statements can also be identified by words such as “future,” “anticipates,” “believes,” “estimates,” “expects,” “intends,”",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 77,
+                            "lines": {
+                              "from": 1,
+                              "to": 6
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5789588133842339
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Apple Inc.\nForm 10-Q\nFor the Fiscal Quarter Ended March 28, 2026\nTABLE OF CONTENTS\nPage\nPart I\nItem 1. \tFinancial Statements \t1\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t13\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t19\nItem 4. \tControls and Procedures \t19\nPart II\nItem 1. \tLegal Proceedings \t20\nItem 1A. \tRisk Factors \t21\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t24\nItem 3. \tDefaults Upon Senior Securities \t25\nItem 4. \tMine Safety Disclosures \t25\nItem 5. \tOther Information \t25\nItem 6. \tExhibits \t25",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 64,
+                            "lines": {
+                              "from": 1,
+                              "to": 18
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5778320504598494
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nAMAZON.COM, INC.\nFORM 10-Q\nFor the Quarterly Period Ended March 31, 2026\nINDEX\nPage\nPART I. FINANCIAL INFORMATION\nItem 1. \tFinancial Statements \t3\nConsolidated Statements of Cash Flows \t3\nConsolidated Statements of Operations \t4\nConsolidated Statements of Comprehensive Income \t5\nConsolidated Balance Sheets \t6\nNotes to Consolidated Financial Statements \t7\nItem 2. \tManagement’s Discussion and Analysis of Financial Condition and Results of Operations \t25\nItem 3. \tQuantitative and Qualitative Disclosures About Market Risk \t34\nItem 4. \tControls and Procedures \t35\nPART II. OTHER INFORMATION\nItem 1. \tLegal Proceedings \t36\nItem 1A. \tRisk Factors \t36\nItem 2. \tUnregistered Sales of Equity Securities and Use of Proceeds \t48\nItem 3. \tDefaults Upon Senior Securities \t48\nItem 4. \tMine Safety Disclosures \t48\nItem 5. \tOther Information \t48\nItem 6. \tExhibits \t49\nSignatures \t50\n2",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 31,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5716522008427766
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "UNITED STATES\nSECURITIES AND EXCHANGE COMMISSION\nWashington, D.C. 20549\nFORM 10-Q\n(Mark One)\nx \tQUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the quarterly period ended March 31, 2026\nOR\no \tTRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934\nFor the transition period from _________ to _________\nCommission File Number: 001-34756\nTesla, Inc.\n(Exact name of registrant as specified in its charter)\nTexas \t91-2197729\n(State or other jurisdiction of\nincorporation or organization)\n(I.R.S. Employer\nIdentification No.)\n1 Tesla Road\nAustin, Texas \t78725\n(Address of principal executive offices) \t(Zip Code)\n(512) 516-8177\n(Registrant’s telephone number, including area code)\nSecurities registered pursuant to Section 12(b) of the Act:\nTitle of each class \tTrading Symbol(s) \tName of each exchange on which registered\nCommon stock \tTSLA \tThe Nasdaq Global Select Market",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 89,
+                            "lines": {
+                              "from": 1,
+                              "to": 26
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5617356316619667
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "Table of Contents\nForward-Looking Statements\nThe discussions in this Quarterly Report on Form 10-Q contain forward-looking statements within the meaning of the Private Securities Litigation Reform Act\nof 1995. Forward-looking statements are based on assumptions with respect to the future and management’s current expectations, involve certain risks and\nuncertainties and are not guarantees. These forward-looking statements include, but are not limited to, statements concerning supply chain constraints, our\nstrategy, competition, future operations and production capacity, future financial position, future revenues, projected costs, profitability, expected cost\nreductions, capital adequacy, expectations regarding demand and acceptance for our technologies, growth opportunities and trends in the markets in which\nwe operate, prospects and plans and objectives of management. The words “anticipates,” “believes,” “could,” “estimates,” “expects,” “intends,” “may,”",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 91,
+                            "lines": {
+                              "from": 1,
+                              "to": 8
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.554631435043165
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "risk, refer to the Company’s market risk disclosures set forth in Part II, Item 7A, “Quantitative and Qualitative Disclosures About Market Risk” of the 2025 Form\n10-K.\nItem 4. Controls and Procedures\nEvaluation of Disclosure Controls and Procedures\nBased on an evaluation under the supervision and with the participation of the Company’s management, the Company’s principal executive officer and principal\nfinancial officer have concluded that the Company’s disclosure controls and procedures as defined in Rules 13a-15(e) and 15d-15(e) under the Exchange Act\nwere effective as of March 28, 2026 to provide reasonable assurance that information required to be disclosed by the Company in reports that it files or submits\nunder the Exchange Act is (i) recorded, processed, summarized and reported within the time periods specified in the SEC rules and forms and (ii) accumulated",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 83,
+                            "lines": {
+                              "from": 24,
+                              "to": 31
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5528566153671369
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "document": {
+                        "pageContent": "claims against the Company that could, individually or in the aggregate, have a material adverse impact on the Company’s business, results of operations,\nfinancial condition and stock price. For example, the Company is subject to civil antitrust lawsuits in the U.S. alleging monopolization or attempted\nmonopolization in the markets for “performance smartphones” and “smartphones” generally in violation of U.S. antitrust laws. In addition, the Company is the\nsubject of investigations in Europe and other jurisdictions relating to App Store terms and conditions. If such investigations or litigation are resolved against the\nCompany, the Company can be exposed to significant fines and may be required to make further changes to its business practices, all of which could materially\nadversely affect the Company’s business, reputation, results of operations, financial condition and stock price.\n®\n®\nApple Inc. | Q2 2026 Form 10-Q | 22",
+                        "metadata": {
+                          "source": "blob",
+                          "blobType": "application/pdf",
+                          "pdf": {
+                            "info": {
+                              "PDFFormatVersion": "1.7",
+                              "Language": null,
+                              "EncryptFilterName": null,
+                              "IsLinearized": false,
+                              "IsAcroFormPresent": false,
+                              "IsXFAPresent": false,
+                              "IsCollectionPresent": false,
+                              "IsSignaturesPresent": false,
+                              "Producer": "iLovePDF",
+                              "ModDate": "D:20260505143443Z"
+                            },
+                            "metadata": null,
+                            "totalPages": 126
+                          },
+                          "loc": {
+                            "pageNumber": 86,
+                            "lines": {
+                              "from": 41,
+                              "to": 49
+                            }
+                          }
+                        }
+                      },
+                      "score": 0.5524693019231228
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Format Probe Response": [
+          {
+            "startTime": 1796105835870,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Retrieve Filing Chunks",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 7,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "ok",
+                      "evidence_status": "found",
+                      "filters_applied": [
+                        "ticker"
+                      ],
+                      "items": [
+                        {
+                          "chunk_id": "filing:90:1",
+                          "chunk_text": "[filing:90:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 90]\nTESLA, INC. FORM 10-Q FOR THE QUARTER ENDED MARCH 31, 2026 INDEX Page PART I. FINANCIAL INFORMATION Item 1. Financial Statements 4 Consolidated Balance Sheets 4 Consolidated Statements of Operations 5 Consolidated Statements of Comprehensive Income 6 Consolidated Statements of Redeemable Noncontrolling Interests and Equity 7 Consolidated Statements of Cash Flows 8 Notes to Consolidated Financial Statements 9 Item 2. Management's Discussion and Analysis of Financial Condition and Results of Operations 28 Item 3. Quantitative and Qualitative Disclosures about Market Risk 36 Item 4. Controls and Procedures 36 PART II. OTHER INFORMATION Item 1. Legal Proceedings 37 Item 1A. Risk Factors 37 Item 2. Unregistered Sales of Equity Securities and Use of Proceeds 37 Item 3. Defaults Upon Senior Securities 37 Item 4. Mine Safety Disclosures 37 Item 5. Other Information 37 Item 6. Exhibits 39 Signatures 40 1",
+                          "score": 0.5980588548676428,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 90,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:125:1",
+                          "chunk_text": "[filing:125:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 125]\nTable of Contents PART II. OTHER INFORMATION ITEM 1. LEGAL PROCEEDINGS For a description of our material pending legal proceedings, see Note 10, Commitments and Contingencies, to the consolidated financial statements included elsewhere in this Quarterly Report on Form 10-Q. ITEM 1A. RISK FACTORS Our operations and financial results are subject to various risks and uncertainties, including the factors discussed in Part I, Item 1A, Risk Factors in our Annual Report on Form 10-K for the year ended December 31, 2025, which could adversely affect our business, financial conditions and future results. ITEM 2. UNREGISTERED SALES OF EQUITY SECURITIES AND USE OF PROCEEDS None. ITEM 3. DEFAULTS UPON SENIOR SECURITIES None. ITEM 4. MINE SAFETY DISCLOSURES Not applicable. ITEM 5. OTHER INFORMATION Rule 10b5-1 Trading Arrangements None of the Company’s directors or officers adopted, modified or terminated a Rule 10b5-1 trading arrangement or a non-Rule 10b5-1 trading",
+                          "score": 0.5937105430236718,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 125,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:91:15",
+                          "chunk_text": "[filing:91:15 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 91]\nfilings with the Securities and Exchange Commission (the “SEC”). The discussion of such risks is not an indication that any such risks have occurred at the time of this filing. We do not assume any obligation to update any forward-looking statements.",
+                          "score": 0.5901773027560293,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 91,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:89:1",
+                          "chunk_text": "[filing:89:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 89]\nUNITED STATES SECURITIES AND EXCHANGE COMMISSION Washington, D.C. 20549 FORM 10-Q (Mark One) x QUARTERLY REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the quarterly period ended March 31, 2026 OR o TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the transition period from _________ to _________ Commission File Number: 001-34756 Tesla, Inc. (Exact name of registrant as specified in its charter) Texas 91-2197729 (State or other jurisdiction of incorporation or organization) (I.R.S. Employer Identification No.) 1 Tesla Road Austin, Texas 78725 (Address of principal executive offices) (Zip Code) (512) 516-8177 (Registrant’s telephone number, including area code) Securities registered pursuant to Section 12(b) of the Act: Title of each class Trading Symbol(s) Name of each exchange on which registered Common stock TSLA The Nasdaq Global Select Market",
+                          "score": 0.5617356316619667,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 89,
+                          "url": null,
+                          "is_sample": true
+                        },
+                        {
+                          "chunk_id": "filing:91:1",
+                          "chunk_text": "[filing:91:1 | Tesla, Inc. | 10-Q period ended 2026-03-31 | PDF page 91]\nTable of Contents Forward-Looking Statements The discussions in this Quarterly Report on Form 10-Q contain forward-looking statements within the meaning of the Private Securities Litigation Reform Act of 1995. Forward-looking statements are based on assumptions with respect to the future and management’s current expectations, involve certain risks and uncertainties and are not guarantees. These forward-looking statements include, but are not limited to, statements concerning supply chain constraints, our strategy, competition, future operations and production capacity, future financial position, future revenues, projected costs, profitability, expected cost reductions, capital adequacy, expectations regarding demand and acceptance for our technologies, growth opportunities and trends in the markets in which we operate, prospects and plans and objectives of management. The words “anticipates,” “believes,” “could,” “estimates,” “expects,” “intends,” “may,”",
+                          "score": 0.554631435043165,
+                          "source_type": "filing",
+                          "company": "Tesla, Inc.",
+                          "ticker": "TSLA",
+                          "title": "Tesla, Inc. Form 10-Q",
+                          "outlet": null,
+                          "published_at": null,
+                          "filing_period_end": "2026-03-31",
+                          "filing_page_pdf": 91,
+                          "url": null,
+                          "is_sample": true
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Format Probe Response"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Embeddings (text-embedding-3-small, 512d)": [
+          {
+            "subRun": [
+              {
+                "node": "Embeddings (text-embedding-3-small, 512d)",
+                "runIndex": 0
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796105835598,
+        "source": "integrated",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        },
+        "parentExecutionId": "7"
+      }
+    },
+    "parentExecution": {
+      "executionId": "7",
+      "workflowId": "89noTXVkJu4KSXrq",
+      "shouldResume": true,
+      "executionContext": {
+        "version": 1,
+        "establishedAt": 1796105815813,
+        "source": "manual",
+        "triggerNode": {
+          "name": "Run Phase 0",
+          "type": "n8n-nodes-base.manualTrigger"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "resumeToken": "<REDACTED_RESUME_TOKEN>",
+    "rootExecutionMode": "manual"
+  }
+}

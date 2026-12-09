@@ -1,0 +1,300 @@
+{
+  "id": "CtjTZRy5cmfOpzZd",
+  "name": "GE · search filings (HQ#63)",
+  "description": "Searches the D4 10-Q store and returns attributed excerpts, with a pre-retrieval coverage check and optional section filtering.",
+  "active": true,
+  "nodes": [
+    {
+      "id": "4b702762-93b9-4ec3-9036-ef77d2823cf4",
+      "name": "When Called by Agent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query",
+              "type": "string"
+            },
+            {
+              "name": "ticker",
+              "type": "string"
+            },
+            {
+              "name": "section",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d6c3502e-c57c-4eb7-865d-ab03e7a834a0",
+      "name": "Search Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        181,
+        220
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12e29577-18e9-4e96-b675-e7bb771e0d10",
+              "name": "memory_key",
+              "value": "ge_poc_filings_v1",
+              "type": "string"
+            },
+            {
+              "id": "12e29577-18e9-4e96-b675-e7bb771e0d11",
+              "name": "top_k",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "12e29577-18e9-4e96-b675-e7bb771e0d12",
+              "name": "pool_k",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "12e29577-18e9-4e96-b675-e7bb771e0d13",
+              "name": "full_store_k",
+              "value": 1000,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1925a8f7-1ed7-4cb8-b633-e0ba8f76301f",
+      "name": "Check Ticker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        362,
+        220
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const config = $('Search Config').first().json;\nconst { ticker: requested } = $('When Called by Agent').first().json;\nconst symbol = String(requested ?? '').trim().toUpperCase();\nconst ticker = symbol === 'GOOG' ? 'GOOGL' : symbol;\nconst covered = ticker === '' || ['GOOGL', 'AMZN', 'AAPL', 'TSLA'].includes(ticker);\nconst topK = ticker ? config.full_store_k : config.pool_k;\nreturn [{ json: { ticker, covered, topK } }];"
+      }
+    },
+    {
+      "id": "f4a44e1f-9038-4a64-80e7-f6389ac650be",
+      "name": "Ticker Covered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        543,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.covered }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "1ec66eb9-b41b-4f29-9a8b-f53cde45c259",
+      "name": "Retrieve Filing Chunks",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        724,
+        180
+      ],
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Search Config').first().json.memory_key }}"
+        },
+        "prompt": "={{ $('When Called by Agent').first().json.query }}",
+        "topK": "={{ $('Check Ticker').first().json.topK }}",
+        "includeDocumentMetadata": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a0f9d721-a93e-47d3-a559-071eb60c743b",
+      "name": "Embeddings (text-embedding-3-small, 512d)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        833,
+        310
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {
+          "dimensions": 512
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "45fffcd1-39a2-4d35-8a20-514d87c30136",
+      "name": "Unsupported Ticker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        723,
+        463
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: {\n  status: 'unsupported',\n  evidence_status: 'none',\n  filters_applied: ['ticker'],\n  message: '10-Q filings only cover Alphabet (GOOGL), Amazon (AMZN), Apple (AAPL), and Tesla (TSLA).',\n  items: [],\n} }];"
+      }
+    },
+    {
+      "id": "c5418e49-c8af-4c02-ab6e-4354e6cd1cdd",
+      "name": "Attribute, Filter & Format Filings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1030,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const FILINGS_SCORE_FOUND = null;\nconst FILINGS_SCORE_WEAK = null;\n\nconst { top_k } = $('Search Config').first().json;\nconst { ticker } = $('Check Ticker').first().json;\nconst request = $('When Called by Agent').first().json;\nconst documents = $input.all().map(({ json }) => json).filter(({ document }) => document);\n\nif (!documents.length) {\n  return [{ json: {\n    status: 'error',\n    message: 'Filings vector store is empty or key not loaded. Re-run GE · ingestion.',\n    items: [],\n  } }];\n}\n\nconst mdAndA = \"Part I, Item 2: Management's Discussion and Analysis of Financial Condition and Results of Operations\";\nconst sections = [\n  'Cover / front matter',\n  'Part I, Item 1: Financial Statements',\n  mdAndA,\n  'Part I, Item 3: Quantitative and Qualitative Disclosures About Market Risk',\n  'Part I, Item 4: Controls and Procedures',\n  'Part II, Item 1: Legal Proceedings',\n  'Part II, Item 1A: Risk Factors',\n  'Part II, Item 2: Unregistered Sales of Equity Securities and Use of Proceeds',\n  'Part II, Item 3: Defaults Upon Senior Securities',\n  'Part II, Item 4: Mine Safety Disclosures',\n  'Part II, Item 5: Other Information',\n];\nconst normalize = value => String(value ?? '').trim().toLowerCase();\nfunction titleOf(section) {\n  return section.slice(section.indexOf(':') + 1).trim();\n}\n\nconst rawSection = normalize(request.section);\nconst section = rawSection === 'md&a' ? mdAndA : sections.find(name =>\n  normalize(name) === rawSection || normalize(titleOf(name)) === rawSection\n);\nconst hasTaggedSection = documents.some(({ document }) => {\n  const tag = normalize(document.metadata?.section);\n  return tag && tag !== 'null';\n});\n\nlet candidates = documents.filter(({ document }) => document.metadata?.chunk_id);\nconst missingIds = documents.length - candidates.length;\nif (missingIds) console.log('Filing chunks dropped because chunk_id was missing:', missingIds);\n\nconst filters_applied = [];\nif (ticker) {\n  filters_applied.push('ticker');\n  candidates = candidates.filter(({ document }) => document.metadata.ticker === ticker);\n}\nif (section && hasTaggedSection) {\n  filters_applied.push('section');\n  candidates = candidates.filter(({ document }) => normalize(document.metadata.section) === normalize(section));\n}\nif (!candidates.length) {\n  return [{ json: {\n    status: 'ok',\n    evidence_status: 'none',\n    filters_applied,\n    message: 'No matching 10-Q filing excerpts were retrieved for the requested filters.',\n    items: [],\n  } }];\n}\n\ncandidates.sort((a, b) => b.score - a.score);\nconst seen = new Set();\nconst items = [];\nfor (const { document, score } of candidates) {\n  const { metadata, pageContent } = document;\n  if (seen.has(metadata.chunk_id)) continue;\n  seen.add(metadata.chunk_id);\n  items.push({\n    chunk_id: metadata.chunk_id,\n    chunk_text: pageContent,\n    score,\n    source_type: 'filing',\n    company: metadata.company,\n    ticker: metadata.ticker,\n    title: metadata.company + ' Form 10-Q',\n    outlet: null,\n    published_at: null,\n    filing_period_end: metadata.filing_period_end,\n    filing_page_pdf: Number(metadata.filing_page_pdf),\n    url: null,\n    is_sample: metadata.is_sample === true || metadata.is_sample === 'true',\n  });\n  if (items.length === top_k) break;\n}\n\nconst best = items[0].score;\nlet evidence_status = 'none';\nif (FILINGS_SCORE_FOUND === null || best >= FILINGS_SCORE_FOUND) {\n  evidence_status = 'found';\n} else if (FILINGS_SCORE_WEAK === null || best >= FILINGS_SCORE_WEAK) {\n  evidence_status = 'weak';\n}\nconst reply = { status: 'ok', evidence_status, filters_applied, items };\nif (evidence_status === 'none') {\n  reply.message = 'No matching 10-Q filing excerpts were retrieved above the evidence score cutoff.';\n}\nreturn [{ json: reply }];"
+      }
+    },
+    {
+      "id": "f550e469-1e05-40ca-ae00-ef352533e7b2",
+      "name": "Filings Search Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -35,
+        -25
+      ],
+      "parameters": {
+        "content": "## Search 10-Q filings · HQ#63\n2026-12-06 · Read `ge_poc_filings_v1` for cited D4 excerpts.\n**Input:** query, optional ticker and section.\n**Output:** one evidence reply, with up to five excerpts. The ticker check runs before retrieval.",
+        "width": 470,
+        "height": 165
+      }
+    }
+  ],
+  "connections": {
+    "When Called by Agent": {
+      "main": [
+        [
+          {
+            "node": "Search Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Config": {
+      "main": [
+        [
+          {
+            "node": "Check Ticker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Ticker": {
+      "main": [
+        [
+          {
+            "node": "Ticker Covered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticker Covered?": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Filing Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported Ticker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Filing Chunks": {
+      "main": [
+        [
+          {
+            "node": "Attribute, Filter & Format Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (text-embedding-3-small, 512d)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Retrieve Filing Chunks",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "versionId": "7fdc5047-d411-4f5f-b435-2096bd7fbed0",
+  "tags": [],
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "pinData": {}
+}

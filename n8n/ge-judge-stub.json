@@ -1,0 +1,78 @@
+{
+  "name": "GE · judge stub (HQ#76, temporary)",
+  "nodes": [
+    {
+      "id": "cff2fd8c-1cfd-4dd6-be8b-02ca519fef8d",
+      "name": "When Called",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        120,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "execution_id",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a0f78ca5-3f2a-408e-908b-89a60d8e324f",
+      "name": "Record Judged Execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: { execution_id: $json.execution_id } };"
+      }
+    },
+    {
+      "id": "ef0d5ec9-b977-4e9c-b007-b93f5829839e",
+      "name": "Workflow Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        20
+      ],
+      "parameters": {
+        "height": 210,
+        "width": 610,
+        "content": "## Judge routing stub · HQ#76\nInput: audited `execution_id`. Output: the same ID in the saved stub execution. No model or Data Table writes. Temporary for T08."
+      }
+    }
+  ],
+  "connections": {
+    "When Called": {
+      "main": [
+        [
+          {
+            "node": "Record Judged Execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "availableInMCP": true
+  },
+  "id": "2oku0OH15MmGX0qc",
+  "versionId": "d112f8dc-f55c-45f2-a6b8-02cd7cd50529",
+  "active": true
+}

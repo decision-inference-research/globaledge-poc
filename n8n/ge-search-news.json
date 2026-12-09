@@ -1,0 +1,213 @@
+{
+  "id": "s58Yqta7cWouasms",
+  "name": "GE · search news (HQ#63)",
+  "description": "Searches the D4 news store and returns scored, cited articles with optional date and ticker filters.",
+  "active": true,
+  "nodes": [
+    {
+      "id": "6f4a39f9-a561-427e-b125-3c7447c28e5c",
+      "name": "When Called by Agent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        210
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query",
+              "type": "string"
+            },
+            {
+              "name": "ticker",
+              "type": "string"
+            },
+            {
+              "name": "since",
+              "type": "string"
+            },
+            {
+              "name": "until",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "57f05550-89ce-4c94-893d-d4eb9d01af9c",
+      "name": "Search Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        235,
+        210
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7600c91e-73a3-4102-86d5-4ef1ea21c800",
+              "name": "memory_key",
+              "value": "ge_poc_news_v1",
+              "type": "string"
+            },
+            {
+              "id": "7600c91e-73a3-4102-86d5-4ef1ea21c801",
+              "name": "top_k",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "7600c91e-73a3-4102-86d5-4ef1ea21c802",
+              "name": "pool_k",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "7600c91e-73a3-4102-86d5-4ef1ea21c803",
+              "name": "full_store_k",
+              "value": 1000,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d40e8816-5e91-4cef-8797-cce2d4c3ead7",
+      "name": "Retrieve News Chunks",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        460,
+        210
+      ],
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Search Config').first().json.memory_key }}"
+        },
+        "prompt": "={{ $('When Called by Agent').first().json.query }}",
+        "topK": "={{ $('Search Config').first().json[String($('When Called by Agent').first().json.ticker ?? '').trim() ? 'full_store_k' : 'pool_k'] }}",
+        "includeDocumentMetadata": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "4b7188a4-594c-4934-b89c-86ebd9e960b1",
+      "name": "Embeddings (text-embedding-3-small, 512d)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        460,
+        415
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {
+          "dimensions": 512
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "EU4gxhdAhLA7cybV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "7b4f64c0-9999-4798-bef8-57b883bd1b98",
+      "name": "Filter, Score & Format News",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        710,
+        210
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const NEWS_SCORE_FOUND = null;\nconst NEWS_SCORE_WEAK = null;\n\nconst request = $('When Called by Agent').first().json;\nconst { top_k } = $('Search Config').first().json;\n\nfunction calendarDate(value) {\n  const text = typeof value === 'string' ? value : '';\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) return null;\n  const date = new Date(text + 'T00:00:00Z');\n  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === text ? text : null;\n}\n\nfunction matchedTickers(value) {\n  if (Array.isArray(value)) return value;\n  if (typeof value !== 'string') return [];\n  try {\n    const parsed = JSON.parse(value);\n    return Array.isArray(parsed) ? parsed : [];\n  } catch {\n    return [];\n  }\n}\n\nfunction nullable(value) {\n  return value == null || value === '' || value === 'null' ? null : value;\n}\n\nlet candidates = $input.all().map(({ json }) => json).filter(({ document }) => document);\nif (!candidates.length) {\n  return [{ json: {\n    status: 'error',\n    message: 'News vector store is empty or key not loaded. Re-run GE · ingestion.',\n    items: [],\n  } }];\n}\n\nconst filters_applied = [];\nfor (const field of ['since', 'until']) {\n  const bound = calendarDate(request[field]);\n  if (!bound) continue;\n  filters_applied.push(field);\n  candidates = candidates.filter(({ document }) => {\n    const date = String(document.metadata.published_at ?? '').slice(0, 10);\n    return date !== '' && (field === 'since' ? date >= bound : date <= bound);\n  });\n}\nif (!candidates.length) {\n  return [{ json: {\n    status: 'ok',\n    evidence_status: 'none',\n    filters_applied,\n    message: 'No matching news articles were retrieved within the requested date filter.',\n    items: [],\n  } }];\n}\n\nconst aliases = new Map([\n  ['GOOG', 'GOOGL'], ['BTC', 'BTC-USD'], ['ETH', 'ETH-USD'], ['GOLD', 'GC=F'], ['OIL', 'CL=F'],\n]);\nconst symbol = String(request.ticker ?? '').trim().toUpperCase();\nconst ticker = aliases.get(symbol) ?? symbol;\nif (ticker) {\n  const matching = candidates.filter(({ document }) => matchedTickers(document.metadata.matched_tickers).includes(ticker));\n  if (matching.length) {\n    candidates = matching;\n    filters_applied.push('ticker');\n  }\n}\n\ncandidates.sort((a, b) => b.score - a.score);\nconst seen = new Set();\nconst items = [];\nfor (const { document, score } of candidates) {\n  const { metadata, pageContent } = document;\n  if (seen.has(metadata.chunk_id)) continue;\n  seen.add(metadata.chunk_id);\n  items.push({\n    chunk_id: metadata.chunk_id,\n    chunk_text: pageContent,\n    score,\n    source_type: 'news',\n    company: nullable(metadata.company),\n    ticker: nullable(metadata.ticker),\n    title: metadata.title,\n    outlet: nullable(metadata.outlet),\n    published_at: nullable(metadata.published_at),\n    filing_period_end: null,\n    filing_page_pdf: null,\n    url: nullable(metadata.url),\n    is_sample: metadata.is_sample === true || metadata.is_sample === 'true',\n  });\n  if (items.length === top_k) break;\n}\n\nconst best = items[0].score;\nlet evidence_status = 'none';\nif (NEWS_SCORE_FOUND === null || best >= NEWS_SCORE_FOUND) {\n  evidence_status = 'found';\n} else if (NEWS_SCORE_WEAK === null || best >= NEWS_SCORE_WEAK) {\n  evidence_status = 'weak';\n}\nconst reply = { status: 'ok', evidence_status, filters_applied, items };\nif (evidence_status === 'none') {\n  reply.message = 'No matching news articles were retrieved above the evidence score cutoff.';\n}\nreturn [{ json: reply }];"
+      }
+    },
+    {
+      "id": "4fb21158-9953-4a86-a6ae-00efaab221d2",
+      "name": "News Search Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -35,
+        -35
+      ],
+      "parameters": {
+        "content": "## Search news · HQ#63\n2026-12-06 · Read `ge_poc_news_v1` for matching D4 articles.\n**Input:** query, optional ticker, since and until.\n**Output:** one evidence reply with up to five scored and cited articles.",
+        "width": 430,
+        "height": 165
+      }
+    }
+  ],
+  "connections": {
+    "When Called by Agent": {
+      "main": [
+        [
+          {
+            "node": "Search Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Config": {
+      "main": [
+        [
+          {
+            "node": "Retrieve News Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve News Chunks": {
+      "main": [
+        [
+          {
+            "node": "Filter, Score & Format News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (text-embedding-3-small, 512d)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Retrieve News Chunks",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "versionId": "766f389e-d537-4c06-a9e6-d19b43aebf9f",
+  "tags": [],
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "pinData": {}
+}

@@ -63,6 +63,7 @@ Leo runs **two parallel local n8n instances** (loopback only, updated 2026-11-24
 - **Activation.** You may activate workflows on the local instance for testing. Before running anything that calls a **paid** API, check that `STATUS.md` says a paid key is in use, and log the run count in your handoff.
 - **Screenshot-ready canvas.** Name nodes by what they do, not "Code1". Lay nodes out left to right. Add one sticky note per workflow covering purpose, input, output and issue number. The canvas goes into the deck as it is.
 - **Follow the contract.** Use the input and output shapes in `component-interfaces-draft.md`: `snake_case`, the `status` values, `is_sample`, and the citation fields.
+- **Database access.** Agents may read n8n's SQLite database for aggregate evidence only, never vectors, and list each query in the handoff. They never write to it; every write goes through n8n (MCP or a Data Table node in a temporary workflow).
 
 **Known pitfalls** (the evidence is in `docs/lab-feasibility.md`)
 
