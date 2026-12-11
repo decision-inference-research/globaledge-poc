@@ -8,6 +8,7 @@ import tsConfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
 
 export default defineConfig({
+  envDir: "..",
   server: { port: 3000 },
   plugins: [
     tsConfigPaths(),
