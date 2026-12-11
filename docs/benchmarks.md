@@ -2518,3 +2518,26 @@ Prices: the latest AMZN record is dated 2026-04-22, the latest record in the dat
   "judge_execution_id": "326"
 }
 ~~~
+
+## Q04 · Local webhook integration (HQ#73, HQ#75, HQ#83)
+
+Pre-calibration: score cutoffs not set, so every non-empty search counts as found. Leo confirmed local n8n as the target. [Evidence and frontend handoff](../evidence/2026-12-09-q04-local/README.md)
+
+| Date | Workflow | Execution ID | Input | Output summary | Result | Latency | Instance / AI Agent node | Model | Retrieval settings | Paid API calls |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-09 | GE · agent query (HQ#66/#69/#75) | [328](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/328) | Q04 · J.P. Morgan S&P 500 target of 7,600 and buy/wait question | HTTP 200, `ok`, citations N0305 and N0296, SPY close $655.24 on 2026-04-01 and 21-day staleness. The reply declines the verdict and timing advice. `ge_audit_log` row 33 saved before reply. News 329/332, prices 330/331 (load 113), judge stub 333. | Q04, audit and CORS pass. Latency target missed. | 19,463 ms HTTP / 19,406 ms n8n / 19,367 ms agent | Local 3.4.0 on port 5679 / 3.1 | `gpt-6-luna`, prompt v1.7; `text-embedding-3-small` 512d | News `top_k=5`, ticker scan 1,000, 2,000 chars / 0 overlap, no score cutoff | 4 chat / 2 embedding |
+
+Verified the HTTP 204 preflight and HTTP 200 response for `Origin: http://localhost:3000`. The server reply and stored output match. The workflow audit and broker response required no fix. The frontend browser test remains a separate verification. [PR #11 handoff](https://github.com/decision-inference-research/globaledge-poc/pull/11#issuecomment-7559341764)
+
+## Draft price-tool input regression (HQ#70, HQ#75)
+
+In editor runs 337–341, `get_prices` received model-generated strings against an array mapping schema. n8n returned `Invalid input for 'tickers' [item 0]` before starting a price sub-workflow. Audit rows 35–39 recorded broker errors. The previous AAPL run 334 had succeeded through price execution 335. The published graph still used its verified string mapper.
+
+The repaired draft keeps the model's comma-separated tool argument and splits it into an array at the n8n workflow boundary. The price workflow still normalizes symbols and uses the same D4 load, 113. [Saved draft export](../n8n/ge-agent-query-draft.json)
+
+| Date | Workflow | Execution IDs | Input | Output and acceptance | Runtime | Model and retrieval | Paid calls |
+|---|---|---|---|---|---|---|---|
+| 2026-12-09 | GE · agent query (HQ#66/#69/#75), editor draft | [342](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/342), price [343](http://127.0.0.1:5679/workflow/AhrFodJ6ev7Tpby8/executions/343) | AAPL close, April 9, 2026 (same question as 341) | Pass. Price callee received `["AAPL"]`. Broker `ok`, $260.49 on 2026-04-09, audit row 40. | 6,979 ms n8n, 6,898 ms agent | n8n 3.4.0 / Agent 3.1, `gpt-6-luna` v1.7. Price table only. | 2 chat, 0 embeddings |
+| 2026-12-09 | GE · agent query (HQ#66/#69/#75), editor draft | [345](http://127.0.0.1:5679/workflow/xsGNuI0sFXRLKXJD/executions/345), price [346](http://127.0.0.1:5679/workflow/AhrFodJ6ev7Tpby8/executions/346) | XOM close, April 9, 2026 (same question as 339) | Pass. Price callee received `["XOM"]` and returned `unsupported`. Broker reported that the dataset does not track XOM, audit row 41. | 4,357 ms n8n, 4,282 ms agent | n8n 3.4.0 / Agent 3.1, `gpt-6-luna` v1.7. Price table only. | 2 chat, 0 embeddings |
+
+Verified the draft layout, connections, and other nodes stayed as they were before the repair. Published version `90949589-ba8b-4953-a178-f6bce94daf07` and its graph stayed in place throughout.
