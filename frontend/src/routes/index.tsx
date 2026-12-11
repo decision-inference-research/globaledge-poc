@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUp, ArrowUpRight, ChartNoAxesCombined, ChevronRight, FileText, Globe2, Info, Menu, Newspaper, RotateCcw, ShieldCheck, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, ChartNoAxesCombined, ChevronRight, FileText, Globe2, Info, Menu, Newspaper, PanelLeftClose, PanelLeftOpen, RotateCcw, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnswerNote } from "@/components/answer-note";
 import { demoResponse, examples, parseResponse, requestPayload, type AssistantResponse } from "@/lib/market-assistant";
@@ -27,16 +27,24 @@ function Index() {
   const [loading, setLoading] = useState(false);
   const [validation, setValidation] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const latestExchangeRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef("");
   const sequenceRef = useRef(0);
   const busyRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => { sessionRef.current = crypto.randomUUID(); return () => abortRef.current?.abort(); }, []);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, loading]);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 768px)").matches) {
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    } else {
+      latestExchangeRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [messages, loading]);
   useEffect(() => {
     if (!menuOpen) return;
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
@@ -82,7 +90,7 @@ function Index() {
     } finally {
       if (timer) clearTimeout(timer);
       busyRef.current = false; setLoading(false);
-      requestAnimationFrame(() => inputRef.current?.focus());
+      requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
     }
   }
 
@@ -90,11 +98,30 @@ function Index() {
 
   return <div className="terminal-shell">
     <header className="topbar">
-      <div className="brand"><span className="monogram">GE</span><div className="brand-name"><span>GlobalEdge</span><span className="brand-divider" /><span className="brand-product">Market Assistant</span></div></div>
-      <div className="topbar-right">{/* Fixed date describes the demo sample data only; live responses carry no data date. */}{isDemo && <span className="as-of"><span className="date-dot" />Data as of <span>Apr 22, 2026</span></span>}<Button variant="ghost" size="icon" className="menu-button" aria-label={menuOpen ? "Close briefing menu" : "Open briefing menu"} aria-expanded={menuOpen} aria-controls="briefing-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button></div>
+      <div className="brand">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="sidebar-toggle"
+          aria-label={sidebarCollapsed ? "Show briefing" : "Hide briefing"}
+          title={sidebarCollapsed ? "Show briefing" : "Hide briefing"}
+          aria-expanded={!sidebarCollapsed}
+          aria-controls="briefing-sidebar"
+          onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+        >
+          {sidebarCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+        </Button>
+        <span className="monogram">GE</span>
+        <div className="brand-name"><span>GlobalEdge</span><span className="brand-divider" /><span className="brand-product">Market Assistant</span></div>
+      </div>
+      <div className="topbar-right">
+        {/* Fixed date describes the demo sample data only; live responses carry no data date. */}
+        {isDemo && <span className="as-of"><span className="date-dot" />Data as of <span>Apr 22, 2026</span></span>}
+        <Button variant="ghost" size="icon" className="menu-button" aria-label={menuOpen ? "Close briefing menu" : "Open briefing menu"} aria-expanded={menuOpen} aria-controls="briefing-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
+      </div>
     </header>
     <div className="workspace">
-      <aside id="briefing-sidebar" className={`sidebar ${menuOpen ? "sidebar-open" : ""}`} aria-label="Morning briefing questions">
+      <aside id="briefing-sidebar" className={`sidebar ${menuOpen ? "sidebar-open" : ""} ${sidebarCollapsed ? "sidebar-collapsed" : ""}`} aria-label="Morning briefing questions">
         <div className="sidebar-eyebrow"><span className="gold-rule" />THE RESEARCH DESK</div>
         <h2>Morning briefing<br />questions</h2>
         <div className="briefing-list">{examples.map((example, index) => <Button variant="briefing" key={example.ticker} className={selected === example.ticker ? "is-selected" : ""} onClick={() => choose(example)} disabled={loading}>
@@ -106,14 +133,14 @@ function Index() {
       <main className="main-desk">
         {isDemo && <div className="demo-banner" role="status"><Info size={15} /><span>Demo mode — sample answers, not live data.</span><span className="demo-banner-label">DEMO ENVIRONMENT</span></div>}
         <div className="desk-heading"><div><span className="desk-eyebrow">MARKET INTELLIGENCE</span><h1>GlobalEdge Market Assistant</h1><p>Ask about the latest news, prices, and SEC filings. Every answer shows its sources.</p></div><span className="desk-edition">RESEARCH / 01</span></div>
-        <div className="conversation" aria-label="Conversation" aria-busy={loading}>
+        <div className={messages.length === 0 ? "conversation conversation-empty" : "conversation"} role="region" aria-label="Conversation" aria-busy={loading} tabIndex={messages.length > 0 ? 0 : undefined}>
           {messages.length === 0 ? <section className="welcome">
             <div className="welcome-mark" aria-hidden="true"><Globe2 strokeWidth={1} /><span className="welcome-mark-rule" /></div>
             <span className="welcome-eyebrow">A CLEARER VIEW OF THE MARKET</span>
             <h2>Good morning.<br />What’s moving your<br className="desktop-break" /> clients today?</h2>
             <p>Your next market conversation starts with the evidence.</p>
             <div className="welcome-coverage"><span><Newspaper />News & sentiment</span><span><ChartNoAxesCombined />Price trends</span><span><FileText />SEC filings</span></div>
-          </section> : <div className="message-list">{messages.map((message) => <div className="exchange" key={message.id}>
+          </section> : <div className="message-list">{messages.map((message, index) => <div className="exchange" key={message.id} ref={index === messages.length - 1 ? latestExchangeRef : undefined}>
             <div className="question-label">YOUR QUESTION</div><div className="question-bubble">{message.question}</div>
             {message.response && <AnswerNote response={message.response} />}
             {message.failed && <div className="failure" role="alert"><div><Info size={18} /><span>Couldn't reach the assistant.</span></div><Button variant="outline" size="sm" onClick={() => void send(message)} disabled={loading}><RotateCcw size={14} />Try again</Button></div>}

@@ -36,15 +36,13 @@ The page reads one setting, `VITE_N8N_CHAT_URL`.
 - **Empty or missing:** demo mode. A yellow "Demo mode — sample answers, not live data" banner shows, and every sample answer ends with "(sample)". The Apple example returns an `ok` sample, Netflix returns `insufficient_evidence`, and any question containing the word "error" simulates a network failure.
 - **Set:** live mode. The banner disappears and questions go to n8n.
 
-To go live:
+To go live, set the chat URL in the repository-root `.env` file. Use the root `.env.example` as a template if needed.
 
-```sh
-cp .env.example .env.local
-# edit .env.local:
+```dotenv
 VITE_N8N_CHAT_URL=http://localhost:5679/webhook/<chat-trigger-id>/chat
 ```
 
-Restart `npm run dev` after changing it. `.env.local` is gitignored, so never commit it.
+Restart `npm run dev` after changing it. Git ignores the root `.env` file.
 
 ## Request and response mapping
 
